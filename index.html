@@ -3109,6 +3109,7 @@ function wMatch(e,sc,skipBucket){
   if(UI.genre&&!e.it.genres.includes(UI.genre))return false;
   if(UI.aw&&!awFilterOk(e.it,UI.aw))return false;
   if(UI.tag&&!(e.it.tags||[]).includes(UI.tag))return false;
+  if(UI.wby&&UI.wby!=="all"){const so=isSolo(e.it);if(UI.wby==="tog"?so:!(so&&watchedBy(e.it)[0]===UI.wby.slice(2)))return false}
   if(UI.rater!=="all"){const has=isNum(e.per[UI.rater]);if(UI.unr==="only"?has:!has)return false}
   if(UI.q&&!e.title.toLowerCase().includes(UI.q.toLowerCase()))return false;
   if(!skipBucket&&UI.bucket){const b=BUCKETS.find(b=>b.k===UI.bucket);const v=sc(e);if(!isNum(v)||!b.f(v))return false}
@@ -3140,8 +3141,8 @@ function watchedState(){
   const list=wSort(all.filter(e=>wMatch(e,sc)),sc);
   return {all,list,sc,rater,rk:wRanks(list,sc)};
 }
-function wActiveFilters(){return [UI.type!=="all",UI.bucket,UI.comics!=="all",UI.genre,UI.aw,UI.rater!=="all",UI.rater!=="all"&&UI.unr==="only"].filter(Boolean).length}
-function wHasFilters(){return (UI.rater!=="all"&&UI.unr==="only")||UI.type!=="all"||UI.bucket||UI.comics!=="all"||UI.genre||UI.aw||UI.tag||UI.q||UI.rater!=="all"}
+function wActiveFilters(){return [UI.type!=="all",UI.bucket,UI.comics!=="all",UI.genre,UI.aw,UI.rater!=="all",UI.rater!=="all"&&UI.unr==="only",UI.wby&&UI.wby!=="all"].filter(Boolean).length}
+function wHasFilters(){return (UI.wby&&UI.wby!=="all")||(UI.rater!=="all"&&UI.unr==="only")||UI.type!=="all"||UI.bucket||UI.comics!=="all"||UI.genre||UI.aw||UI.tag||UI.q||UI.rater!=="all"}
 
 /* --- components --- */
 function segHTML(key,opts,cur){return `<div class="seg" data-ui="${key}">${opts.map(([v,n,t])=>`<button data-v="${esc(v)}" class="${cur===v?"on":""}"${t?` title="${t}"`:""}>${n}</button>`).join("")}</div>`}
@@ -3169,6 +3170,7 @@ function wFiltersHTML(st){
   <div class="panel fpanel ${UI.fopen?"open":""}">
     ${fltHTML("Тип контента",`<div class="chips" data-ui="type">${chipHTML("all","Все",UI.type==="all",st.all.length)}${DB.types.filter(t=>typesPresent[t]).map(t=>chipHTML(t,esc(t),UI.type===t,typesPresent[t])).join("")}</div>`)}
     ${fltHTML("Кинокомиксы",selectHTML("comics",[["all","Все"],["any","Только кинокомиксы"],["marvel","Marvel (все)"],["MCU","Marvel · MCU"],["CLASSIC","Marvel · Классика"],["XMEN","Marvel · Люди Икс"],["DC","DC"],["none","Без кинокомиксов"]],UI.comics))}
+    ${DB.raters.length>1?fltHTML("Кто смотрел",segHTML("wby",[["all","Все"],["tog","Вместе"],...DB.raters.map(r=>["o:"+r,"Только "+esc(r)])],UI.wby||"all")):""}
     ${fltHTML("Чей топ",segHTML("rater",[["all","Общий"],...DB.raters.map(r=>[r,esc(r)])],UI.rater))}
     ${UI.rater!=="all"?fltHTML("Без оценки",segHTML("unr",[["hide","Скрыть"],["only","Только без оценки "+esc(UI.rater)]],UI.unr==="only"?"only":"hide")):""}
     ${fltHTML("Жанр",selectHTML("genre",[["","Любой"],...genres.map(g=>[g,esc(g)])],UI.genre))}
@@ -3251,7 +3253,7 @@ function cardHTML(e,i,rk,sc,reorder){
         <div class="t">${esc(e.title)}</div>
         <div class="m"><span class="tag">${esc(it.type)}</span>${it.status==="watching"&&e.season==null?`<span class="stt c" style="padding:1px 7px">Смотрим</span>`:""}${it.year?`<span>${it.year}</span>`:""}${e.sub?`<span>${e.sub}</span>`:""}${extChip(it)}${finChip(e)}</div>
         ${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}${tagChips(it)}
-        <div class="pr">${DB.raters.map(n=>`<span>${esc(n)} ${scBadge(e.per[n],"sm")}</span>`).join("")}</div>
+        <div class="pr">${DB.raters.map(n=>`<span>${esc(n)} ${isSolo(e.it)&&!watchedByHas(e.it,n)?`<span class="dim" title="Не смотрел(а)">—</span>`:scBadge(e.per[n],"sm")}</span>`).join("")}${isSolo(e.it)?` <span class="sv1" title="Остальные это не смотрели — можно посмотреть вместе">👤 только ${esc(soloTxt(e.it))}</span>`:""}</div>
       </div>
     </div>`;
 }
@@ -3262,7 +3264,7 @@ function rowHTML(e,rk,sc){
       <td><div class="tt"><div class="mini${it.poster?" sk":""}">${posterHTML(it,false)}</div><div><b>${esc(e.title)}</b>${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}</div></div></td>
       <td><span class="tag">${esc(it.type)}</span></td><td class="c dim">${it.year||""}</td>
       ${CATS.map(c=>`<td class="c cv">${f1(e.cats[c.k])}</td>`).join("")}
-      ${DB.raters.map(n=>`<td class="c">${scBadge(e.per[n],"sm")}</td>`).join("")}
+      ${DB.raters.map(n=>`<td class="c">${isSolo(e.it)&&!watchedByHas(e.it,n)?`<span class="dim" title="Не смотрел(а)">✕</span>`:scBadge(e.per[n],"sm")}</td>`).join("")}
       <td class="c">${scBadge(sc(e))}</td><td class="c">${isNum(w)?`<span class="wsc" title="${esc(extLine(it))}">${f1(w)}</span>`:`<span class="dim">—</span>`}</td></tr>`;
 }
 function gridHTML(list,rk,sc,postersOnly,key="all",reorder=false){
@@ -3428,6 +3430,12 @@ function relLabel(it){
 }
 /* кто уже видел (пересматривает) */
 const seenList=it=>DB.raters.filter(n=>it.seenBy&&it.seenBy[n]);
+/* кто смотрел: it.by — список имён, если смотрел не каждый; пусто/нет поля = смотрели все */
+const watchedBy=it=>{const b=Array.isArray(it.by)?DB.raters.filter(n=>it.by.includes(n)):[];return b.length&&b.length<DB.raters.length?b:DB.raters.slice()};
+const isSolo=it=>!!it&&it.status!=="planned"&&it.status!==PROP&&watchedBy(it).length<DB.raters.length;
+const watchedByHas=(it,n)=>watchedBy(it).includes(n);
+const soloTxt=it=>watchedBy(it).join(" и ");
+const soloBadge=it=>isSolo(it)?`<span class="sv1" title="Остальные это не смотрели — можно посмотреть вместе">👤 только ${esc(soloTxt(it))}</span>`:"";
 function seenBadge(it){
   const s=seenList(it);if(!s.length)return"";
   const all=s.length===DB.raters.length&&s.length>1;
@@ -3819,14 +3827,14 @@ function boxRow(o,n,ix){
   const roi=m&&isNum(m.b)&&isNum(m.r)?m.r/m.b:null;
   const money=!m?`<span class="dim">⏳</span>`:isNum(m.r)?`<b>${fmtMoney(m.r)}</b>`:`<span class="dim">нет данных</span>`;
   const sub=m&&isNum(m.b)?`бюджет ${fmtMoney(m.b)}${roi?` · ×${roi>=10?Math.round(roi):roi.toFixed(1).replace(".",",")}`:""}`:"";
-  const stt=st?`<span class="epb">${st.status==="watched"?"смотрели":st.status==="watching"?"смотрим":"в планах"}</span>`:"";
+  const stt=st?`<span class="epb">${st.status==="watched"?(isSolo(st)?"только "+esc(soloTxt(st)):"смотрели"):st.status==="watching"?"смотрим":"в планах"}</span>`:"";
   return `<div class="epr bxr" data-cprev="${o.k}"><span class="bxn">${n}</span><div class="mini">${o.p?`<img loading="lazy" src="${tmdbImg(o.p,"w92")}" alt="">`:`<span class="ph0">${esc(initials(o.title))}</span>`}</div><div class="eb"><b>${esc(o.title)}</b><span class="dim">${o.y||"—"}${g?" · "+esc(g):""}${isNum(o.v)&&o.vc>=50?` · ★ ${o.v.toFixed(1)}`:""} ${stt}</span></div><div class="epd">${money}<small class="dim">${esc(sub)}</small></div></div>`;
 }
 function boxPaint(){
   const box=document.getElementById("boxBody");if(!box)return;
   if(!apiKey("tmdb")){box.innerHTML=`<div class="panel"><h3>Нужен ключ TMDB</h3><p class="muted" style="margin:6px 0 0">Сборы и бюджеты берутся из TMDB. Ключ добавляется во вкладке <a href="#data">«Данные»</a>.</p></div>`;return}
   const ix=catIndex(),my=UI.boxMy==="mine"||UI.boxMy==="new"?UI.boxMy:"all";
-  const L=BOX.list.filter(o=>{if(my==="all")return true;const st=catState(o,ix),w=st&&st.status==="watched";return my==="mine"?w:!w});
+  const L=BOX.list.filter(o=>{if(my==="all")return true;const st=catState(o,ix),w=st&&st.status==="watched"&&!isSolo(st);return my==="mine"?w:!w});
   const err=BOX.err?`<p class="rnote">⚠ ${esc(BOX.err)} <button class="btn sm" id="boxRetry">Повторить</button></p>`:"";
   const more=BOX.page<BOX.pages&&BOX.page>0?`<p style="margin:12px 0 0"><button class="btn" id="boxMore" ${BOX.run?"disabled":""}>${BOX.run?"⏳ Загружаю…":"Показать ещё"}</button></p>`:"";
   box.innerHTML=err+(BOX.run&&!BOX.list.length?`<p class="dim">⏳ Загружаю…</p>`:L.length?`<p class="dim" style="margin:0 0 10px">${BOX.tot?`Найдено ${BOX.tot.toLocaleString("ru-RU")} ${plural(BOX.tot,"фильм","фильма","фильмов")} · показано ${BOX.list.length}`:`Показано ${BOX.list.length}`}${my!=="all"?` · по фильтру: ${L.length}`:""}</p><div class="eps-l">${L.map(o=>boxRow(o,BOX.list.indexOf(o)+1,ix)).join("")}</div>${more}`:(BOX.err?"":`<div class="empty">${BOX.list.length?"По этому фильтру среди загруженных фильмов ничего нет — попробуйте «Показать ещё» или другой фильтр.":"Ничего не нашлось. Попробуйте другие годы или жанр."}</div>${more}`));
@@ -4122,7 +4130,7 @@ function nowSpark(x){
 function nowStatusOf(x,ix,mine){
   const o=BXA.ru.get(x.rl),st=(o&&catState(o,ix))||mine.get(x.rl)||null;
   if(!st)return"";
-  const t=st.status==="watched"?"✓ смотрели":st.status==="watching"?"▶ смотрим":"🗓 в планах";
+  const t=st.status==="watched"?(isSolo(st)?"👤 только "+esc(soloTxt(st)):"✓ смотрели"):st.status==="watching"?"▶ смотрим":"🗓 в планах";
   return `<span class="now-v mine">${t}</span>`;
 }
 /* бюджет и окупаемость: порог ≈ ×2,5 бюджета (кинотеатры забирают около половины, плюс маркетинг) */
@@ -4783,7 +4791,7 @@ function catState(x,ix){
 /* метка статуса в каталоге: смотрели / смотрим / на согласовании / в планах + кто уже видел */
 function catBadge(st){
   const sn=st.status==="watched"?[]:seenList(st);
-  const main=st.status==="watched"?`<span class="ccb w">✓ Просмотрено</span>`:st.status==="watching"?`<span class="ccb c">▶ Смотрим</span>`:st.status===PROP?`<span class="ccb q" title="На согласовании">🤝 Согласуем</span>`:`<span class="ccb p">В планах</span>`;
+  const main=st.status==="watched"?(isSolo(st)?`<span class="ccb w" title="Остальные это не смотрели">👤 Только ${esc(soloTxt(st))}</span>`:`<span class="ccb w">✓ Просмотрено</span>`):st.status==="watching"?`<span class="ccb c">▶ Смотрим</span>`:st.status===PROP?`<span class="ccb q" title="На согласовании">🤝 Согласуем</span>`:`<span class="ccb p">В планах</span>`;
   const eye=sn.length?`<span class="ccb sub">${sn.length===DB.raters.length&&sn.length>1?"↻ Оба видели":"👁 "+esc(sn.join(", "))+" видел(а)"}</span>`:"";
   return main+eye;
 }
@@ -4806,7 +4814,7 @@ function catBodyHTML(){
   const actor=catActorOn(),AF=UI.catActF||"new",hotCut=new Date(Date.now()-365*864e5).toISOString().slice(0,10);
   for(const x of CAT.items){const st=catState(x,ix);
     if(actor){const hide=AF==="all"?false:AF==="fresh"?!!st:AF==="hot"?(!x.rd||x.rd<hotCut||(!!st&&st.status==="watched")):!!st&&st.status==="watched";if(hide){hiddenN++;continue}vis.push([x,st]);continue}
-    if(!q&&!UI.catSim&&(hid.has(x.k)||(UI.catHide&&st))){hiddenN++;continue}vis.push([x,st])}
+    if(!q&&!UI.catSim&&(hid.has(x.k)||(UI.catHide&&st&&!isSolo(st)))){hiddenN++;continue}vis.push([x,st])}
   if(actor&&AF==="hot")vis.sort((a,b)=>String(b[0].rd||"").localeCompare(String(a[0].rd||"")));
   const sk=CAT.loading?Array.from({length:CAT.page?6:18},()=>`<div class="cc sk"><div class="cp"></div><div class="cbody"><i></i><i></i></div></div>`).join(""):"";
   let note="";
@@ -6974,7 +6982,7 @@ function bindView(){
   $("#reorderBtn",v)?.addEventListener("click",()=>reo(!UI.reorder));
   $("#reorderDone",v)?.addEventListener("click",()=>reo(false));
   $$("[data-gtoggle]",v).forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.gtoggle;UI.gColl=Object.assign({},UI.gColl);if(UI.gColl[k])delete UI.gColl[k];else UI.gColl[k]=1;saveUI();render()}));
-  $("#resetF",v)?.addEventListener("click",()=>{Object.assign(UI,{type:"all",bucket:null,comics:"all",genre:"",aw:"",tag:"",q:"",rater:"all",unr:"hide"});saveUI();render()});
+  $("#resetF",v)?.addEventListener("click",()=>{Object.assign(UI,{type:"all",bucket:null,comics:"all",genre:"",aw:"",tag:"",q:"",rater:"all",unr:"hide",wby:"all"});saveUI();render()});
   $("#newSeries",v)?.addEventListener("click",()=>openEdit(null,{type:"Сериал",status:"watched"}));
   $("#addPlan",v)?.addEventListener("click",()=>openEdit(null,{status:"planned"}));
   $("#addProp",v)?.addEventListener("click",()=>openEdit(null,{status:PROP}));
@@ -7017,7 +7025,7 @@ function bindView(){
   $("#catHide",v)?.addEventListener("change",e=>setUI("catHide",e.target.checked));
   $("#catSoon",v)?.addEventListener("click",()=>setUI("catSort",UI.catSort==="soon"||UI.catSort==="soonpop"?"popular":"soon"));
 }
-function renameRater(o,n){const fix=r=>{if(r&&r[o]!==undefined){r[n]=r[o];delete r[o]}};DB.items.forEach(i=>{fix(i.ratings);(i.seasons||[]).forEach(s=>fix(s.ratings))})}
+function renameRater(o,n){const fix=r=>{if(r&&r[o]!==undefined){r[n]=r[o];delete r[o]}};DB.items.forEach(i=>{fix(i.ratings);(i.seasons||[]).forEach(s=>fix(s.ratings));if(Array.isArray(i.by))i.by=i.by.map(x=>x===o?n:x)})}
 // global delegated clicks
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-open],[data-rate],[data-finish],[data-edit],[data-cplan],[data-cedit],[data-ep],[data-sdone],[data-prog],[data-start],[data-tags],[data-gotag],[data-freeze],[data-unfreeze]");if(!t)return;
@@ -7083,7 +7091,7 @@ function openDetail(id,season){
       ${durLine(it)?`<p class="muted" style="margin:0 0 12px">⏱ ${esc(durLine(it))}${it.tmdb?`<span data-noshot> · <a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></span>`:""}</p>`:it.tmdb?`<p class="muted" style="margin:0 0 12px" data-noshot><a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></p>`:""}
       ${it.synopsis?`<p class="syn">${esc(it.synopsis)}</p>`:`<p class="syn dim">Синопсис не добавлен.</p>`}
       ${it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">Сезон досмотрен</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:""}
-      ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="scores"><div>Итог ${scBadge(tot,"big")}</div>${DB.raters.map((n,ri)=>`<div class="who w${ri%2}">${esc(n)} ${scBadge(per(n),"big")}</div>`).join("")}</div>
+      ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="scores"><div>Итог ${scBadge(tot,"big")}</div>${DB.raters.map((n,ri)=>`<div class="who w${ri%2}">${esc(n)} ${isSolo(it)&&!watchedByHas(it,n)?`<span class="dim" style="font-size:13px">не смотрел(а)</span>`:scBadge(per(n),"big")}</div>`).join("")}</div>
       <table class="ctbl"><thead><tr><th></th>${CATS.map(c=>`<th title="${c.n}">${c.s}</th>`).join("")}</tr></thead><tbody>
         ${DB.raters.map(n=>`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>catCell(n,c.k)).join("")}</tr>`).join("")}
       </tbody></table>${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:""}${ratedAtLine(R,useSeasonsAvg)}`:""}
@@ -7143,6 +7151,7 @@ function openEdit(id,preset){
       <div class="f s2"><label>Дата выхода</label><input class="inp" id="eRel" type="date" value="${esc(it.relDate||"")}"></div>
       <div class="f s4"><label class="chk" style="margin-top:24px"><input type="checkbox" id="eUnrel" ${it.unreleased?"checked":""}> Ещё не вышло — смотреть позже (если дата неизвестна)</label></div>
       <div class="f s4"><label>Вселенная / серия <span class="dim" style="font-weight:400">· если не определилась сама</span></label><input class="inp" id="eUni" list="uniList" value="${esc(it.uni||"")}" placeholder="${esc(buildUni().of.get(it.id)||"напр. Монстрвёрс")}"><datalist id="uniList">${universeNames().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>
+      <div class="f s2 wv"><label>Кто смотрел</label><div class="chips" style="gap:12px;padding-top:6px">${DB.raters.map(n=>`<label class="chk"><input type="checkbox" data-bychk="${esc(n)}" ${watchedByHas(it,n)?"checked":""}> ${esc(n)}</label>`).join("")}</div></div>
       <div class="f s2"><label>Уже видели</label><div class="chips" style="gap:12px;padding-top:6px">${DB.raters.map(n=>`<label class="chk"><input type="checkbox" data-seenchk="${esc(n)}" ${it.seenBy&&it.seenBy[n]?"checked":""}> ${esc(n)}</label>`).join("")}</div></div>
       <div class="f s6"><label>Жанры (через запятую)</label><input class="inp" id="eGen" list="genList" value="${esc(it.genres.join(", "))}"><datalist id="genList">${allGenres.map(g=>`<option value="${esc(g)}">`).join("")}</datalist>
         <div class="chips" id="eGenQ" style="margin-top:4px">${allGenres.slice(0,16).map(g=>`<button type="button" class="chip" data-g="${esc(g)}" style="padding:3px 9px;font-size:12px">${esc(g)}</button>`).join("")}</div></div>
@@ -7203,6 +7212,7 @@ function openEdit(id,preset){
     {const rd=$("#eRel",d).value;if(rd)o.relDate=rd;else delete o.relDate;
      if($("#eUnrel",d).checked)o.unreleased=true;else delete o.unreleased;
      const uv=$("#eUni",d).value.trim();if(uv)o.uni=uv;else delete o.uni;
+     {const on=$$("[data-bychk]",d).filter(c=>c.checked).map(c=>c.dataset.bychk);if(on.length&&on.length<DB.raters.length)o.by=on;else delete o.by}
      const sb={};$$("[data-seenchk]",d).forEach(c=>{if(c.checked)sb[c.dataset.seenchk]=1});if(Object.keys(sb).length)o.seenBy=sb;else delete o.seenBy;if(o.noSeen){for(const n in sb)delete o.noSeen[n];if(!Object.keys(o.noSeen).length)delete o.noSeen}}
     {const x=Object.assign({},o.ext||{});const en=$("#xEn",d).value.trim();if(en)x.en=en;else delete x.en;let ch=false;
      WSRC.forEach(s=>{const raw=$("#x_"+s.k,d).value.trim().replace(",",".").replace("%","");const v=raw===""?null:parseFloat(raw);const nv=isFinite(v)?v:null;if((x[s.k]??null)!==nv)ch=true;if(nv==null)delete x[s.k];else x[s.k]=nv});
@@ -7240,6 +7250,7 @@ function openRate(id,opt={}){
       ${isArc(it)?`<select class="inp" id="rSn" style="max-width:min(340px,100%)" ${season==null?"disabled":""}>${it.arcs.map(a=>`<option value="${a.n}" ${a.n===(season??1)?"selected":""}>${a.n}. ${esc(a.name)}${a.filler?" (филлер)":""} · эп. ${a.from}–${a.to||"…"}${(it.seasons||[]).some(s=>s.n===a.n&&hasRatings(s.ratings))?" ✓":""}</option>`).join("")}</select>`:`<input class="inp" id="rSn" type="number" min="1" style="width:80px" value="${season??1}" ${season==null?"disabled":""}>`}<span class="dim" id="rSnH" style="font-size:13px"></span></div>`:""}
     ${finish?`<div class="row" style="margin-bottom:12px"><label class="dim" style="font-size:13px">Дата просмотра</label><input class="inp" type="date" id="rDate" value="${new Date().toISOString().slice(0,10)}"><label class="dim" style="font-size:13px">№ просмотра</label><input class="inp" type="number" id="rOrd" style="width:90px" value="${it.order||nextOrder()}"></div>
     <label class="chk" style="font-size:13px;font-weight:500;margin:-4px 0 12px"><input type="checkbox" id="rPast" ${it.past?"checked":""}><span>Смотрели давно — только оценить (не считать в «Лисьем годе» и «Истории»)</span></label>`:""}
+    <div class="row" style="margin-bottom:10px"><span class="dim" style="font-size:13px">Кто смотрел:</span>${DB.raters.map(n=>`<label class="chk" style="font-size:13px"><input type="checkbox" data-byr="${esc(n)}" ${watchedByHas(it,n)?"checked":""}> ${esc(n)}</label>`).join("")}</div>
     <table class="rtbl"><thead><tr><th></th>${CATS.map(c=>`<th data-ch="${c.k}">${c.ic} ${c.n}<button type="button" class="q" data-q-ch="${c.k}" aria-label="Что значит: ${c.n}" title="Что значит «${c.n}»">?</button></th>`).join("")}<th>Среднее</th></tr></thead>
       <tbody id="rBody"></tbody></table>
     <div class="rres"><span class="dim" id="rAt" style="font-weight:400;font-size:12.5px;margin-right:auto"></span>Итог ${"<span id='rTot'></span>"}</div>
@@ -7280,11 +7291,15 @@ function openRate(id,opt={}){
     $("#rTgt",d).addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;$$("#rTgt button",d).forEach(x=>x.classList.toggle("on",x===b));const w=b.dataset.v==="w";$("#rSn",d).disabled=w;season=w?null:(+$("#rSn",d).value||1);fill()});
     ["input","change"].forEach(ev=>$("#rSn",d).addEventListener(ev,()=>{season=+$("#rSn",d).value||1;fill()}));
   }
-  fill();
+  const byOn=n=>{const c=$(`[data-byr="${CSS.escape(n)}"]`,d);return !c||c.checked};
+  const applyBy=()=>{DB.raters.forEach(n=>{const on=byOn(n);$$(`input[data-r="${CSS.escape(n)}"]`,d).forEach(i=>{i.disabled=!on;if(!on)i.value=""});const tr=$(`input[data-r="${CSS.escape(n)}"]`,d)?.closest("tr");if(tr){tr.style.opacity=on?"":".4";tr.title=on?"":n+" это не смотрел(а)"}});calc()};
+  $$("[data-byr]",d).forEach(c=>c.addEventListener("change",applyBy));
+  new MutationObserver(applyBy).observe($("#rBody",d),{childList:true});
+  fill();applyBy();
   const finishMeta=()=>{if(!finish)return;delete it.progress;it.status="watched";it.order=+$("#rOrd",d).value||nextOrder();it.watchedAt=$("#rDate",d).value||null;if($("#rPast",d)?.checked)it.past=true;else delete it.past;if(!it.past)wlog(it,season!=null?"s":"f",season,null,it.watchedAt||todayStr())};
   $("#rSave",d).onclick=()=>{
     const res={};let any=false;const prev=getR(),now=new Date().toISOString(),logs=[];
-    DB.raters.forEach(n=>{const o={};let h=false;CATS.forEach(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp.value);o[c.k]=v;if(isNum(v))h=true});if(h){
+    DB.raters.forEach(n=>{if(!byOn(n))return;const o={};let h=false;CATS.forEach(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp.value);o[c.k]=v;if(isNum(v))h=true});if(h){
       const p=prev[n],same=p&&CATS.every(c=>(p[c.k]??null)===(o[c.k]??null));
       if(same&&p.at){o.at=p.at;if(p.first)o.first=p.first}
       else{o.at=now;const fst=p&&p.first?p.first:p&&p.at?p.at:(p&&hasAnyR(p)?null:now);if(fst)o.first=fst;logs.push({t:now,id:it.id,s:season,r:n,v:Math.round(personScore(o)*100)/100,edit:!!(p&&hasAnyR(p))})}
@@ -7296,6 +7311,7 @@ function openRate(id,opt={}){
       if(any)s.ratings=res;else it.seasons=it.seasons.filter(x=>x!==s);
       if(it.seasonsTotal&&season>it.seasonsTotal)it.seasonsTotal=season}
     finishMeta();
+    {const on=DB.raters.filter(byOn);if(on.length&&on.length<DB.raters.length)it.by=on;else delete it.by}
     if(opt.onSaved)opt.onSaved();
     closeDlg();commit();toast(finish?"Отмечено как просмотренное":"Оценка сохранена");foxRated(it,res,finish);
   };
