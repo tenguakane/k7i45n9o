@@ -399,6 +399,7 @@ dialog[open]{animation:dialogIn .18s ease-out both}
 .rtbl input{width:100%;min-width:52px;text-align:center;font-weight:800;font-size:16px;padding:9px 4px;border-radius:10px;background:var(--card);border:1px solid var(--line);outline:none;font-variant-numeric:tabular-nums;transition:border-color .2s,box-shadow .2s}
 .rtbl input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 15%,transparent)}
 .rtbl td.av{text-align:center}
+.rtbl td.ovc input{border-style:dashed;min-width:64px}.rtbl td.ovc input:disabled{opacity:.45}.rtbl th:nth-last-child(2){white-space:nowrap;border-left:1px dashed var(--line);padding-left:8px}.rtbl td.ovc{border-left:1px dashed var(--line);padding-left:8px}
 .rres{display:flex;align-items:center;gap:14px;justify-content:flex-end;margin-top:6px;font-weight:700;color:var(--tx2)}
 .qp{display:flex;gap:4px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .qp button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:13px;transition:all .15s}
@@ -1992,7 +1993,8 @@ select.inp option,select.inp optgroup,select option{background-color:var(--bg2);
 .rs-v{text-align:right;font-variant-numeric:tabular-nums;font-size:17px}
 .rs-r input[type=range]{width:100%;height:34px;accent-color:var(--acc);margin:0}
 .rs-r input.unset{opacity:.4}
-.rs-x{border:0;background:none;color:var(--tx3);font-size:16px;padding:6px;cursor:pointer}}
+.rs-x{border:0;background:none;color:var(--tx3);font-size:16px;padding:6px;cursor:pointer}
+.rs-sep{border-top:1px dashed var(--line);margin:6px 0 2px}.rs-ov .rs-n{font-weight:700}}
 
 .now-sum{margin:0 0 4px}
 .now-r>.now-g{display:contents}

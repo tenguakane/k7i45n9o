@@ -416,6 +416,7 @@ dialog[open]{animation:dialogIn .18s ease-out both}
 .rtbl input{width:100%;min-width:52px;text-align:center;font-weight:800;font-size:16px;padding:9px 4px;border-radius:10px;background:var(--card);border:1px solid var(--line);outline:none;font-variant-numeric:tabular-nums;transition:border-color .2s,box-shadow .2s}
 .rtbl input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 15%,transparent)}
 .rtbl td.av{text-align:center}
+.rtbl td.ovc input{border-style:dashed;min-width:64px}.rtbl td.ovc input:disabled{opacity:.45}.rtbl th:nth-last-child(2){white-space:nowrap;border-left:1px dashed var(--line);padding-left:8px}.rtbl td.ovc{border-left:1px dashed var(--line);padding-left:8px}
 .rres{display:flex;align-items:center;gap:14px;justify-content:flex-end;margin-top:6px;font-weight:700;color:var(--tx2)}
 .qp{display:flex;gap:4px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .qp button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:13px;transition:all .15s}
@@ -2009,7 +2010,8 @@ select.inp option,select.inp optgroup,select option{background-color:var(--bg2);
 .rs-v{text-align:right;font-variant-numeric:tabular-nums;font-size:17px}
 .rs-r input[type=range]{width:100%;height:34px;accent-color:var(--acc);margin:0}
 .rs-r input.unset{opacity:.4}
-.rs-x{border:0;background:none;color:var(--tx3);font-size:16px;padding:6px;cursor:pointer}}
+.rs-x{border:0;background:none;color:var(--tx3);font-size:16px;padding:6px;cursor:pointer}
+.rs-sep{border-top:1px dashed var(--line);margin:6px 0 2px}.rs-ov .rs-n{font-weight:700}}
 
 .now-sum{margin:0 0 4px}
 .now-r>.now-g{display:contents}
@@ -2891,7 +2893,7 @@ function normalize(db){
 }
 
 /* ============ scoring ============ */
-function personScore(r){if(!r)return null;return avg(CATS.map(c=>r[c.k]))}
+function personScore(r){if(!r)return null;const a=avg(CATS.map(c=>r[c.k]));return a!=null?a:(isNum(r.ov)?r.ov:null)}
 function overallOf(ratings){if(!ratings)return null;return avg(DB.raters.map(n=>personScore(ratings[n])))}
 function hasRatings(r){return r&&DB.raters.some(n=>isNum(personScore(r[n])))}
 function seasonsRated(it){return (it.seasons||[]).filter(s=>hasRatings(s.ratings))}
@@ -7201,7 +7203,7 @@ function openDetail(id,season){
       ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="scores"><div>Итог ${scBadge(tot,"big")}</div>${DB.raters.map((n,ri)=>`<div class="who w${ri%2}">${esc(n)} ${isSolo(it)&&!watchedByHas(it,n)?`<span class="dim" style="font-size:13px">не смотрел(а)</span>`:scBadge(per(n),"big")}</div>`).join("")}</div>
       <table class="ctbl"><thead><tr><th></th>${CATS.map(c=>`<th title="${c.n}">${c.s}</th>`).join("")}</tr></thead><tbody>
         ${DB.raters.map(n=>`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>catCell(n,c.k)).join("")}</tr>`).join("")}
-      </tbody></table>${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:""}${ratedAtLine(R,useSeasonsAvg)}`:""}
+      </tbody></table>${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>R[n]&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
       ${!sObj?worldBlock(it,tot):""}
       ${!sObj?finBoxHTML(it):""}
       ${!sObj?trlBoxHTML(it):""}${castBoxHTML()}
@@ -7358,30 +7360,34 @@ function openRate(id,opt={}){
     ${finish?`<div class="row" style="margin-bottom:12px"><label class="dim" style="font-size:13px">Дата просмотра</label><input class="inp" type="date" id="rDate" value="${new Date().toISOString().slice(0,10)}"><label class="dim" style="font-size:13px">№ просмотра</label><input class="inp" type="number" id="rOrd" style="width:90px" value="${it.order||nextOrder()}"></div>
     <label class="chk" style="font-size:13px;font-weight:500;margin:-4px 0 12px"><input type="checkbox" id="rPast" ${it.past?"checked":""}><span>Смотрели давно — только оценить (не считать в «Лисьем годе» и «Истории»)</span></label>`:""}
     <div class="row" style="margin-bottom:10px"><span class="dim" style="font-size:13px">Кто смотрел:</span>${DB.raters.map(n=>`<label class="chk" style="font-size:13px"><input type="checkbox" data-byr="${esc(n)}" ${watchedByHas(it,n)?"checked":""}> ${esc(n)}</label>`).join("")}</div>
-    <table class="rtbl"><thead><tr><th></th>${CATS.map(c=>`<th data-ch="${c.k}">${c.ic} ${c.n}<button type="button" class="q" data-q-ch="${c.k}" aria-label="Что значит: ${c.n}" title="Что значит «${c.n}»">?</button></th>`).join("")}<th>Среднее</th></tr></thead>
+    <table class="rtbl"><thead><tr><th></th>${CATS.map(c=>`<th data-ch="${c.k}">${c.ic} ${c.n}<button type="button" class="q" data-q-ch="${c.k}" aria-label="Что значит: ${c.n}" title="Что значит «${c.n}»">?</button></th>`).join("")}<th title="Не хотите оценивать по категориям — поставьте только итоговую оценку. Если категории заполнены, итог считается из них">Итог сразу</th><th>Среднее</th></tr></thead>
       <tbody id="rBody"></tbody></table>
     <div class="rsl" id="rSl"></div>
     <div class="rres"><span class="dim" id="rAt" style="font-weight:400;font-size:12.5px;margin-right:auto"></span>Итог ${"<span id='rTot'></span>"}</div>
     <div class="qp" id="rQp" title="Быстрый ввод в активную клетку">${["-",1,1.5,2,2.5,3,3.5,4,4.5,5].map(v=>`<button data-q="${v}">${v==="-"?"—":v}</button>`).join("")}</div>
-    <div class="ghint" id="rHint"><span class="dim">Шкала 0–5, можно дробные. «-» — категория неприменима и не учитывается в среднем. Пустая строка — оценщик ещё не оценил. Нажмите «?» у категории или выберите поле — здесь появятся пояснения и ориентиры.</span></div>
+    <div class="ghint" id="rHint"><span class="dim">Шкала 0–5, можно дробные. «-» — категория неприменима и не учитывается в среднем. Пустая строка — оценщик ещё не оценил. Не хотите оценивать по категориям — впишите только «Итог сразу». Нажмите «?» у категории или выберите поле — здесь появятся пояснения и ориентиры.</span></div>
   </div>
   <div class="df">${!finish&&(season!=null?(it.seasons||[]).some(s=>s.n===season):hasRatings(it.ratings))?`<button class="btn danger ghost" id="rDel">Очистить оценку</button>`:""}<div class="sp"></div>${finish?`<button class="btn" id="rSkip">Без оценки</button>`:""}<button class="btn" data-close>Отмена</button><button class="btn pri" id="rSave">Сохранить</button></div>`;
   const d=showDlg(html,"dlg");
   const getR=()=>season==null?it.ratings:((it.seasons||[]).find(s=>s.n===season)||{}).ratings||{};
   const fill=()=>{const R=getR();
-    $("#rBody",d).innerHTML=DB.raters.map(n=>`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>{const v=R[n]?.[c.k];const has=R[n]&&c.k in R[n];return `<td><input data-r="${esc(n)}" data-k="${c.k}" inputmode="decimal" placeholder="" value="${isNum(v)?v:(has&&R[n]&&hasAny(R[n])?"-":"")}"></td>`}).join("")}<td class="av" data-av="${esc(n)}"></td></tr>`).join("");
+    $("#rBody",d).innerHTML=DB.raters.map(n=>`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>{const v=R[n]?.[c.k];const has=R[n]&&c.k in R[n];return `<td><input data-r="${esc(n)}" data-k="${c.k}" inputmode="decimal" placeholder="" value="${isNum(v)?v:(has&&R[n]&&hasAny(R[n])?"-":"")}"></td>`}).join("")}<td class="ovc"><input data-ovr="${esc(n)}" inputmode="decimal" placeholder="итог" aria-label="${esc(n)}: итог сразу" value="${isNum(R[n]?.ov)&&!hasAny(R[n])?R[n].ov:""}"></td><td class="av" data-av="${esc(n)}"></td></tr>`).join("");
     if(ser){const ex=(it.seasons||[]).some(s=>s.n===season);const a=isArc(it);$("#rSnH",d).textContent=season==null?"":(ex?(a?"арка уже оценена — правка":"сезон уже оценён — правка"):(a?"новая оценка":"новый сезон"))+(it.seasonsTotal&&!a?` · всего ${it.seasonsTotal}`:"")}
     const R2=getR(),ats=DB.raters.map(n=>R2[n]?.at?`${esc(n)}: ${fmtAt(R2[n].at)}`:null).filter(Boolean);
     $("#rAt",d).innerHTML=ats.length?"🕓 Оценено — "+ats.join(" · "):"";
     calc()};
   const hasAny=r=>CATS.some(c=>isNum(r[c.k]));
   const parse=s=>{s=String(s).trim().replace(",",".");if(s===""||s==="-"||s==="—")return null;const n=parseFloat(s);return isFinite(n)?Math.max(0,Math.min(5,n)):null};
-  const calc=()=>{const per=[];DB.raters.forEach(n=>{const vs=$$(`input[data-r="${CSS.escape(n)}"]`,d).map(i=>parse(i.value));const a=avg(vs);per.push(a);$(`[data-av="${CSS.escape(n)}"]`,d).innerHTML=scBadge(a)});$("#rTot",d).innerHTML=scBadge(avg(per),"big")};
+  const calc=()=>{const per=[];DB.raters.forEach(n=>{const vs=$$(`input[data-r="${CSS.escape(n)}"]`,d).map(i=>parse(i.value));let a=avg(vs);
+    const ovI=$(`input[data-ovr="${CSS.escape(n)}"]`,d);
+    if(ovI){const hc=a!=null;ovI.disabled=hc||!byOn(n);if(hc&&ovI.value)ovI.value="";ovI.placeholder=hc?"= среднее":"итог";if(!hc)a=parse(ovI.value)}
+    per.push(a);$(`[data-av="${CSS.escape(n)}"]`,d).innerHTML=scBadge(a)});$("#rTot",d).innerHTML=scBadge(avg(per),"big")};
   let active=null;
   const H={k:null,sub:null,pin:false,who:null};
   const hintShow=()=>{if(H.k)$("#rHint",d).innerHTML=guideHint(H.k,{sub:H.sub,pinned:H.pin,rater:H.who,exceptId:it.id})};
   const hintSet=(k,who)=>{if(H.pin&&H.k!==k)return;if(H.k!==k)H.sub=null;H.k=k;if(who)H.who=who;hintShow()};
-  d.addEventListener("focusin",e=>{if(e.target.matches("input[data-k]")){active=e.target;hintSet(e.target.dataset.k,e.target.dataset.r)}});
+  const NAVI="input[data-k],input[data-ovr]:not(:disabled)";
+  d.addEventListener("focusin",e=>{if(e.target.matches("input[data-k]")){active=e.target;hintSet(e.target.dataset.k,e.target.dataset.r)}else if(e.target.matches("input[data-ovr]"))active=e.target});
   $("#rHint",d).addEventListener("click",e=>{
     const ch=e.target.closest("[data-gsub]");if(ch){H.sub=H.sub===ch.dataset.gsub?null:ch.dataset.gsub;hintShow();return}
     const b=e.target.closest("[data-gh]");if(!b)return;
@@ -7391,10 +7397,10 @@ function openRate(id,opt={}){
   d.addEventListener("click",e=>{const q=e.target.closest("[data-q-ch]");if(!q)return;e.preventDefault();const k=q.dataset.qCh;
     if(H.pin&&H.k===k){H.pin=false}else{H.pin=false;H.k=null;hintSet(k);H.pin=true}hintShow()});
   $("#rBody",d)?.addEventListener("input",e=>{const i=e.target;if(/[^\d.,\-—]/.test(i.value))i.value=i.value.replace(/[^\d.,\-—]/g,"");calc()});
-  d.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-k]")){e.preventDefault();const all=$$("input[data-k]",d);const ix=all.indexOf(e.target);if(all[ix+1])all[ix+1].focus();else $("#rSave",d).focus()}});
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-k],input[data-ovr]")){e.preventDefault();const all=$$(NAVI,d);const ix=all.indexOf(e.target);if(all[ix+1])all[ix+1].focus();else $("#rSave",d).focus()}});
   $$("th[data-ch]",d).forEach(h=>h.addEventListener("mouseenter",()=>hintSet(h.dataset.ch)));
   $("#rQp",d).addEventListener("mousedown",e=>e.preventDefault());
-  $("#rQp",d).addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;if(!active)active=$("input[data-k]",d);active.value=b.dataset.q;calc();const all=$$("input[data-k]",d);const ix=all.indexOf(active);if(all[ix+1])all[ix+1].focus()});
+  $("#rQp",d).addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;if(!active)active=$("input[data-k]",d);if(active.disabled)return;active.value=b.dataset.q;calc();const all=$$(NAVI,d);const ix=all.indexOf(active);if(all[ix+1])all[ix+1].focus()});
   if(ser){
     $("#rTgt",d).addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;$$("#rTgt button",d).forEach(x=>x.classList.toggle("on",x===b));const w=b.dataset.v==="w";$("#rSn",d).disabled=w;season=w?null:(+$("#rSn",d).value||1);fill()});
     ["input","change"].forEach(ev=>$("#rSn",d).addEventListener(ev,()=>{season=+$("#rSn",d).value||1;fill()}));
@@ -7405,25 +7411,34 @@ function openRate(id,opt={}){
     box.innerHTML=DB.raters.map(n=>{const on=byOn(n);
       const rows=CATS.map(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp?inp.value:"");const st=isNum(v);
         return `<div class="rs-r" data-rr="${esc(n)}" data-rk="${c.k}"><span class="rs-n">${c.ic} ${c.n}</span><input type="range" min="1" max="5" step="0.5" value="${st?v:3}" class="${st?"":"unset"}" ${on?"":"disabled"} aria-label="${esc(n)}: ${c.n}"><b class="rs-v">${st?f1(v):"—"}</b><button type="button" class="rs-x" ${on?"":"disabled"} aria-label="Не оценивать" title="Не оценивать">✕</button></div>`}).join("");
-      return `<div class="rs-p${on?"":" off"}"><div class="rs-h"><b>${esc(n)}</b><span data-av2="${esc(n)}"></span></div>${rows}</div>`}).join("");
+      const oi=$(`input[data-ovr="${CSS.escape(n)}"]`,d),ov=parse(oi?oi.value:""),so=isNum(ov);
+      const rowOv=`<div class="rs-r rs-ov" data-rr="${esc(n)}" data-rk="ov"><span class="rs-n">⭐ Итог сразу</span><input type="range" min="1" max="5" step="0.5" value="${so?ov:3}" class="${so?"":"unset"}" disabled aria-label="${esc(n)}: итог сразу"><b class="rs-v">${so?f1(ov):"—"}</b><button type="button" class="rs-x" aria-label="Не оценивать" title="Сбросить" disabled>✕</button></div>`;
+      return `<div class="rs-p${on?"":" off"}"><div class="rs-h"><b>${esc(n)}</b><span data-av2="${esc(n)}"></span></div>${rows}<div class="rs-sep"></div>${rowOv}</div>`}).join("");
     slAv();
   };
-  const slAv=()=>DB.raters.forEach(n=>{const a=avg($$(`input[data-r="${CSS.escape(n)}"]`,d).map(i=>parse(i.value)));const el=$(`[data-av2="${CSS.escape(n)}"]`,d);if(el)el.innerHTML=scBadge(a)});
-  const slSet=(row,val)=>{const n=row.dataset.rr,k=row.dataset.rk,inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${k}"]`,d);if(!inp)return;
+  const slAv=()=>DB.raters.forEach(n=>{const ca=avg($$(`input[data-r="${CSS.escape(n)}"]`,d).map(i=>parse(i.value)));
+    const oi=$(`input[data-ovr="${CSS.escape(n)}"]`,d),ov=parse(oi?oi.value:""),a=ca!=null?ca:ov;
+    const el=$(`[data-av2="${CSS.escape(n)}"]`,d);if(el)el.innerHTML=scBadge(a);
+    const row=$(`.rs-ov[data-rr="${CSS.escape(n)}"]`,d);if(row){const hc=ca!=null,off=hc||!byOn(n),rg=$("input[type=range]",row);
+      rg.disabled=off;$(".rs-x",row).disabled=off;row.style.opacity=hc?".5":"";
+      if(hc){rg.classList.add("unset");$(".rs-v",row).textContent="авто"}else{rg.classList.toggle("unset",!isNum(ov));$(".rs-v",row).textContent=isNum(ov)?f1(ov):"—"}}});
+  const slSet=(row,val)=>{const n=row.dataset.rr,k=row.dataset.rk,inp=k==="ov"?$(`input[data-ovr="${CSS.escape(n)}"]`,d):$(`input[data-r="${CSS.escape(n)}"][data-k="${k}"]`,d);if(!inp)return;
     inp.value=val;inp.dispatchEvent(new Event("input",{bubbles:true}));
     const rg=$("input[type=range]",row),v=parse(val);rg.classList.toggle("unset",!isNum(v));$(".rs-v",row).textContent=isNum(v)?f1(v):"—";slAv()};
   $("#rSl",d)?.addEventListener("input",e=>{const rg=e.target.closest("input[type=range]");if(!rg)return;slSet(rg.closest(".rs-r"),String(rg.value))});
-  $("#rSl",d)?.addEventListener("click",e=>{const x=e.target.closest(".rs-x");if(!x)return;slSet(x.closest(".rs-r"),"-")});
-  $("#rSl",d)?.addEventListener("pointerdown",e=>{const r=e.target.closest(".rs-r");if(r)hintSet(r.dataset.rk,r.dataset.rr)});
-  const applyBy=()=>{DB.raters.forEach(n=>{const on=byOn(n);$$(`input[data-r="${CSS.escape(n)}"]`,d).forEach(i=>{i.disabled=!on;if(!on)i.value=""});const tr=$(`input[data-r="${CSS.escape(n)}"]`,d)?.closest("tr");if(tr){tr.style.opacity=on?"":".4";tr.title=on?"":n+" это не смотрел(а)"}});calc();buildSl()};
+  $("#rSl",d)?.addEventListener("click",e=>{const x=e.target.closest(".rs-x");if(!x)return;const r=x.closest(".rs-r");slSet(r,r.dataset.rk==="ov"?"":"-")});
+  $("#rSl",d)?.addEventListener("pointerdown",e=>{const r=e.target.closest(".rs-r");if(r&&r.dataset.rk!=="ov")hintSet(r.dataset.rk,r.dataset.rr)});
+  const applyBy=()=>{DB.raters.forEach(n=>{const on=byOn(n);$$(`input[data-r="${CSS.escape(n)}"],input[data-ovr="${CSS.escape(n)}"]`,d).forEach(i=>{if(i.matches("[data-ovr]")){if(!on){i.disabled=true;i.value=""}}else{i.disabled=!on;if(!on)i.value=""}});const tr=$(`input[data-r="${CSS.escape(n)}"]`,d)?.closest("tr");if(tr){tr.style.opacity=on?"":".4";tr.title=on?"":n+" это не смотрел(а)"}});calc();buildSl()};
   $$("[data-byr]",d).forEach(c=>c.addEventListener("change",applyBy));
   new MutationObserver(applyBy).observe($("#rBody",d),{childList:true});
   fill();applyBy();
   const finishMeta=()=>{if(!finish)return;delete it.progress;it.status="watched";it.order=+$("#rOrd",d).value||nextOrder();it.watchedAt=$("#rDate",d).value||null;if($("#rPast",d)?.checked)it.past=true;else delete it.past;if(!it.past)wlog(it,season!=null?"s":"f",season,null,it.watchedAt||todayStr())};
   $("#rSave",d).onclick=()=>{
     const res={};let any=false;const prev=getR(),now=new Date().toISOString(),logs=[];
-    DB.raters.forEach(n=>{if(!byOn(n))return;const o={};let h=false;CATS.forEach(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp.value);o[c.k]=v;if(isNum(v))h=true});if(h){
-      const p=prev[n],same=p&&CATS.every(c=>(p[c.k]??null)===(o[c.k]??null));
+    DB.raters.forEach(n=>{if(!byOn(n))return;const o={};let h=false;CATS.forEach(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp.value);o[c.k]=v;if(isNum(v))h=true});
+      if(!h){const ov=parse($(`input[data-ovr="${CSS.escape(n)}"]`,d)?.value);if(isNum(ov)){o.ov=ov;h=true}}
+      if(h){
+      const p=prev[n],same=p&&CATS.every(c=>(p[c.k]??null)===(o[c.k]??null))&&(p.ov??null)===(o.ov??null);
       if(same&&p.at){o.at=p.at;if(p.first)o.first=p.first}
       else{o.at=now;const fst=p&&p.first?p.first:p&&p.at?p.at:(p&&hasAnyR(p)?null:now);if(fst)o.first=fst;logs.push({t:now,id:it.id,s:season,r:n,v:Math.round(personScore(o)*100)/100,edit:!!(p&&hasAnyR(p))})}
       res[n]=o;any=true}});
@@ -7692,7 +7707,7 @@ const tagChips=(it,max=3)=>(it.tags||[]).length?`<div class="tags">${it.tags.sli
 const parseTags=s=>[...new Set(String(s||"").split(/[,#\n]+/).map(t=>t.trim().replace(/\s+/g," ")).filter(Boolean))];
 
 /* ============ время оценок ============ */
-const hasAnyR=r=>!!r&&CATS.some(c=>isNum(r[c.k]));
+const hasAnyR=r=>!!r&&(CATS.some(c=>isNum(r[c.k]))||isNum(r.ov));
 function fmtAt(iso,withTime=true){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return"";return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"})+(withTime?", "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"")}
 function ratedAtLine(R,skip){if(skip||!R)return"";const L=DB.raters.map(n=>R[n]?.at?`${esc(n)} — ${fmtAt(R[n].at)}`:null).filter(Boolean);return L.length?`<p class="dim" style="font-size:12.5px;margin:6px 0 0">🕓 Оценено: ${L.join(" · ")}</p>`:""}
 
