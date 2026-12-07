@@ -1974,6 +1974,60 @@ dialog:focus,dialog:focus-visible{outline:none}
 select.inp,select{color-scheme:inherit}
 select.inp option,select.inp optgroup,select option{background-color:var(--bg2);color:var(--tx)}
 .plsoon{margin:22px 0 10px;font-size:15px;color:var(--tx2);display:flex;align-items:center;gap:8px}
+
+.now-sum{margin:0 0 4px}
+.now-r>.now-g{display:contents}
+.now-sw{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.now-ch{border:1px solid var(--line);border-radius:var(--r);background:var(--card-g);padding:10px 6px 8px;margin-top:6px;position:relative}
+.now-ch svg{display:block;width:100%;height:auto}
+.now-ch h3{margin:2px 10px 6px;font-size:14px}
+.now-lg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 12px 2px;font-size:12px;color:var(--tx2)}
+.now-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.now-wk{fill:var(--tx);opacity:.05}
+.now-l{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.now-r{display:grid;grid-template-columns:24px 38px minmax(0,1.5fr) 96px repeat(3,minmax(0,1fr)) 118px;gap:6px 12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card-g)}
+.now-r .mini{width:38px;height:54px}
+.now-r .ph0{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800;color:var(--tx3)}
+.now-n{font-style:normal;text-align:right;color:var(--tx3);font-size:13px}
+.now-t1{min-width:0;display:flex;flex-direction:column;gap:5px}
+.now-t1>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:600}
+.now-t1>b a{color:var(--tx);text-decoration:none}.now-t1>b a:hover{text-decoration:underline}
+.now-t1>b small{color:var(--tx3);font-size:11.5px;font-weight:400}
+.now-tg{display:flex;flex-wrap:wrap;gap:5px}
+.now-bd{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--tx3);min-width:0;flex-wrap:wrap}
+.now-bd .bar{display:inline-block;width:70px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--tx) 12%,transparent);overflow:hidden;flex:none}
+.now-bd .bar i{display:block;height:100%;background:var(--acc2);border-radius:3px}
+.now-bd.ok .bar i{background:var(--ok)}
+.now-d{display:flex;flex-direction:column;line-height:1.15}
+.now-d b{font-size:26px;font-variant-numeric:tabular-nums}
+.now-d small{font-size:11.5px;color:var(--tx3)}
+.now-m{display:flex;flex-direction:column;gap:1px;min-width:0}
+.now-m>span{font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-m>b{font-size:15px;font-variant-numeric:tabular-nums}
+.now-m>small{font-size:11.5px;color:var(--tx3)}
+.now-up{color:var(--ok)!important}.now-dn{color:#e66767!important}
+.now-v{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--tx2);white-space:nowrap}
+.now-v.great{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.now-v.good{color:var(--acc2);border-color:color-mix(in srgb,var(--acc2) 45%,transparent);background:color-mix(in srgb,var(--acc2) 9%,transparent)}
+.now-v.avg{color:#d9a441;border-color:color-mix(in srgb,#d9a441 45%,transparent);background:color-mix(in srgb,#d9a441 9%,transparent)}
+.now-v.bad{color:#e66767;border-color:color-mix(in srgb,#e66767 45%,transparent);background:color-mix(in srgb,#e66767 9%,transparent)}
+.now-v.new{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.now-v.mine{color:var(--tx2)}
+.now-sp svg{display:block;width:118px;height:36px;overflow:visible}
+.now-sp .bw{fill:var(--tx3);opacity:.45}.now-sp .bk{fill:var(--acc)}
+.now-sp small{display:block;font-size:10.5px;color:var(--tx3);margin-top:2px;text-align:right}
+.now-tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card-g);margin-top:8px}
+.now-tb{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.now-tb th{position:sticky;top:0;text-align:right;font-size:11.5px;font-weight:600;color:var(--tx3);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.now-tb td{text-align:right;padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);white-space:nowrap}
+.now-tb th:nth-child(2),.now-tb td:nth-child(2){text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.now-tb tr:last-child td{border-bottom:0}
+.now-tb td:first-child,.now-tb th:first-child{color:var(--tx3);text-align:center}
+.now-tb td small{color:var(--tx3)}
+@media(max-width:980px){
+.now-r{grid-template-columns:24px 38px minmax(0,1fr) 84px}
+.now-r>.now-g{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;padding-top:8px;border-top:1px dashed var(--line)}
+.now-r>.now-sp{grid-column:1/-1}.now-sp svg{width:100%}.now-sp small{text-align:left}}
 </style>
 </head>
 <body>
@@ -3778,7 +3832,7 @@ function boxPaint(){
   box.innerHTML=err+(BOX.run&&!BOX.list.length?`<p class="dim">⏳ Загружаю…</p>`:L.length?`<p class="dim" style="margin:0 0 10px">${BOX.tot?`Найдено ${BOX.tot.toLocaleString("ru-RU")} ${plural(BOX.tot,"фильм","фильма","фильмов")} · показано ${BOX.list.length}`:`Показано ${BOX.list.length}`}${my!=="all"?` · по фильтру: ${L.length}`:""}</p><div class="eps-l">${L.map(o=>boxRow(o,BOX.list.indexOf(o)+1,ix)).join("")}</div>${more}`:(BOX.err?"":`<div class="empty">${BOX.list.length?"По этому фильтру среди загруженных фильмов ничего нет — попробуйте «Показать ещё» или другой фильтр.":"Ничего не нашлось. Попробуйте другие годы или жанр."}</div>${more}`));
 }
 function vBox(){
-  if(UI.boxView==="an")return vBoxAn();
+  const bv=boxViewCur();if(bv==="an")return vBoxAn();if(bv==="now")return vBoxNow();
   setTimeout(()=>{boxLoad(false)},0);
   const yr=new Date().getFullYear(),years=[];for(let y=yr;y>=1920;y--)years.push(y);
   const sel=(key,opts,cur,title)=>`<select class="inp" data-uis="${key}" title="${title}">${opts.map(([v,n])=>`<option value="${esc(String(v))}" ${String(cur||"")===String(v)?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
@@ -3957,6 +4011,7 @@ function bxaFilmBtn(rl,cls){const on=bxaSel().includes(rl);return `<button type=
 const BXA_REC=[["open","Лучший старт",s=>s.w1,s=>bxaM(s.w1)],["m100","Быстрее до $100 млн",s=>s.m100?-s.m100:null,s=>bxaDays(s.m100)],["legs","Дольше всех держались",s=>s.w1>=1e7?s.legs:null,s=>bxaX(s.legs)],["drop","Сильнее просели",s=>s.w1>=2e7&&s.drop2!=null?-s.drop2:null,s=>bxaPct(s.drop2)],["tot","Больше всех собрали",s=>s.tot,s=>bxaM(s.tot)]];
 function bxaPaint(){
   const box=document.getElementById("bxaBody");if(!box)return;
+  if(boxViewCur()==="now")return nowPaint(box);
   if(BXA.run&&!BXA.db){box.innerHTML=`<p class="dim">⏳ Загружаю сборы по дням…</p>`;return}
   if(!BXA.db){box.innerHTML=BXA.err==="nofile"?`<div class="panel"><h3>Сборов по дням пока нет</h3><p class="muted" style="margin:6px 0 0">Файл <code>boxoffice.json</code> создаёт сборщик на GitHub (<code>tools/boxoffice.py</code>) — он запускается раз в день. Если сайт открыт как файл с компьютера, а не по адресу GitHub Pages, загрузить его не получится.</p></div>`:`<p class="rnote">⚠ ${esc(BXA.err||"не удалось загрузить")} <button class="btn sm" data-bxa-retry="1">Повторить</button></p>`;return}
   const S=bxaSel(),met=["cum","day","wk"].includes(UI.bxaMet)?UI.bxaMet:"cum",R=["10","30","60"].includes(UI.bxaR)?UI.bxaR:"all";
@@ -4013,12 +4068,183 @@ document.addEventListener("click",e=>{
   if(t.dataset.bxaOpen){const x=BXA.ru.get(t.dataset.bxaOpen);if(x){XREG.set(x.k,x);catPreview(x.k)}return}
   const[k,v]=t.dataset.bxu.split(":");UI[k]=v;saveUI();bxaPaint();
 },true);
+/* ============ Кассовые сборы → «Сейчас в прокате» ============
+   Те же данные boxoffice.json (прокат США по дням). Для каждого фильма, который идёт сейчас:
+   день проката, сумма, последние 7 дней против предыдущих 7, последний уикенд (пт–вс) против предыдущего,
+   «вердикт» об удержании, грубый прогноз итога и столбики последних 4 недель. */
+const boxViewCur=()=>["top","an","now"].includes(UI.boxView)?UI.boxView:"now";
+const NOW_SORTS=[["wk","По сборам за неделю"],["tot","По сумме"],["new","Сначала новые"],["hold","Лучше держатся"]];
+const NOW_TOP=20;
+const nowIso=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+const nowDiff=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
+const nowAdd=(a,n)=>{const d=new Date(a+"T00:00:00");d.setDate(d.getDate()+n);return nowIso(d)};
+const nowDM=s=>new Date(s+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}).replace(".","");
+const nowWD=["вс","пн","вт","ср","чт","пт","сб"];
+const NOW_CACHE=new Map();
+function nowStat(rl){
+  const f=bxaF(rl),s=bxaStat(rl);if(!f||!s)return null;
+  const ck=rl+"|"+(BXA.db.upd||"");if(NOW_CACHE.has(ck))return NOW_CACHE.get(ck);
+  const d=s.d,n=d.length;let li=n-1;while(li>=0&&d[li]==null)li--;
+  if(li<0){NOW_CACHE.set(ck,null);return null}
+  const sum=(a,b)=>{let t=0,c=0;for(let i=Math.max(0,a);i<=Math.min(b,li);i++)if(d[i]!=null){t+=d[i];c++}return c?t:null};
+  const w7=sum(li-6,li),p7=li>=13?sum(li-13,li-7):null;
+  const wow=w7!=null&&p7?w7/p7-1:null;
+  /* последний завершённый уикенд: воскресенье не позже последнего дня данных */
+  let e=-1;for(let i=li;i>=Math.max(0,li-6);i--)if(bxaDate(f.o,i).getDay()===0){e=i;break}
+  const wkE=e>=2?sum(e-2,e):null,pk=e>=9?sum(e-9,e-7):null,wkd=wkE!=null&&pk?wkE/pk-1:null;
+  const lastDate=nowIso(bxaDate(f.o,li)),days=nowDiff(f.o,todayStr())+1;
+  const first=e>=2&&e-2<7&&pk==null;           /* это первый уикенд фильма */
+  const hv=wkd!=null?wkd:(days>=9?wow:null);   /* главное число «удержания» */
+  let verdict=null;
+  if(hv==null)verdict=["new","Новинка"];
+  else if(hv>=-.30)verdict=["great","Отлично держится"];
+  else if(hv>=-.45)verdict=["good","Держится хорошо"];
+  else if(hv>=-.60)verdict=["avg","Обычное падение"];
+  else verdict=["bad","Резко просел"];
+  if(days<=4)verdict=["new","Новинка"];
+  /* грубый прогноз итога: каждую следующую неделю фильм собирает ту же долю от предыдущей, что и сейчас */
+  let proj=null;
+  if(days>=10&&p7&&w7!=null){const r=Math.max(.3,Math.min(.75,w7/p7));proj=s.tot+w7*r/(1-r)}
+  const bars=[];for(let i=Math.max(0,li-27);i<=li;i++){const dt=bxaDate(f.o,i),g=dt.getDay();bars.push({v:d[i],date:nowIso(dt),wk:g===5||g===6||g===0,g})}
+  const r={rl,f,tot:s.tot,li,lastDate,days,w7,p7,wow,wkE,pk,wkd,first,hv,verdict,proj,bars,
+    wkDates:e>=2?nowDM(nowIso(bxaDate(f.o,e-2)))+"–"+nowDM(nowIso(bxaDate(f.o,e))):""};
+  NOW_CACHE.set(ck,r);return r;
+}
+const nowAge=days=>{const w=Math.floor(days/7),r=days%7;return days<7?"":w+" нед."+(r?" "+r+" дн.":"")};
+const nowDelta=v=>v==null?"":`<span class="${v>=0?"now-up":"now-dn"}">${v>=0?"▲":"▼"} ${bxaPct(v).replace("+","")}</span>`;
+const nowDeltaW=nowDelta;
+function nowSpark(x){
+  const B=x.bars,mx=Math.max(1,...B.map(b=>b.v||0)),W=118,H=36,bw=W/B.length,gap=Math.min(1.2,bw*.2);
+  return `<svg viewBox="0 0 ${W} ${H}" aria-label="Сборы по дням, последние ${B.length} дн.">${B.map((b,i)=>{
+    const h=b.v==null?0:Math.max(1,b.v/mx*(H-2));
+    return `<rect class="${b.wk?"bk":"bw"}" x="${(i*bw).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${Math.max(1,bw-gap).toFixed(1)}" height="${h.toFixed(1)}" rx="1"><title>${nowWD[b.g]} ${nowDM(b.date)} — ${b.v==null?"нет данных":fmtMoney(b.v)}</title></rect>`}).join("")}</svg><small>${B.length} дн. · уикенды ярче</small>`;
+}
+function nowStatusOf(x,ix,mine){
+  const o=BXA.ru.get(x.rl),st=(o&&catState(o,ix))||mine.get(x.rl)||null;
+  if(!st)return"";
+  const t=st.status==="watched"?"✓ смотрели":st.status==="watching"?"▶ смотрим":"🗓 в планах";
+  return `<span class="now-v mine">${t}</span>`;
+}
+/* бюджет и окупаемость: порог ≈ ×2,5 бюджета (кинотеатры забирают около половины, плюс маркетинг) */
+function nowBud(x){
+  const o=BXA.ru.get(x.rl),m=o&&MET.get(o.k);
+  if(!m||!isNum(m.b)||m.b<=0)return null;
+  const gross=Math.max(isNum(m.r)?m.r:0,x.tot),be=m.b*2.5,mult=gross/m.b;
+  return{b:m.b,gross,be,mult,pr:Math.min(1,gross/be),ok:gross>=be,hit:mult>=4};
+}
+const nowX=v=>"×"+(v>=10?String(Math.round(v)):v.toFixed(1).replace(".",","));
+async function nowMeta(rl){
+  if(!apiKey("tmdb")||NOWQ.has(rl))return;const o=BXA.ru.get(rl);if(!o||MET.has(o.k))return;
+  NOWQ.add(rl);
+  try{await metaGet({type:"movie",id:o.id})}catch(_){MET.set(o.k,{b:null,r:null,wd:"",imdb:"",err:1})}
+  bxaSoon();
+}
+const NOWQ=new Set();
+function nowBudHtml(x){
+  const u=nowBud(x);if(!u)return"";
+  const t=`Бюджет ${fmtMoney(u.b)}. Сборы: ${fmtMoney(u.gross)} (большее из США и мировых данных TMDB). Порог окупаемости ≈ ×2,5 бюджета = ${fmtMoney(u.be)}.`;
+  return `<div class="now-bd${u.ok?" ok":""}" title="${esc(t)}"><span>Бюджет ${fmtMoney(u.b)} · собрано ${nowX(u.mult)}</span><i class="bar"><i style="width:${(u.pr*100).toFixed(0)}%"></i></i><span>${u.hit?"🔥 хит":u.ok?"✓ окупился":"до окупаемости ≈ "+fmtMoney(u.be-u.gross)}</span></div>`;
+}
+function nowRow(x,n,ix,mine){
+  const o=BXA.ru.get(x.rl),nm=bxaName(x.rl);
+  const pic=o&&o.p?`<img loading="lazy" src="${tmdbImg(o.p,"w92")}" alt="">`:`<span class="ph0">${esc(initials(nm))}</span>`;
+  const title=o?`<a href="#" data-bxa-open="${x.rl}">${esc(nm)}</a>`:esc(nm);
+  const wkLabel=x.wkE==null?"":x.first?"Первый уикенд":"Уикенд";
+  return `<article class="now-r"><i class="now-n">${n}</i><div class="mini">${pic}</div>
+    <div class="now-t1"><b>${title} <small>${bxaYear(x.rl)}</small></b><div class="now-tg"><span class="now-v ${x.verdict[0]}" title="${x.hv==null?"Мало данных для сравнения":"Падение сборов: "+(x.wkd!=null?"уикенд к уикенду":"неделя к неделе")+" "+bxaPct(x.hv)}">${x.verdict[1]}</span>${nowStatusOf(x,ix,mine)}</div>${nowBudHtml(x)}</div>
+    <div class="now-d" title="Премьера в США ${nowDM(x.f.o)} ${x.f.o.slice(0,4)}"><b>${x.days}</b><small>${plural(x.days,"день","дня","дней")} в кино${x.days>=7?"<br>"+nowAge(x.days):""}</small></div>
+    <div class="now-g">
+    <div class="now-m"><span>Всего в США</span><b>${bxaM(x.tot)}</b><small>${x.proj?`≈ ${bxaM(x.proj)} к финалу`:"прогноз после 10-го дня"}</small></div>
+    <div class="now-m"><span>Последние 7 дней</span><b>${bxaM(x.w7)}</b><small>${x.wow!=null?nowDelta(x.wow)+" к неделе до":"первая неделя"}</small></div>
+    <div class="now-m"><span>${wkLabel||"Уикенд"}${x.wkDates?" · "+x.wkDates:""}</span><b>${bxaM(x.wkE)}</b><small>${x.wkd!=null?nowDeltaW(x.wkd)+" к прошлому":x.wkE!=null&&x.first?"дебют":"ещё не было"}</small></div></div>
+    <div class="now-sp">${nowSpark(x)}</div></article>`;
+}
+function nowTable(L,ix,mine){
+  const th=(a)=>`<th>${a}</th>`;
+  return `<div class="now-tw"><table class="now-tb"><thead><tr>${th("№")}<th>Фильм</th>${th("Дней в кино")}${th("Всего")}${th("7 дней")}${th("к пред. неделе")}${th("Уикенд")}${th("к пред. уикенду")}${th("Прогноз итога")}${th("Бюджет")}${th("Окупаемость")}${th("Удержание")}</tr></thead><tbody>
+  ${L.map((x,i)=>`<tr><td>${i+1}</td><td>${BXA.ru.get(x.rl)?`<a href="#" data-bxa-open="${x.rl}" style="color:var(--tx);text-decoration:none">${esc(bxaName(x.rl))}</a>`:esc(bxaName(x.rl))} <small>${bxaYear(x.rl)}</small></td><td><b>${x.days}</b></td><td>${bxaM(x.tot)}</td><td>${bxaM(x.w7)}</td><td>${nowDelta(x.wow)||"—"}</td><td>${bxaM(x.wkE)}</td><td>${nowDeltaW(x.wkd)||"—"}</td><td>${x.proj?"≈ "+bxaM(x.proj):"—"}</td><td>${(u=>u?bxaM(u.b):"—")(nowBud(x))}</td><td>${(u=>u?nowX(u.mult)+(u.hit?" 🔥":u.ok?" ✓":" · "+Math.round(u.pr*100)+"%"):"—")(nowBud(x))}</td><td><span class="now-v ${x.verdict[0]}">${x.verdict[1]}</span></td></tr>`).join("")}</tbody></table></div>`;
+}
+/* суммарные сборы всех идущих фильмов по дням: стопка «топ-5 + остальные» */
+function nowMarket(all){
+  const bw=(document.getElementById("bxaBody")||{}).clientWidth||760;BXA.cw=bw;
+  const asOf=all.reduce((m,x)=>x.lastDate>m?x.lastDate:m,"");if(!asOf)return"";
+  const N=bw<520?14:21,dates=Array.from({length:N},(_,k)=>nowAdd(asOf,k-(N-1)));
+  const top=all.slice().sort((a,b)=>(b.w7||0)-(a.w7||0)).slice(0,5),topSet=new Set(top.map(x=>x.rl));
+  const val=(x,dt)=>{const i=nowDiff(x.f.o,dt);const v=i>=0&&i<x.f.d.length?x.f.d[i]:null;return v==null?0:v*1000};
+  const cols=dates.map(dt=>{const seg=top.map(x=>val(x,dt));const rest=all.filter(x=>!topSet.has(x.rl)).reduce((a,x)=>a+val(x,dt),0);return{dt,seg,rest,tot:seg.reduce((a,v)=>a+v,0)+rest}});
+  const mx=Math.max(1,...cols.map(c=>c.tot));
+  const nice=x=>{const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};
+  const step=nice(mx/4),hi=Math.ceil(mx/step)*step;
+  const W=Math.max(300,Math.round(bw-14)),H=window.innerWidth<=820?200:230,L=62,Rr=10,T=10,B=26,pw=W-L-Rr,ph=H-T-B,cw=pw/N,bwid=Math.max(4,cw*.68);
+  const y=v=>T+ph-v/hi*ph;
+  let g="";for(let v=0;v<=hi+step/2;v+=step){const yy=y(v).toFixed(1);g+=`<line x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}" class="bxa-gl${v===0?" z":""}"/><text x="${L-8}" y="${yy}" class="bxa-yt">${v===0?"0":esc(fmtMoney(v))}</text>`}
+  const palette=i=>`var(--bx${i+1})`;
+  let bars="",wk="";
+  cols.forEach((c,k)=>{
+    const x0=L+k*cw+(cw-bwid)/2,g0=new Date(c.dt+"T00:00:00").getDay(),isW=g0===5||g0===6||g0===0;
+    if(isW)wk+=`<rect class="now-wk" x="${(L+k*cw).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${ph}"/>`;
+    let acc=0;const tip=`${nowWD[g0]} ${nowDM(c.dt)}: ${fmtMoney(c.tot)}`;
+    c.seg.forEach((v,i)=>{if(v<=0)return;const y1=y(acc+v),h=y(acc)-y1;bars+=`<rect x="${x0.toFixed(1)}" y="${y1.toFixed(1)}" width="${bwid.toFixed(1)}" height="${Math.max(0,h-.6).toFixed(1)}" fill="${palette(i)}"><title>${esc(tip)} · ${esc(bxaName(top[i].rl))} ${fmtMoney(v)}</title></rect>`;acc+=v});
+    if(c.rest>0){const y1=y(acc+c.rest),h=y(acc)-y1;bars+=`<rect x="${x0.toFixed(1)}" y="${y1.toFixed(1)}" width="${bwid.toFixed(1)}" height="${Math.max(0,h-.6).toFixed(1)}" fill="var(--tx3)" opacity=".5"><title>${esc(tip)} · остальные ${fmtMoney(c.rest)}</title></rect>`}
+  });
+  const lbl=cols.map((c,k)=>{const g0=new Date(c.dt+"T00:00:00").getDay();return (g0===1||g0===5||k===N-1)?`<text x="${(L+k*cw+cw/2).toFixed(1)}" y="${H-8}" class="bxa-xt">${nowWD[g0]} ${new Date(c.dt+"T00:00:00").getDate()}</text>`:""}).join("");
+  const lg=top.map((x,i)=>`<span><i style="background:${palette(i)}"></i>${esc(bxaName(x.rl))}</span>`).join("")+`<span><i style="background:var(--tx3);opacity:.5"></i>остальные</span>`;
+  const last7=cols.slice(-7).reduce((a,c)=>a+c.tot,0),prev7=cols.slice(-14,-7).reduce((a,c)=>a+c.tot,0);
+  const dl=N>=14&&prev7?` · неделя к неделе ${nowDelta(last7/prev7-1)}`:"";
+  return `<div class="now-ch"><h3>Все фильмы в прокате: сборы по дням <small class="dim" style="font-weight:400">последние ${N} дн.${dl}</small></h3>
+    <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Суммарные сборы в США по дням">${g}${wk}${bars}${lbl}</svg>
+    <div class="now-lg">${lg}</div><p class="bxa-cap" style="margin-top:4px">Серые полосы — уикенды (пт–вс). Наведите на столбик, чтобы увидеть день и вклад фильма.</p></div>`;
+}
+function nowPaint(box){
+  if(BXA.run&&!BXA.db){box.innerHTML=`<p class="dim">⏳ Загружаю сборы…</p>`;return}
+  if(!BXA.db){box.innerHTML=BXA.err==="nofile"?`<div class="panel"><h3>Сборов пока нет</h3><p class="muted" style="margin:6px 0 0">Файл <code>boxoffice.json</code> создаёт сборщик на GitHub (<code>tools/boxoffice.py</code>) — он запускается раз в день. Если сайт открыт как файл с компьютера, а не по адресу GitHub Pages, загрузить его не получится.</p></div>`:`<p class="rnote">⚠ ${esc(BXA.err||"не удалось загрузить")} <button class="btn sm" data-bxa-retry="1">Повторить</button></p>`;return}
+  const sort=NOW_SORTS.some(x=>x[0]===UI.nowSort)?UI.nowSort:"wk",vw=UI.nowV==="tbl"?"tbl":"cards";
+  const ix=catIndex(),mineMap=new Map(bxaMine().map(x=>[x.rl,x.it]));
+  const all=bxaRunning().map(nowStat).filter(Boolean);
+  all.forEach(x=>bxaRuGet(x.rl));
+  const onlyMine=UI.nowMine==="1";
+  let L=all.filter(x=>!onlyMine||nowStatusOf(x,ix,mineMap));
+  const ord={wk:(a,b)=>(b.w7||0)-(a.w7||0),tot:(a,b)=>b.tot-a.tot,new:(a,b)=>a.days-b.days,hold:(a,b)=>(b.hv??-9)-(a.hv??-9)};
+  if(sort==="hold")L=L.filter(x=>x.hv!=null&&x.w7>=1e6);
+  L.sort(ord[sort]);
+  const showAll=UI.nowAll==="1",shown=showAll?L:L.slice(0,NOW_TOP);
+  shown.forEach(x=>{bxaRuGet(x.rl);nowMeta(x.rl)});
+  const up=BXA.db.upd,age=up?nowDiff(up,todayStr()):0,asOf=all.reduce((m,x)=>x.lastDate>m?x.lastDate:m,"");
+  const seg=(k,cur,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button type="button" data-bxu="${k}:${v}" class="${cur===v?"on":""}">${n}</button>`).join("")}</div>`;
+  /* карточки-итоги */
+  const tot7=all.reduce((a,x)=>a+(x.w7||0),0),leader=all.slice().sort(ord.wk)[0];
+  const fresh=all.filter(x=>x.days<=14).sort((a,b)=>a.days-b.days)[0];
+  const hold=all.filter(x=>x.hv!=null&&x.w7>=5e6&&x.days>=9).sort(ord.hold);
+  const best=hold[0],worst=hold.length>1?hold[hold.length-1]:null;
+  const tile=(c,t,x,v)=>x?`<div style="--c:var(--bx${c})"><span>${t}</span><b>${esc(bxaName(x.rl))}</b><em>${v}</em></div>`:"";
+  const tiles=[
+    leader?tile(1,"Лидер недели",leader,`${bxaM(leader.w7)} за 7 дней · ${leader.days} ${plural(leader.days,"день","дня","дней")} в кино`):"",
+    fresh?tile(2,"Самая свежая премьера",fresh,`${fresh.days} ${plural(fresh.days,"день","дня","дней")} в кино · ${bxaM(fresh.tot)} всего`):"",
+    best?tile(3,"Лучше всех держится",best,`${bxaPct(best.hv).replace("+","▲ ").replace("−","▼ ")} ${best.wkd!=null?"уикенд к уикенду":"к прошлой неделе"}`):"",
+    worst&&worst.hv<-.45?tile(5,"Сильнее всех просел",worst,`${bxaPct(worst.hv).replace("−","▼ ")} ${worst.wkd!=null?"уикенд к уикенду":"к прошлой неделе"}`):""
+  ].join("");
+  const stale=age>=3?`<p class="rnote" style="margin:0 0 10px">⚠ Файл сборов не обновлялся ${age} ${plural(age,"день","дня","дней")} — сборщик на GitHub, похоже, стоит. «Дней в кино» считаются по сегодняшней дате, а суммы — по последним данным.</p>`:"";
+  const nm=all.length;
+  box.innerHTML=`${stale}<p class="bxa-note">Прокат в США по данным Box Office Mojo · сейчас в кино ${nm} ${plural(nm,"фильм","фильма","фильмов")}, вместе за 7 дней ${bxaM(tot7)}${asOf?` · данные по ${nowDM(asOf)}`:""}${up?`, файл обновлён ${nowDM(up)}`:""}. «День» — сколько дней фильм идёт в США с премьеры. Мировых сборов по дням в открытом доступе нет.</p>
+  ${tiles?`<div class="bxa-ins now-sum">${tiles}</div>`:""}
+  ${all.length?nowMarket(all):""}
+  <div class="bxa-ctl">${seg("nowSort",sort,NOW_SORTS)}${seg("nowV",vw,[["cards","Карточки"],["tbl","Таблица"]])}<button type="button" class="chip sm${onlyMine?" on":""}" data-bxu="nowMine:${onlyMine?0:1}" title="Только фильмы из вашей базы">${onlyMine?"✓ ":""}Из нашей базы</button></div>
+  ${shown.length?(vw==="tbl"?nowTable(shown,ix,mineMap):`<div class="now-l">${shown.map((x,i)=>nowRow(x,i+1,ix,mineMap)).join("")}</div>`):`<p class="dim">${onlyMine?"Фильмов из вашей базы сейчас нет в прокате.":sort==="hold"?"Пока нет фильмов с достаточными сборами для сравнения.":"Сейчас в файле нет идущих фильмов."}</p>`}
+  ${!showAll&&L.length>NOW_TOP?`<p style="margin:12px 0 0"><button type="button" class="btn" data-bxu="nowAll:1">Показать все ${L.length}</button></p>`:showAll&&L.length>NOW_TOP?`<p style="margin:12px 0 0"><button type="button" class="btn ghost" data-bxu="nowAll:0">Свернуть до ${NOW_TOP}</button></p>`:""}
+  <p class="bxa-cap" style="text-align:left;margin-top:14px">Как читать: «удержание» — падение сборов уикенда к уикенду (если фильм вышел недавно — недели к неделе). Лучше −30%, нормально до −45…−60%, хуже — сильное падение. «Прогноз итога» — грубая оценка: сборы и дальше падают в том же темпе, что на последней неделе. «Окупаемость» — сборы к бюджету; порог ≈ ×2,5 бюджета (кинотеатры оставляют себе около половины, ещё есть маркетинг). Бюджеты берутся из TMDB, нужен ключ; у части фильмов бюджета нет.</p>`;
+  if(!BXA.dbTried)bxaMineLoad();
+}
+function vBoxNow(){
+  setTimeout(()=>{if(BXA.db)bxaPaint();else bxaLoad()},0);
+  return `<div class="ptitle"><div><h1>Кассовые сборы</h1><p>Что сейчас идёт в кино: сколько дней в прокате, сколько собрали и как держатся</p></div></div>
+  ${boxSwitch()}<div id="bxaBody"><p class="dim">⏳ Загружаю…</p></div>`;
+}
 function vBoxAn(){
   setTimeout(()=>{if(BXA.db)bxaPaint();else bxaLoad()},0);
   return `<div class="ptitle"><div><h1>Кассовые сборы</h1><p>Сравнение фильмов по дням проката: кто быстрее рос и кто раньше просел</p></div></div>
   ${boxSwitch()}<div id="bxaBody"><p class="dim">⏳ Загружаю…</p></div>`;
 }
-const boxSwitch=()=>{const v=UI.boxView==="an"?"an":"top";return `<div class="plsw"><div class="seg lg" data-ui="boxView"><button data-v="top" class="${v==="top"?"on":""}">Рейтинг</button><button data-v="an" class="${v==="an"?"on":""}">📊 Аналитика</button></div></div>`};
+const boxSwitch=()=>{const v=boxViewCur();return `<div class="plsw"><div class="seg lg" data-ui="boxView"><button data-v="now" class="${v==="now"?"on":""}">🎟 В прокате</button><button data-v="top" class="${v==="top"?"on":""}">Рейтинг</button><button data-v="an" class="${v==="an"?"on":""}">📊 Аналитика</button></div></div>`};
 
 /* ============ Вкладка «Люди»: актёры, режиссёры и сценаристы — популярные, ваши, любимые, поиск ============ */
 const PPL={top:{page:0,pages:1,run:false,done:0,total:0,by:new Map(),err:""},pop:[],page:0,pages:1,run:false,err:"",found:null,q:"",crew:new Map(),crewRun:false,crewDone:0,crewTotal:0,crewTried:false};
