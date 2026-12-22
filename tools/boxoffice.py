@@ -12,7 +12,7 @@ boxoffice.json в корне репозитория; сайт читает эт�
 Формат boxoffice.json (суммы в тысячах долларов, чтобы файл был меньше):
   {"v":1,"upd":"YYYY-MM-DD","films":{"rl…":{"t":название,"i":"tt…","o":"YYYY-MM-DD" (первый день),
    "d":[сборы по дням, начиная с первого; null — нет данных],"r":остаток после 150-го дня,
-   "w":макс. число кинотеатров,"b":бюджет,"dist":прокатчик,"last":последний день с данными}},
+   "w":макс. число кинотеатров,"b":бюджет,"dist":прокатчик,"ww":сборы во всём мире (0 — неизвестно),"last":последний день с данными}},
    "skip":{"rl…":1}}  — релизы без дневных данных (старые/ограниченные), повторно не запрашиваются.
 
 Только стандартная библиотека Python. Запуск: python3 tools/boxoffice.py [--limit N] [--top N] [--from-year Y]
@@ -68,8 +68,8 @@ def release_ids(page):
 def parse_release(page):
     """Дневная таблица релиза → словарь фильма; None, если дневных данных нет."""
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
-    title = text(h1.group(1)) if h1 else "?"
-    im = re.search(r"/title/(tt\d+)/\?ref_=bo_rl_ti", page) or re.search(r"/title/(tt\d+)\?ref_=mojo_rl_summary", page)
+    title = re.sub(r"\s*\(\d{4}\)$", "", re.sub(r"\s+", " ", text(h1.group(1)))) if h1 else "?"
+    im = re.search(r"/title/(tt\d+)/\?ref_=bo_rl_ti", page) or re.search(r"/title/(tt\d+)", page)
     days = {}
     widest = 0
     tbl = page.find("mojo-body-table")
@@ -110,6 +110,12 @@ def parse_release(page):
     di = re.search(r"Distributor</span>\s*<span[^>]*>(.*?)<br", summ, re.S)
     if di:
         film["dist"] = text(di.group(1))[:60]
+    else:  # вёрстка с ноября 2026: «Distributor: <a>Студия</a>»
+        di = re.search(r"Distributor:(?:\s|&nbsp;|<[^>]*>)*([^<]{2,60})", page)
+        if di and text(di.group(1)):
+            film["dist"] = text(di.group(1))
+    ww = re.search(r"Worldwide(?:\s|&nbsp;|\([\d.]+%\)|<[^>]*>)*(\$[\d,]+)", page)
+    film["ww"] = round(money(ww.group(1)) / 1000) if ww else 0
     return film
 
 def main():
@@ -150,10 +156,20 @@ def main():
             return False
         film = parse_release(page)
         with lock:
+            old = F.get(rl)
             if film:
+                if old:  # страница могла прийти неполной — уже известное не теряем
+                    for key in ("i", "dist", "b", "ww", "w"):
+                        if old.get(key) and not film.get(key):
+                            film[key] = old[key]
+                    if len(film["d"]) < len(old["d"]) - 7:
+                        film["d"], film["o"], film["last"] = old["d"], old["o"], old["last"]
+                        film.pop("r", None)
+                        if old.get("r"):
+                            film["r"] = old["r"]
                 F[rl] = film
                 S.pop(rl, None)
-            else:
+            elif not old:
                 S[rl] = 1
             count[0] += 1
             if count[0] % 100 == 0:
@@ -201,7 +217,17 @@ def main():
         fetch_all(ids)
         left -= len(ids)
 
+    # 4. старые записи, где не хватает номера IMDb или мировых сборов: дозаполняем порциями
+    if left > 0:
+        size = lambda rl: sum(v or 0 for v in F[rl]["d"])
+        gaps = sorted((rl for rl in F if "ww" not in F[rl]), key=lambda rl: (bool(F[rl].get("i")), -size(rl)))[:left]
+        if gaps:
+            log(f"Дозаполняю: {len(gaps)}")
+            fetch_all(gaps)
+
     save()
+    noid = sum(1 for f in F.values() if not f.get("i"))
+    log(f"Без номера IMDb: {noid}, без студии: {sum(1 for f in F.values() if not f.get('dist'))}, без мировых сборов: {sum(1 for f in F.values() if not f.get('ww'))}")
     log(f"Готово: фильмов {len(F)}, без дневных данных {len(S)}, файл {os.path.getsize(OUT) // 1024} КБ")
 
 if __name__ == "__main__":

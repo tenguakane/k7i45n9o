@@ -1985,7 +1985,7 @@ select.inp option,select.inp optgroup,select option{background-color:var(--bg2);
 .now-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:baseline}
 .now-wk{fill:var(--tx);opacity:.05}
 .now-l{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.now-r{display:grid;grid-template-columns:24px 38px minmax(0,1.5fr) 96px repeat(3,minmax(0,1fr)) 118px;gap:6px 12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card-g)}
+.now-r{display:grid;grid-template-columns:24px 38px minmax(0,1.7fr) repeat(3,minmax(0,1fr)) 118px;gap:6px 12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card-g)}
 .now-r .mini{width:38px;height:54px}
 .now-r .ph0{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800;color:var(--tx3)}
 .now-n{font-style:normal;text-align:right;color:var(--tx3);font-size:13px}
@@ -2025,7 +2025,7 @@ select.inp option,select.inp optgroup,select option{background-color:var(--bg2);
 .now-tb td:first-child,.now-tb th:first-child{color:var(--tx3);text-align:center}
 .now-tb td small{color:var(--tx3)}
 @media(max-width:980px){
-.now-r{grid-template-columns:24px 38px minmax(0,1fr) 84px}
+.now-r{grid-template-columns:20px 38px minmax(0,1fr)}
 .now-r>.now-g{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;padding-top:8px;border-top:1px dashed var(--line)}
 .now-r>.now-sp{grid-column:1/-1}.now-sp svg{width:100%}.now-sp small{text-align:left}}
 /* низ окна непрозрачный: ползунки больше не просвечивают под кнопками */
@@ -2058,6 +2058,7 @@ body.has-undo .toast{bottom:88px}
 :root[data-theme="light"] .card .m1 .tag.ext{color:#7a5a00}
 .card .poster .now{position:absolute;right:10px;top:10px;z-index:1;padding:3px 8px;border-radius:8px;font-size:11.5px;font-weight:700;background:rgba(10,13,15,.72);color:#7fe0d0}
 .pfpanel .gridbar{margin:0}
+.pfpanel .chk{font-size:13.5px}
 .dgrid>.panel{margin:0!important}
 .dgrid>.panel:has(>.tbl-wrap),.dgrid>.panel:has(#alAll){grid-column:1/-1}
 @media (max-width:820px){.plbar{gap:8px}.plbar .chips{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.plbar .chips::-webkit-scrollbar{display:none}.plbar .chips .chip{flex:none}}
@@ -2111,6 +2112,105 @@ body.has-undo .toast{bottom:88px}
   .dside .actc b{padding:0;font-size:13.5px;-webkit-line-clamp:1}.dside .actc small{padding:0;font-size:12px;-webkit-line-clamp:1}
   .dside .actc b,.dside .actc small,.dside .actc .akn{grid-column:2;margin:0}
   .dside .actw>:not(.actc){top:50%!important;right:8px!important;bottom:auto!important;transform:translateY(-50%)}
+}
+/* ============ вслепую, заметки, пересмотры, «очень хочу» ============ */
+.ico-lock{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2.5'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E")}
+.sc.lk{background:rgba(10,13,15,.78)!important;color:#fff;display:inline-grid;place-items:center}
+.mebar{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:16px;background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.mebar>div:first-child{flex:1 1 260px;display:flex;flex-direction:column;gap:2px;font-size:14px}.mebar span{color:var(--tx2);font-size:13.5px}
+.mebar .row{gap:8px}
+.blindnote{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 14px;font-size:13.5px;color:var(--tx2)}.blindnote>span{flex:1 1 200px}
+.notes .note{padding:10px 14px;margin:0 0 8px;border-radius:12px;background:color-mix(in srgb,var(--tx) 4.5%,transparent)}
+.notes .note b{font-size:13px;color:var(--tx2)}.notes .note b small{font-weight:500;color:var(--tx3);margin-left:4px}
+.notes .note p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.notes .note textarea,.rnotes textarea{width:100%;margin:6px 0;resize:vertical;line-height:1.45}.notes .note .lnk{margin-top:4px}
+.notes{margin:18px 0 16px}
+.note .lnk,.blindnote .lnk{border:0;background:none;padding:4px 0;font:600 13px/1.3 var(--font);color:var(--acc);cursor:pointer}.note .lnk:hover,.blindnote .lnk:hover{text-decoration:underline}
+.noteadd{margin-right:6px}
+.rew{margin:0 0 14px}.rew h4{margin:0 0 8px}
+.rew-l{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px;font-size:13.5px}.rew-l>span:first-child{min-width:52px;color:var(--tx2);padding-top:3px}
+.rew-l i{font-style:normal;color:var(--tx3);padding-top:3px}.rew-s{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.rew-s small{font-size:11.5px;color:var(--tx3)}
+.rrew{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px;font-size:13.5px}.rrew[hidden]{display:none}.rrew .inp{padding:7px 10px}.rrew:not(:has(#rRewC:checked)) .inp{display:none}
+.rnotes{margin:4px 0 12px;font-size:14px}.rnotes summary{cursor:pointer;padding:6px 0;font-weight:600}
+.hidr td{color:var(--tx2);font-size:13.5px;padding:10px 4px}.hidr td:first-child{color:var(--tx)}
+.rs-hid{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--tx2);padding:14px 12px!important}
+.wnts{position:absolute;right:8px;top:8px;z-index:2;display:flex;gap:5px}
+.wants{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--tx2)}
+.wnt{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:10px;background:rgba(10,13,15,.7);color:rgba(255,255,255,.82);font:700 12.5px/1 var(--font);cursor:pointer}
+.wnt .ico{width:15px;height:15px}
+button.wnt:hover{background:rgba(10,13,15,.92);color:#fff}
+.wnt.on{background:#e0496b;color:#fff}button.wnt.on:hover{background:#c93a5b}.wnt.st{cursor:default}
+.wants .wnt:not(.on){background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx)}
+@media (max-width:820px){.wnt{min-width:38px;height:38px}.det>div:last-child>:is(.blindnote,.rew){order:2}}
+/* ============ кассовые сборы ============ */
+.kpis.bxk{grid-template-columns:repeat(auto-fit,minmax(165px,1fr));margin-bottom:16px}
+.bxk .kpi small{display:block;margin-top:4px;font-size:12.5px;color:var(--tx3);line-height:1.35}
+.bxk .kpi b.sm{font-size:17px;line-height:1.25;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[data-bxp]{cursor:pointer}.bxk .kpi[data-bxp]:hover{border-color:var(--acc)}
+.now-v.long{color:var(--tx2)}.now-day{font-size:12px;color:var(--tx3);align-self:center}
+.pods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.pod{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;padding:14px;border:1px solid color-mix(in srgb,var(--tx) 9%,transparent);border-radius:20px;background:var(--card-g);transition:border-color .15s}
+.pod:hover,.now-r[data-bxp]:hover{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+.pod-p{position:relative;aspect-ratio:2/3;border-radius:13px;overflow:hidden;background:var(--card2);align-self:start}
+.pod-p img,.pod-p .ph,.bxp .poster img,.bxp .poster .ph,.usr .mini img,.usr .mini .ph{width:100%;height:100%;object-fit:cover;display:block}
+.pod .ph0,.bxp .ph0,.usr .ph0{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:rgba(255,255,255,.8);font-size:26px}
+.pod-p>i{position:absolute;left:8px;top:8px;min-width:28px;height:28px;display:grid;place-items:center;font-style:normal;font-weight:700;border-radius:9px;background:rgba(10,13,15,.78);color:#fff}
+.pod-b{display:flex;flex-direction:column;gap:9px;min-width:0}.pod-b h3{font-size:17px;line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pod-m b{display:block;font-size:27px;line-height:1.1;font-weight:650;letter-spacing:-.02em}.pod-m span,.pod-f span{font-size:12.5px;color:var(--tx3)}
+.pod-f{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:14px}.pod-f span{flex-basis:100%}.pod-f small{color:var(--tx3)}
+.pod .now-sp{margin-top:auto}.pod .now-sp svg{width:100%;height:40px}.pod .now-sp small{display:none}
+.bets{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:16px;padding:14px 18px}
+.bets h3{margin:0;font-size:16px}.bets p{margin:3px 0 0;color:var(--tx2);font-size:13.5px}.bets-s{margin-left:8px;color:var(--acc);font-weight:700}
+.bxt{margin-top:16px}.bxt select.inp{width:auto;padding-right:34px}
+.wtb.bxt{justify-content:flex-start}.wtb.bxt select{margin-left:0}.wtb.bxt .search{flex:1 1 220px;max-width:none}.toolbar.bxf select.inp{padding-right:36px;min-width:112px}
+.now-l .now-r .mini{overflow:hidden;border-radius:8px;position:relative}.now-r .mini img,.now-r .mini .ph{width:100%;height:100%;object-fit:cover}
+.bxa-cn a,.bxa-chip a{color:inherit;text-decoration:none}.bxa-cn a:hover{color:var(--acc)}
+.bxh{margin-top:20px;font-size:13.5px;color:var(--tx2)}.bxh summary{cursor:pointer;padding:6px 0;font-weight:600}.bxh p{max-width:820px;margin:6px 0;line-height:1.55}
+.bxsrc{margin:0 0 14px}.bxm{margin-bottom:12px}.bxq{align-items:center;margin-bottom:12px}
+.usl{display:flex;flex-direction:column;gap:6px}
+.usr{position:relative;display:flex;align-items:center;gap:14px;padding:7px 14px 7px 10px;border-radius:13px;overflow:hidden;background:color-mix(in srgb,var(--tx) 3%,transparent)}
+.usr::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:color-mix(in srgb,var(--acc) 13%,transparent);pointer-events:none}
+.usr>*{position:relative}.usr:hover{background:color-mix(in srgb,var(--tx) 7%,transparent)}
+.usr>i{flex:0 0 34px;text-align:right;font-style:normal;color:var(--tx3);font-variant-numeric:tabular-nums;font-size:13.5px}
+.usr .mini{flex:none;width:34px;height:50px;border-radius:7px;overflow:hidden;background:var(--card2)}.usr .ph0{font-size:12px}.usr .mini .ini,.pod .ini,.bxp .ini{font-size:inherit}
+.us-t{flex:1;min-width:0}.us-t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.us-t small{color:var(--tx3);font-size:12.5px}
+.us-v{flex:none;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+.yr-ch h3,.yr-g h3{margin:0 0 12px;font-size:16px}.yr-ch small,.yr-g small{font-weight:400;font-size:12.5px;margin-left:6px}
+.yrs,.mos{display:flex;align-items:flex-end;gap:5px;height:170px}
+.yrb,.mth{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:6px;border:0;background:none;padding:0;color:var(--tx3);font:600 11.5px/1 var(--font);cursor:pointer}
+.yrb i,.mth i{display:block;min-height:2px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--tx) 17%,transparent);transition:background .15s}
+.yrb:hover i,.mth:hover i{background:color-mix(in srgb,var(--acc) 55%,transparent)}.yrb.on i,.mth.on i{background:var(--acc)}.yrb.on,.mth.on{color:var(--tx)}
+#view .yr-ch{margin-bottom:16px}.yr-g{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.yr-g .panel{margin:0!important}
+.yb{display:flex;flex-direction:column;gap:4px}.yb-r{display:grid;grid-template-columns:104px minmax(40px,1fr) 84px 108px;gap:10px;align-items:center;width:100%;padding:6px 8px;margin:0 -8px;border:0;border-radius:10px;background:none;color:var(--tx);font:500 13.5px/1.3 var(--font);text-align:left;cursor:pointer}
+.yb-r:hover{background:color-mix(in srgb,var(--tx) 6%,transparent)}.yb-r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yb-r>i{height:9px;border-radius:5px;background:color-mix(in srgb,var(--tx) 8%,transparent);overflow:hidden}.yb-r>i>i{display:block;height:100%;border-radius:5px;background:var(--acc)}.yb-r b{text-align:right;font-weight:600}.yb-r small{color:var(--tx3);font-size:12px;margin:0}
+#dlg:has(.bxp){max-width:min(980px,calc(100vw - 40px))}
+.bxp h4{margin:20px 0 10px;font-size:14.5px}.bxp h4 small{font-weight:400}
+.bxp-h{display:grid;grid-template-columns:118px minmax(0,1fr);gap:20px;margin-bottom:18px}.bxp .poster{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--card2)}
+.bxp .dtitle{font-family:var(--dfont);font-weight:600;font-size:clamp(20px,2.6vw,28px);line-height:1.15;letter-spacing:-.03em;margin:0 0 8px;overflow-wrap:anywhere}.bxp-h .muted{margin:0 0 10px;font-size:14px}
+.bxp-ms{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--tx2)}.bxp-ms b{color:var(--tx)}
+.bxp .kpis.bxk{display:flex;flex-wrap:wrap}.bxp .kpi{flex:1 1 calc(25% - 14px);min-width:130px}.bxp .kpi b{font-size:21px}
+.bxp-fc{padding:14px 18px;border-radius:16px;background:color-mix(in srgb,var(--acc) 9%,transparent);margin-bottom:12px}.bxp-fc>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.bxp-fc b{font-size:23px;font-weight:650}.bxp-fc span,.bxp-fc small{font-size:13px;color:var(--tx2)}
+.bxp-fb{position:relative;height:10px;margin:12px 0 8px;border-radius:6px;background:color-mix(in srgb,var(--tx) 10%,transparent)}.bxp-fb i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--acc)}.bxp-fb u{position:absolute;top:0;bottom:0;right:0;border-radius:0 6px 6px 0;background:color-mix(in srgb,var(--acc2) 35%,transparent)}.bxp-fb em{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--tx)}
+.bxp-ch{display:block;width:100%;height:auto}.bxp-ch .bk{fill:var(--acc)}.bxp-ch .bw{fill:var(--tx3);opacity:.5}
+.bxp-2{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.bxp-w td,.bxp-w th{padding:7px 9px!important}.bxp-w td:nth-child(2),.bxp-w th:nth-child(2){text-align:left}
+.bet{padding:14px 18px;border:1px solid color-mix(in srgb,var(--acc2) 35%,transparent);border-radius:16px;margin-bottom:12px}.bet h4{margin:0 0 10px!important}.bet p{margin:10px 0 0;font-size:12.5px}
+.bet-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.bet-p{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--tx) 4.5%,transparent)}
+.bet-p>span,.bet-p label span{flex-basis:100%;font-size:12.5px;color:var(--tx2)}.bet-p b{font-size:20px;font-weight:650}.bet-p small{color:var(--tx3);font-size:12.5px;padding-bottom:3px}.bet-p label{flex:1 1 110px;min-width:0}.bet-p .inp{width:100%;margin-top:4px;padding:8px 12px}
+.bet-p.win{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.bxtip{z-index:200;pointer-events:none;min-width:150px;max-width:290px;padding:9px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg2);box-shadow:0 12px 34px -10px rgba(0,0,0,.6);font-size:12.5px;line-height:1.5}
+.bxtip div{display:flex;justify-content:space-between;gap:16px}.bxtip b{white-space:nowrap;flex:none}.bxtip .h{font-weight:700;margin-bottom:2px}.bxtip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2)}.bxtip .h span{color:var(--tx)}
+@media (max-width:1199px){.pods{grid-template-columns:1fr}.pod .now-sp{max-width:340px}}
+@media (max-width:820px){
+  .pods{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -14px 16px;padding:0 14px 4px;scrollbar-width:none}.pods::-webkit-scrollbar{display:none}.pod{flex:0 0 86%;scroll-snap-align:center;grid-template-columns:104px minmax(0,1fr);gap:12px}
+  .yr-g,.bxp-2{grid-template-columns:minmax(0,1fr)}.kpis.bxk{grid-template-columns:1fr 1fr}
+  .bxm,.bxq,.bxt .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.bxm .chip,.bxq>*,.bxt .chip{flex:none}
+  .bxt .chips{flex:1 1 100%}.wtb.bxt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wtb.bxt .search{grid-column:1/-1;max-width:none}.wtb.bxt select{width:100%}
+  .usr{gap:10px;padding:7px 10px 7px 4px}.usr>i{flex-basis:26px}.yrs{gap:3px;height:130px}.yrb:nth-child(even) span{visibility:hidden}
+  .yb-r{grid-template-columns:86px minmax(30px,1fr) 78px}.yb-r small{grid-column:2/4}
+  .bxt .sp{display:none}.bxt:not(.wtb) select.inp{flex:1}.bxp-w td,.bxp-w th{padding:7px 5px!important;font-size:12.5px}.bxp-w td:first-child,.bxp-w th:first-child{display:none}
+  .now-r .now-sp small{display:none}.now-r .now-sp svg{width:100%}
+  .bxp .kpi{flex-basis:calc(50% - 10px)}
+  .bxp-h{grid-template-columns:92px minmax(0,1fr);gap:14px}#dlg:has(.bxp){max-width:calc(100vw - 12px)}
 }
 /* ============ компьютер: главный экран ============ */
 #view .gintro .panel+.panel{margin-top:0}
@@ -2840,6 +2940,7 @@ try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||"{}"))}catch(e){logEr
 /* новые типы вопросов викторины включаем тем, кто раньше сохранял свой выбор */
 if(Array.isArray(UI.qzTypes)&&UI.qzTypesV!==4){for(const k of["cast","role","actorfilm","actorbio","common","odd","favact","money","award"])if(!UI.qzTypes.includes(k))UI.qzTypes.push(k);UI.qzTypesV=4}
 if(!UI.catStatusShown){UI.catHide=false;UI.catStatusShown=1}  /* в каталоге по умолчанию видны статусы (смотрели / в планах / на согласовании) */
+if(!UI.planSortV){if(!UI.planSort||UI.planSort==="added")UI.planSort="want";UI.planSortV=1}   /* новый порядок планов по умолчанию */
 UI.reorder=false;
 function tabHidden(id){return id!=="data"&&Array.isArray(UI.hiddenTabs)&&UI.hiddenTabs.includes(id)}
 if(TABALIAS[UI.tab]){UI.sub=TABALIAS[UI.tab];UI.tab="analytics"}
@@ -3026,7 +3127,7 @@ function parseInvite(s){try{const u=new URL(s,location.href);const P=u.hash.star
 function joinCloud(inv,ask){
   if(CLOUD&&CLOUD.url===inv.url&&CLOUD.room===inv.room){toast("☁ Уже подключено к этой базе");return false}
   if(ask&&!confirm("Подключиться к общим «Лисьим оценкам»?\n\nОценки будут синхронизироваться через облако. Данные в этом браузере заменятся общими (резервная копия останется внутри браузера)."))return false;
-  CLOUD={url:inv.url,room:inv.room,who:(CLOUD&&CLOUD.who)||""};saveCloudCfg();SY.base={};cloudConnect();return true;
+  CLOUD={url:inv.url,room:inv.room,who:(CLOUD&&CLOUD.who)||UI.me||""};saveCloudCfg();SY.base={};cloudConnect();return true;
 }
 async function createCloud(rawUrl){
   const url=normDbUrl(rawUrl);if(!url){toast("Вставьте адрес базы Firebase");return}
@@ -3034,7 +3135,7 @@ async function createCloud(rawUrl){
   const room=rid(24);
   try{const r=await fetch(`${url}/rooms/${room}.json`);if(r.status===401||r.status===403)throw new Error("доступ запрещён — вставьте правила из инструкции");if(!r.ok)throw new Error("HTTP "+r.status)}
   catch(e){toast("☁ Не получилось: "+(e.message==="Failed to fetch"?"база недоступна, проверьте адрес":e.message));return}
-  CLOUD={url,room,who:(CLOUD&&CLOUD.who)||""};saveCloudCfg();SY.base={};
+  CLOUD={url,room,who:(CLOUD&&CLOUD.who)||UI.me||""};saveCloudCfg();SY.base={};
   await cloudConnect();render();toast("☁ База создана — теперь отправьте ссылку");
 }
 /* ============ приложение (PWA) ============ */
@@ -3100,7 +3201,7 @@ function bindCloud(v){
   $("#cloudCopy",v)?.addEventListener("click",()=>copyText(inviteLink(),"Ссылка скопирована — отправьте её"));
   $("#cloudNow",v)?.addEventListener("click",()=>{cloudConnect()});
   $("#cloudOff",v)?.addEventListener("click",()=>{if(!confirm("Отключить облако в этом браузере? Данные останутся здесь, облачная копия тоже не пострадает."))return;cloudClose();CLOUD=null;saveCloudCfg();setSt("off");render()});
-  $("#cloudWho",v)?.addEventListener("change",e=>{CLOUD.who=e.target.value;saveCloudCfg();toast("Сохранено")});
+  $("#cloudWho",v)?.addEventListener("change",e=>{setMe(e.target.value);toast("Сохранено")});
 }
 async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){prompt("Скопируйте:",t)}}
 
@@ -3143,6 +3244,9 @@ function normalize(db){
     i.kind=i.kind||(SERIES_TYPES.includes(i.type)?"series":"movie");
     if(i.kind==="series")i.seasons=(i.seasons||[]).map(s=>({n:+s.n,ratings:s.ratings||{},order:s.order??null,watchedAt:s.watchedAt||null})).sort((a,b)=>a.n-b.n);
     return i});
+  for(const i of db.items){
+    if(i.notes!==undefined){const o={};if(isObj(i.notes))for(const n in i.notes){const x=i.notes[n];if(x&&typeof x.t==="string"&&x.t.trim())o[n]={t:x.t.slice(0,2000),at:typeof x.at==="string"?x.at:null}}if(Object.keys(o).length)i.notes=o;else delete i.notes}
+    if(i.want!==undefined&&(!isObj(i.want)||!Object.keys(i.want).length))delete i.want}
   db.catalog=db.catalog||[];
   { /* id попадают в разметку: из чужого файла туда мог бы попасть код */
     const fx=v=>String(v).replace(/[<>"'&`\s]/g,"_"),nz=(o,ks)=>{for(const k of ks)if(typeof o[k]==="string"&&/[<>"'&`]/.test(o[k]))o[k]=null};
@@ -3152,6 +3256,7 @@ function normalize(db){
   db.favActors=Array.isArray(db.favActors)?db.favActors.filter(f=>f&&isNum(+f.id)).map(f=>{const o={id:+f.id,n:String(f.n||""),p:String(f.p||"")};if(f.d==="d"||f.d==="w")o.d=f.d;if(Array.isArray(f.by)){const by=db.raters.filter(r=>f.by.includes(r));if(by.length)o.by=by}return o}):[];if(!db.favActors.length)delete db.favActors;
   db.collections=db.collections||[];
   db.log=Array.isArray(db.log)?db.log:[];
+  if(db.boxBets!==undefined){db.boxBets=(Array.isArray(db.boxBets)?db.boxBets:[]).filter(b=>b&&/^rl\d+$/.test(b.id)&&isObj(b.by));if(!db.boxBets.length)delete db.boxBets}
   if(!db.opAdded){if(!db.items.some(i=>i.id==="op1"||normT(i.title)===normT("Ван Пис")))db.items.push(onePieceItem());db.opAdded=1}
   {const op=db.items.find(i=>i.id==="op1");if(op&&!op.tmdb)op.tmdb={type:"tv",id:37854}}
   db.version=1;
@@ -3160,13 +3265,34 @@ function normalize(db){
 }
 
 /* ============ scoring ============ */
-function personScore(r){if(!r)return null;const a=avg(CATS.map(c=>r[c.k]));return a!=null?a:(isNum(r.ov)?r.ov:null)}
+/* ---- оценка вслепую: чужая оценка скрыта, пока человек за этим устройством не поставил свою ----
+   HID — объекты чужих оценок, которые сейчас прятать; сами данные при этом не меняются. */
+let HID=new WeakSet();const REVEAL=new Set();
+const blindOn=()=>UI.blind!==false&&DB.raters.length>1&&!!propMe();
+const vis=r=>r&&HID.has(r)?undefined:r;
+function blindScan(){
+  HID=new WeakSet();if(!DB||!blindOn())return;const me=propMe();
+  for(const it of DB.items){if(REVEAL.has(it.id)||!watchedByHas(it,me))continue;
+    for(const rs of[it.ratings,...(it.seasons||[]).map(s=>s.ratings)]){if(!rs||isNum(rawScore(rs[me])))continue;for(const n of DB.raters)if(n!==me&&isNum(rawScore(rs[n])))HID.add(rs[n])}}
+}
+/* чьи оценки сейчас скрыты: season — номер, null — целиком, undefined — где угодно */
+function hidWho(it,season){
+  const S=season===undefined?[it.ratings,...(it.seasons||[]).map(s=>s.ratings)]:[season==null?it.ratings:((it.seasons||[]).find(s=>s.n===season)||{}).ratings];
+  return DB.raters.filter(n=>S.some(rs=>rs&&rs[n]&&HID.has(rs[n])));
+}
+const LOCK='<i class="ico ico-lock"></i>';
+const lockTip=w=>`${w.join(" и ")} — оценка уже есть. Откроется, когда поставите свою`;
+/* значок оценки для карточки: замок, если показать нечего только из-за «вслепую» */
+function scCard(e,v,cls=""){if(isNum(v))return scBadge(v,cls);const w=hidWho(e.it,e.season==null?undefined:e.season);return w.length?`<span class="sc lk ${cls}" title="${esc(lockTip(w))}">${LOCK}</span>`:scBadge(v,cls)}
+function rawScore(r){if(!r)return null;const a=avg(CATS.map(c=>r[c.k]));return a!=null?a:(isNum(r.ov)?r.ov:null)}
+function personScore(r){return r&&HID.has(r)?null:rawScore(r)}
 function overallOf(ratings){if(!ratings)return null;return avg(DB.raters.map(n=>personScore(ratings[n])))}
-function hasRatings(r){return r&&DB.raters.some(n=>isNum(personScore(r[n])))}
+function hasRatings(r){return r&&DB.raters.some(n=>isNum(rawScore(r[n])))}
+function hasVisible(r){return !!r&&DB.raters.some(n=>isNum(personScore(r[n])))}
 function seasonsRated(it){return (it.seasons||[]).filter(s=>hasRatings(s.ratings))}
 /* whole-item score: explicit "целиком" ratings, otherwise average of seasons */
 function itemScore(it,rater){
-  if(it.kind==="series"&&!hasRatings(it.ratings)){
+  if(it.kind==="series"&&!hasVisible(it.ratings)){
     const ss=seasonsRated(it);if(!ss.length)return null;
     return avg(ss.map(s=>rater?personScore(s.ratings[rater]):overallOf(s.ratings)));
   }
@@ -3174,8 +3300,8 @@ function itemScore(it,rater){
 }
 function itemCats(it,rater){ // average per category
   let srcs=[];
-  if(it.kind==="series"&&!hasRatings(it.ratings))srcs=seasonsRated(it).map(s=>s.ratings);else srcs=[it.ratings];
-  const o={};for(const c of CATS){o[c.k]=avg(srcs.flatMap(r=>(rater?[rater]:DB.raters).map(n=>r[n]?.[c.k])))}return o;
+  if(it.kind==="series"&&!hasVisible(it.ratings))srcs=seasonsRated(it).map(s=>s.ratings);else srcs=[it.ratings];
+  const o={};for(const c of CATS){o[c.k]=avg(srcs.flatMap(r=>(rater?[rater]:DB.raters).map(n=>vis(r[n])?.[c.k])))}return o;
 }
 function totalMinutes(it){
   if(it.kind!=="series")return isNum(it.duration)?it.duration:parseDurAvg(it.duration);
@@ -3317,7 +3443,7 @@ function buildEntries(mode){
     if(mode==="seasons"&&it.kind==="series"&&seasonsRated(it).length){
       for(const s of seasonsRated(it)){
         const per={};for(const n of DB.raters)per[n]=personScore(s.ratings[n]);
-        const cats={};for(const c of CATS)cats[c.k]=avg(DB.raters.map(n=>s.ratings[n]?.[c.k]));
+        const cats={};for(const c of CATS)cats[c.k]=avg(DB.raters.map(n=>vis(s.ratings[n])?.[c.k]));
         const ccs=cs.filter(c=>c.link.season==null||c.link.season===s.n);
         out.push({it,season:s.n,title:segTitle(it,s.n),score:overallOf(s.ratings),per,cats,comics:ccs,order:(it.order||0)+(s.n/1000)});
       }
@@ -3370,6 +3496,7 @@ function route(){let h=location.hash.slice(1);
   saveUI();render(true)}
 window.addEventListener("hashchange",route);
 function render(top){
+  blindScan();
   renderTabs();document.body.dataset.tab=UI.tab;
   const v=$("#view");
   const f={watched:vWatched,plan:vPlan,comics:vComics,analytics:vAnalytics,catalog:vCatalog,box:vBox,actors:vPeople,quiz:vQuiz,guide:vGuide,data:vData}[UI.tab]||vWatched;
@@ -3390,10 +3517,10 @@ function hscrollFix(v){if(!wPhone.matches)return;
   for(const r of $$(".subnav .seg,.plsw .seg,.catcats",v)){const a=$(".on",r);if(a&&r.scrollWidth>r.clientWidth&&a.offsetLeft-r.offsetLeft+a.offsetWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-r.offsetLeft-(r.clientWidth-a.offsetWidth)/2}}
 
 /* ---- клавиатура: всё, что открывается по клику, берёт фокус и открывается Enter / пробелом ---- */
-const A11Y_SEL='[data-open]:not(a):not(button):not(input):not(select),.cp[data-cprev],[data-ucopen]:not(a):not(button)';
+const A11Y_SEL='[data-open]:not(a):not(button):not(input):not(select),.cp[data-cprev],[data-ucopen]:not(a):not(button),[data-bxp]:not(a):not(button)';
 function a11yLabel(el){
-  const c=el.closest(".card,.cc,.uc,.r,tr,.geo-it,.frz-c")||el;
-  const t=c.querySelector(".t,.cbody b,.ttl,td:nth-child(2),b,h3")||c;
+  const c=el.closest(".card,.cc,.uc,.r,tr,.geo-it,.frz-c,.now-r,.pod,.usr,.kpi")||el;
+  const t=c.querySelector(".t,.cbody b,.ttl,td:nth-child(2),h3,b")||c;
   return "Открыть: "+String(t.textContent||"").replace(/\s+/g," ").trim().slice(0,80);
 }
 function a11yPass(root){
@@ -3545,6 +3672,7 @@ function vWatched(){
   else if(UI.reorder&&UI.view!=="list")body=gridHTML(st.list,st.rk,st.sc,UI.view==="posters","all",true);
   else body=groupedHTML(st);
   return `${wHeaderHTML(st)}
+  ${UI.reorder?"":meBar()}
   ${UI.reorder?`<div class="reorder-bar"><span>Перетащите карточку на новое место${matchMedia("(pointer:coarse)").matches?", взявшись за значок ⠿":""}. Порядок сохраняется сразу после отпускания.</span><button class="btn sm pri" id="reorderDone">Готово</button></div>`:`${contHTML()}`}
   ${wToolbarHTML(st)}
   ${finBannerHTML(UI.sort)}
@@ -3589,7 +3717,7 @@ function entryKey(e){return e.it.id+(e.season!=null?":"+e.season:"")}
 function cardHTML(e,i,rk,sc,reorder){
   const it=e.it,r=rk.get(e);
   return `<div class="card${it.poster?" sk":""}" ${reorder?`data-id="${esc(it.id)}"`:`data-open="${entryKey(e)}"`}>
-      <div class="poster">${posterHTML(it)}${r?`<span class="rk">#${r}</span>`:""}<span class="sct">${scBadge(sc(e),"big")}</span>${it.status==="watching"&&e.season==null?`<span class="now">Смотрим</span>`:""}${reorder||wPhone.matches?"":`<span class="qa" data-noshot aria-hidden="true"><button type="button" tabindex="-1" data-rate="${it.id}" data-season="${e.season==null?"whole":e.season}" title="Оценить"><i class="ico ico-x-star"></i>Оценить</button><button type="button" tabindex="-1" data-edit="${it.id}" title="Изменить"><i class="ico ico-edit"></i></button></span>`}${reorder?`<span class="drag-h" aria-hidden="true">⠿</span>`:""}</div>
+      <div class="poster">${posterHTML(it)}${r?`<span class="rk">#${r}</span>`:""}<span class="sct">${scCard(e,sc(e),"big")}</span>${it.status==="watching"&&e.season==null?`<span class="now">Смотрим</span>`:""}${reorder||wPhone.matches?"":`<span class="qa" data-noshot aria-hidden="true"><button type="button" tabindex="-1" data-rate="${it.id}" data-season="${e.season==null?"whole":e.season}" title="Оценить"><i class="ico ico-x-star"></i>Оценить</button><button type="button" tabindex="-1" data-edit="${it.id}" title="Изменить"><i class="ico ico-edit"></i></button></span>`}${reorder?`<span class="drag-h" aria-hidden="true">⠿</span>`:""}</div>
       <div class="body">
         <div class="t">${esc(e.title)}</div>
         <div class="m m1"><span class="ty">${esc(it.type)}</span>${it.year?`<span class="yr">${it.year}</span>`:""}${finChip(e)||extChip(it)}</div>
@@ -3605,8 +3733,8 @@ function rowHTML(e,rk,sc){
       <td><div class="tt"><div class="mini${it.poster?" sk":""}">${posterHTML(it,false)}</div><div><b>${esc(e.title)}</b>${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}</div></div></td>
       <td><span class="tag">${esc(it.type)}</span></td><td class="c dim">${it.year||""}</td>
       ${CATS.map(c=>`<td class="c cv">${f1(e.cats[c.k])}</td>`).join("")}
-      ${DB.raters.map(n=>`<td class="c">${isSolo(e.it)&&!watchedByHas(e.it,n)?`<span class="dim" title="Не смотрел(а)">✕</span>`:scBadge(e.per[n],"sm")}</td>`).join("")}
-      <td class="c">${scBadge(sc(e))}</td><td class="c">${isNum(w)?`<span class="wsc" title="${esc(extLine(it))}">${f1(w)}</span>`:`<span class="dim">—</span>`}</td></tr>`;
+      ${DB.raters.map(n=>`<td class="c">${isSolo(e.it)&&!watchedByHas(e.it,n)?`<span class="dim" title="Не смотрел(а)">✕</span>`:hidWho(it,e.season==null?undefined:e.season).includes(n)&&!isNum(e.per[n])?`<span class="dim" title="${esc(lockTip([n]))}">${LOCK}</span>`:scBadge(e.per[n],"sm")}</td>`).join("")}
+      <td class="c">${scCard(e,sc(e))}</td><td class="c">${isNum(w)?`<span class="wsc" title="${esc(extLine(it))}">${f1(w)}</span>`:`<span class="dim">—</span>`}</td></tr>`;
 }
 function gridHTML(list,rk,sc,postersOnly,key="all",reorder=false){
   const cls=`grid${postersOnly?" posters-only":""}${UI.hideScores?" hide-scores":""}${UI.compact?" compact":""}${reorder?" reorder":""}`;
@@ -3753,7 +3881,20 @@ function propState(it){
   return rs.some(r=>r==="seen")?"seen":"new";
 }
 /* кто сейчас за этим устройством (выбирается в настройках облака) — нужен только для фильтра «Мне ответить» */
-const propMe=()=>CLOUD&&CLOUD.who&&DB.raters.includes(CLOUD.who)?CLOUD.who:null;
+const propMe=()=>{const w=(CLOUD&&CLOUD.who)||UI.me;return w&&DB.raters.includes(w)?w:null};
+function setMe(n){UI.me=n||"";UI.meAsk=1;UI.blindSeen=1;if(CLOUD){CLOUD.who=n||"";saveCloudCfg()}saveUI();render()}
+/* один раз спрашиваем, чьё это устройство: от этого зависят «вслепую», заметки и «очень хочу» */
+function meBar(){
+  if(DB.raters.length<2)return"";const me=propMe();
+  if(!me)return UI.meAsk?"":`<div class="mebar"><div><b>Чьё это устройство?</b><span>Тогда чужая оценка будет скрыта, пока вы не поставите свою.</span></div><div class="row">${DB.raters.map(n=>`<button class="btn" data-setme="${esc(n)}">${esc(n)}</button>`).join("")}<button class="btn ghost" data-setme="">Общее</button></div></div>`;
+  return UI.blindSeen||UI.blind===false?"":`<div class="mebar"><div><b>Включена оценка вслепую</b><span>Вы — ${esc(me)}. Чужая оценка и заметка откроются после вашей. Настройка: «Данные» → «Оценщики и теги».</span></div><div class="row"><button class="btn" data-blind="ok">Понятно</button><button class="btn ghost" data-blind="off">Выключить</button></div></div>`;
+}
+function mePanel(){
+  if(DB.raters.length<2)return"";const me=propMe();
+  return `<div class="panel" id="meP"><h3>Это устройство</h3><p>Чьё оно — нужно для оценки вслепую, заметок и «очень хочу».</p>
+    <select class="inp" id="meSel" aria-label="Чьё это устройство" style="width:100%"><option value="">Общее, на двоих</option>${DB.raters.map(n=>`<option${n===me?" selected":""}>${esc(n)}</option>`).join("")}</select>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="blindChk" ${UI.blind!==false?"checked":""} ${me?"":"disabled"}> Скрывать чужую оценку, пока не поставлена своя</label></div>`;
+}
 function setReply(id,w,val){
   const it=itemById(id);if(!it||!DB.raters.includes(w))return;
   const sb=Object.assign({},it.seenBy),nb=Object.assign({},it.noSeen);delete sb[w];delete nb[w];
@@ -4009,6 +4150,7 @@ function histLines(it,evs){
   for(const x of evs)if(x.k==="e"){const key=x.s==null?0:x.s;(eps.get(key)||eps.set(key,[]).get(key)).push(x.e)}
   for(const[sn,list]of [...eps].sort((a,b)=>a[0]-b[0])){const r=histRanges(list),n=new Set(list).size;L.push({k:"e",t:`${sn?seg(sn)+" · ":""}${n===1?"серия":"серии"} ${r.join(", ")}`})}
   for(const x of evs.filter(x=>x.k==="s").sort((a,b)=>a.s-b.s))L.push({k:"s",t:isArc(it)?`${seg(x.s)} досмотрена`:`${seg(x.s)} досмотрен`});
+  for(const x of evs.filter(x=>x.k==="r"))L.push({k:"f",t:x.s!=null?`${seg(x.s)}: пересмотрели`:"Пересмотрели"});
   if(evs.some(x=>x.k==="f"))L.push({k:"f",t:it.kind==="series"?"Сериал досмотрен":"Фильм посмотрели"});
   return L;
 }
@@ -4029,7 +4171,7 @@ function vHist(){
   for(let d=1;d<=dim;d++){
     const ds=M+"-"+String(d).padStart(2,"0"),ev=byDay.get(ds)||[],cls=["hc"];
     if(ds===today)cls.push("td");if(ds===sel)cls.push("sel");if(ev.length)cls.push("has");
-    const kinds=["f","s","e"].filter(k=>ev.some(x=>x.k===k)),n=new Set(ev.map(x=>x.it.id)).size;
+    const kinds=["f","s","e"].filter(k=>ev.some(x=>x.k===k||k==="f"&&x.k==="r")),n=new Set(ev.map(x=>x.it.id)).size;
     cells.push(ev.length?`<button class="${cls.join(" ")}" data-v="${ds}" title="${n} ${plural(n,"проект","проекта","проектов")}"><b>${d}</b><span class="hd">${kinds.map(k=>`<i class="hk-${k}"></i>`).join("")}</span><small>${n}</small></button>`:`<span class="${cls.join(" ")}"><b>${d}</b></span>`);
   }
   const mon=inM.flatMap(d=>byDay.get(d)),mi=new Set(mon.map(x=>x.it.id)),films=new Set(mon.filter(x=>x.k==="f"&&x.it.kind!=="series").map(x=>x.it.id)).size,eps=mon.filter(x=>x.k==="e").length,sn=mon.filter(x=>x.k==="s").length;
@@ -4092,7 +4234,8 @@ async function boxMoney(){
   await Promise.all([work(),work(),work(),work()]);
 }
 async function boxLoad(more){
-  if(BOX.run||!apiKey("tmdb"))return;
+  if(!apiKey("tmdb")){boxPaint();return}
+  if(BOX.run)return;
   const P=boxParams(),key=JSON.stringify(P);
   if(!more&&BOX.key===key&&BOX.page>0){boxPaint();boxMoney();return}
   if(BOX.key!==key||!more)Object.assign(BOX,{key,list:[],page:0,pages:1,tot:0,err:""});
@@ -4128,7 +4271,8 @@ function boxPaint(){
   box.innerHTML=err+(BOX.run&&!BOX.list.length?`<p class="dim">⏳ Загружаю…</p>`:L.length?`<p class="dim" style="margin:0 0 10px">${BOX.tot?`Найдено ${BOX.tot.toLocaleString("ru-RU")} ${plural(BOX.tot,"фильм","фильма","фильмов")} · показано ${BOX.list.length}`:`Показано ${BOX.list.length}`}${my!=="all"?` · по фильтру: ${L.length}`:""}</p><div class="eps-l">${L.map(o=>boxRow(o,BOX.list.indexOf(o)+1,ix)).join("")}</div>${more}`:(BOX.err?"":`<div class="empty">${BOX.list.length?"По этому фильтру среди загруженных фильмов ничего нет — попробуйте «Показать ещё» или другой фильтр.":"Ничего не нашлось. Попробуйте другие годы или жанр."}</div>${more}`));
 }
 function vBox(){
-  const bv=boxViewCur();if(bv==="an")return vBoxAn();if(bv==="now")return vBoxNow();
+  const bv=boxViewCur();if(bv==="an")return vBoxAn();if(bv==="now")return vBoxNow();if(bv==="yr")return vBoxYr();
+  if(UI.boxSrc!=="world")return vBoxUs();
   setTimeout(()=>{boxLoad(false)},0);
   const yr=new Date().getFullYear(),years=[];for(let y=yr;y>=1920;y--)years.push(y);
   const sel=(key,opts,cur,title)=>`<select class="inp" data-uis="${key}" title="${title}">${opts.map(([v,n])=>`<option value="${esc(String(v))}" ${String(cur||"")===String(v)?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
@@ -4136,7 +4280,7 @@ function vBox(){
   const sort=BOX_SORTS.some(x=>x[0]===UI.boxSort)?UI.boxSort:"revenue.desc";
   const active=!!(UI.boxGenre||UI.boxFrom||UI.boxTo||UI.boxLang||sort!=="revenue.desc"||my!=="all");
   return `<div class="ptitle"><div><h1>Кассовые сборы</h1><p>Фильмы мира по сборам, рейтингу и популярности — с фильтрами по жанру, годам и языку</p></div></div>
-  ${boxSwitch()}
+  ${boxSwitch()}${boxSrcSeg()}
   <div class="toolbar bxf">
     ${sel("boxGenre",[["","Все жанры"],...CG_MOVIE],UI.boxGenre,"Жанр")}
     ${sel("boxFrom",[["","Год от"],...years.map(y=>[y,y])],UI.boxFrom,"Год выхода: с")}
@@ -4170,6 +4314,8 @@ async function bxaLoad(){
     if(!r.ok)throw new Error(r.status===404?"nofile":"сайт ответил "+r.status);
     const j=await r.json();if(!j||!j.films)throw new Error("файл повреждён");
     BXA.db=j;BXA.byI=new Map();
+    for(const f of Object.values(j.films)){f.t=String(f.t||"").replace(/\s+\(\d{4}\)\s*$/,"");f.o=String(f.o||"")}
+    BXA.pool=null;BXA.rk=null;BXA.imK="";
     for(const[rl,f]of Object.entries(j.films)){if(!f.i)continue;const o=BXA.byI.get(f.i);if(!o||bxaStat(o).tot<bxaStat(rl).tot)BXA.byI.set(f.i,rl)}
   }catch(e){BXA.err=e.message==="Failed to fetch"||/file:|URL scheme/i.test(e.message)?"nofile":e.message}
   finally{BXA.run=false}
@@ -4195,18 +4341,23 @@ function bxaStat(rl){
 }
 /* русское название и постер — через TMDB по IMDb-номеру */
 async function bxaRuGet(rl){
-  const f=bxaF(rl);if(!f||!f.i||BXA.ru.has(rl)||BXA.ruQ.has(rl)||!apiKey("tmdb"))return;
+  const f=bxaF(rl);if(!f||BXA.ru.has(rl)||BXA.ruQ.has(rl)||!apiKey("tmdb"))return;
   BXA.ruQ.add(rl);
-  const key="find:"+f.i;
+  /* нет номера IMDb — ищем по названию и году премьеры */
+  const key=f.i?"find:"+f.i:"find:"+normT(f.t)+f.o.slice(0,4);
   try{
     let c=await cacheGet(key,60*864e5);
-    if(!c){const r=await tmdbGet(`/find/${f.i}`,{external_source:"imdb_id",language:"ru-RU"});const m=(r.movie_results||[])[0];c={m:m?{id:m.id,title:m.title,original_title:m.original_title,release_date:m.release_date,poster_path:m.poster_path,vote_average:m.vote_average,vote_count:m.vote_count,genre_ids:m.genre_ids,overview:m.overview}:null};cachePut(key,c)}
+    if(!c){let m=null;
+      if(f.i)m=((await tmdbGet(`/find/${f.i}`,{external_source:"imdb_id",language:"ru-RU"})).movie_results||[])[0];
+      else{const r=await tmdbGet("/search/movie",{query:f.t,language:"ru-RU",region:"US"}),q=normT(f.t),y=+f.o.slice(0,4);
+        m=(r.results||[]).filter(x=>normT(x.original_title)===q||normT(x.title)===q).map(x=>[Math.abs((+String(x.release_date||"").slice(0,4)||0)-y),x]).filter(x=>x[0]<=1).sort((a,b)=>a[0]-b[0]||(b[1].popularity||0)-(a[1].popularity||0)).map(x=>x[1])[0]||null}
+      c={m:m?{id:m.id,title:m.title,original_title:m.original_title,release_date:m.release_date,poster_path:m.poster_path,vote_average:m.vote_average,vote_count:m.vote_count,genre_ids:m.genre_ids,overview:m.overview}:null};cachePut(key,c)}
     BXA.ru.set(rl,c.m?catNorm(c.m,"movie"):null);
   }catch(_){BXA.ru.set(rl,null)}
   bxaSoon();
 }
 let bxaT=0;const bxaSoon=()=>{clearTimeout(bxaT);bxaT=setTimeout(bxaPaint,250)};
-const bxaName=rl=>{const x=BXA.ru.get(rl),f=bxaF(rl);return x&&x.title?x.title:(f?f.t:rl)};
+const bxaName=rl=>{const x=BXA.ru.get(rl),f=bxaF(rl);if(x&&x.title)return x.title;const it=bxaItem(rl);return it?it.title:f?f.t:rl};
 const bxaYear=rl=>{const f=bxaF(rl);return f?f.o.slice(0,4):""};
 function bxaSel(){
   if(!Array.isArray(UI.bxaSel)){UI.bxaSel=bxaRunning().slice(0,3);UI.bxaCol={}}
@@ -4224,12 +4375,19 @@ function bxaRunning(){
   return Object.entries(BXA.db.films).filter(([,f])=>f.last&&(up-new Date(f.last+"T00:00:00"))/864e5<=5)
     .map(([rl,f])=>[rl,f.d.slice(-7).reduce((a,v)=>a+(v||0),0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
 }
-/* наши фильмы из базы, которые есть в файле (сопоставление по IMDb через данные TMDB) */
-function bxaMine(){
-  if(!BXA.byI)return[];const out=[];
-  for(const it of DB.items){const r=castRef(it);if(!r||r.type!=="movie")continue;const m=MET.get(refKey(r));if(m&&m.imdb&&BXA.byI.has(m.imdb))out.push({it,rl:BXA.byI.get(m.imdb)})}
-  return out;
+/* наши фильмы из базы, которые есть в файле: по IMDb-номеру, а без него — по английскому названию и году */
+function bxaMap(){
+  if(!BXA.byI)return new Map();const k=DB.items.length+"|"+MET.size;if(BXA.imK===k)return BXA.im;
+  const T=new Map();for(const[rl,f]of Object.entries(BXA.db.films)){const q=normT(f.t)+"|"+f.o.slice(0,4),p=T.get(q);if(!p||bxaStat(p).tot<bxaStat(rl).tot)T.set(q,rl)}
+  const m=new Map();
+  for(const it of DB.items){if(it.kind==="series")continue;const r=castRef(it),mt=r&&r.type==="movie"?MET.get(refKey(r)):null;
+    let rl=(mt&&mt.imdb&&BXA.byI.get(mt.imdb))||(it.ext&&it.ext.imdbId&&BXA.byI.get(it.ext.imdbId))||null;
+    if(!rl&&it.ext&&it.ext.en&&it.year)for(const y of[it.year,it.year+1,it.year-1]){rl=T.get(normT(it.ext.en)+"|"+y);if(rl)break}
+    if(rl&&!m.has(rl))m.set(rl,it.id)}
+  BXA.imK=k;BXA.im=m;return m;
 }
+function bxaItem(rl){const id=bxaMap().get(rl);return id?DB.items.find(i=>i.id===id)||null:null}
+function bxaMine(){const out=[];for(const rl of bxaMap().keys()){const it=bxaItem(rl);if(it)out.push({it,rl})}return out}
 async function bxaMineLoad(){
   if(BXA.dbTried||!apiKey("tmdb"))return;BXA.dbTried=true;
   const need=finRefs("money").filter(it=>!MET.has(refKey(castRef(it)))).slice(0,80);let i=0;
@@ -4304,21 +4462,20 @@ document.addEventListener("pointermove",e=>{
   if(px+14+tip.offsetWidth>cb.width)tip.style.left=Math.max(4,px-14-tip.offsetWidth)+"px";
 },{passive:true});
 function bxaFilmBtn(rl,cls){const on=bxaSel().includes(rl);return `<button type="button" class="chip sm ${cls||""}${on?" on":""}" data-bxa-${on?"rm":"add"}="${rl}" title="${on?"Убрать из сравнения":"Добавить в сравнение"}">${on?"✓ ":"＋ "}${esc(bxaName(rl))} <small>${bxaYear(rl)}</small></button>`}
-const BXA_REC=[["open","Лучший старт",s=>s.w1,s=>bxaM(s.w1)],["m100","Быстрее до $100 млн",s=>s.m100?-s.m100:null,s=>bxaDays(s.m100)],["legs","Дольше всех держались",s=>s.w1>=1e7?s.legs:null,s=>bxaX(s.legs)],["drop","Сильнее просели",s=>s.w1>=2e7&&s.drop2!=null?-s.drop2:null,s=>bxaPct(s.drop2)],["tot","Больше всех собрали",s=>s.tot,s=>bxaM(s.tot)]];
 function bxaPaint(){
   const box=document.getElementById("bxaBody");if(!box)return;
-  if(boxViewCur()==="now")return nowPaint(box);
   if(BXA.run&&!BXA.db){box.innerHTML=`<p class="dim">⏳ Загружаю сборы по дням…</p>`;return}
   if(!BXA.db){box.innerHTML=BXA.err==="nofile"?`<div class="panel"><h3>Сборов по дням пока нет</h3><p class="muted" style="margin:6px 0 0">Файл <code>boxoffice.json</code> создаёт сборщик на GitHub (<code>tools/boxoffice.py</code>) — он запускается раз в день. Если сайт открыт как файл с компьютера, а не по адресу GitHub Pages, загрузить его не получится.</p></div>`:`<p class="rnote">⚠ ${esc(BXA.err||"не удалось загрузить")} <button class="btn sm" data-bxa-retry="1">Повторить</button></p>`;return}
+  const bv=boxViewCur();if(bv==="now")return nowPaint(box);if(bv==="yr")return yrPaint(box);if(bv==="top")return usPaint(box);
   const S=bxaSel(),met=["cum","day","wk"].includes(UI.bxaMet)?UI.bxaMet:"cum",R=["10","30","60"].includes(UI.bxaR)?UI.bxaR:"all";
   S.forEach(bxaRuGet);
   const nF=Object.keys(BXA.db.films).length,up=BXA.db.upd?new Date(BXA.db.upd+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"}):"";
   const seg=(k,cur,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button type="button" data-bxu="${k}:${v}" class="${cur===v?"on":""}">${n}</button>`).join("")}</div>`;
   const run=bxaRunning().slice(0,8),mine=bxaMine().filter(x=>!S.includes(x.rl)).slice(0,12);
   run.forEach(bxaRuGet);
-  const chips=S.map(rl=>`<span class="bxa-sel"><i style="background:var(--bx${UI.bxaCol[rl]})"></i>${BXA.ru.get(rl)?`<a href="#" data-bxa-open="${rl}">${esc(bxaName(rl))}</a>`:esc(bxaName(rl))} <small>${bxaYear(rl)}</small><button type="button" data-bxa-rm="${rl}" aria-label="Убрать">✕</button></span>`).join("");
+  const chips=S.map(rl=>`<span class="bxa-sel"><i style="background:var(--bx${UI.bxaCol[rl]})"></i><a href="#" data-bxp="${rl}">${esc(bxaName(rl))}</a> <small>${bxaYear(rl)}</small><button type="button" data-bxa-rm="${rl}" aria-label="Убрать">✕</button></span>`).join("");
   const stats=S.map(rl=>({rl,s:bxaStat(rl)}));
-  const cards=stats.length?`<div class="bxa-cards">${stats.map(({rl,s})=>`<article class="bxa-card" style="--c:var(--bx${UI.bxaCol[rl]})"><div class="bxa-cn">${esc(bxaName(rl))} <small>${bxaYear(rl)}</small></div><div class="bxa-big">${bxaM(s.tot)}<small>итог в США</small></div><dl><div title="Сборы первого уикенда (пт–вс)"><dt>Старт</dt><dd>${bxaM(s.w1)}</dd></div><div><dt>Лучший день</dt><dd>${bxaM(s.best)}<small> · ${s.bestI+1}-й</small></dd></div><div title="Изменение сборов второго уикенда к первому"><dt>2-й уикенд</dt><dd class="${s.drop2!=null&&s.drop2<-.6?"bxa-bad":""}">${bxaPct(s.drop2)}</dd></div><div title="За сколько дней фильм собрал $100 млн в США"><dt>До $100 млн</dt><dd>${bxaDays(s.m100)}</dd></div><div title="Итог, делённый на первый уикенд: чем больше, тем дольше фильм держался"><dt>Запас хода</dt><dd>${bxaX(s.legs)}</dd></div></dl></article>`).join("")}</div>`:"";
+  const cards=stats.length?`<div class="bxa-cards">${stats.map(({rl,s})=>`<article class="bxa-card" style="--c:var(--bx${UI.bxaCol[rl]})"><div class="bxa-cn"><a href="#" data-bxp="${rl}">${esc(bxaName(rl))}</a> <small>${bxaYear(rl)}</small></div><div class="bxa-big">${bxaM(s.tot)}<small>итог в США</small></div><dl><div title="Сборы первого уикенда (пт–вс)"><dt>Старт</dt><dd>${bxaM(s.w1)}</dd></div><div><dt>Лучший день</dt><dd>${bxaM(s.best)}<small> · ${s.bestI+1}-й</small></dd></div><div title="Изменение сборов второго уикенда к первому"><dt>2-й уикенд</dt><dd class="${s.drop2!=null&&s.drop2<-.6?"bxa-bad":""}">${bxaPct(s.drop2)}</dd></div><div title="За сколько дней фильм собрал $100 млн в США"><dt>До $100 млн</dt><dd>${bxaDays(s.m100)}</dd></div><div title="Итог, делённый на первый уикенд: чем больше, тем дольше фильм держался"><dt>Запас хода</dt><dd>${s.days>9?bxaX(s.legs):"—"}</dd></div></dl></article>`).join("")}</div>`:"";
   const hl=[];
   if(stats.length>1){
     const by=(f,dir=1)=>stats.filter(x=>f(x.s)!=null).sort((a,b)=>dir*(f(b.s)-f(a.s)))[0];
@@ -4327,13 +4484,9 @@ function bxaPaint(){
     const c=by(s=>s.legs);if(c)hl.push(["Дольше всех держался",c.rl,"итог в "+bxaX(c.s.legs).slice(1)+" раза больше первого уикенда"]);
     const d=by(s=>s.w1);if(d)hl.push(["Лучший старт",d.rl,bxaM(d.s.w1)+" за первый уикенд"]);
   }
-  const rk=BXA_REC.find(r=>r[0]===UI.bxaRec)||BXA_REC[0];
-  const yrs=UI.bxaRy||"all",ys=[...new Set(Object.values(BXA.db.films).map(f=>f.o.slice(0,4)))].sort().reverse();
-  const rec=Object.keys(BXA.db.films).filter(rl=>yrs==="all"||bxaYear(rl)===yrs).map(rl=>({rl,s:bxaStat(rl)})).map(x=>({...x,k:rk[2](x.s)})).filter(x=>x.k!=null).sort((a,b)=>b.k-a.k).slice(0,10);
-  rec.forEach(x=>bxaRuGet(x.rl));
-  const kmax=rec.length?rec[0].k:1,kmin=rec.length?rec[rec.length-1].k:0,rel=k=>kmax===kmin?1:.14+.86*(k-kmin)/(kmax-kmin);
   const res=BXA.res,open=UI.bxaPick==="1"||!S.length||!!BXA.q;
   box.innerHTML=`<p class="bxa-note">Прокат в США по данным Box Office Mojo · ${nF} ${plural(nF,"фильм","фильма","фильмов")}${up?` · обновлено ${up}`:""}. Мировых сборов по дням в открытом доступе нет.</p>
+  <div class="chips bxq"><span class="dim">Быстрый набор:</span>${[["run","Лидеры проката"],["sim","Лидер и похожие на него"],["start","Рекордные старты"],["year","Топ этого года"]].map(([k,n])=>`<button type="button" class="chip" data-bxset="${k}">${n}</button>`).join("")}</div>
   <section class="bxa-hero">
     <div class="bxa-top"><div class="bxa-sels">${chips||`<span class="dim">Выберите до ${BXA_MAX} фильмов для сравнения</span>`}</div><button type="button" class="chip sm bxa-addb${open?" on":""}" data-bxu="bxaPick:${open&&S.length&&!BXA.q?0:1}">＋ Фильм</button></div>
     ${open?`<div class="bxa-pick"><input class="inp" id="bxaQ" value="${esc(BXA.q)}" placeholder="Найти фильм по названию" autocomplete="off">
@@ -4343,16 +4496,10 @@ function bxaPaint(){
   </section>
   ${S.length?`<div class="bxa-ctl">${seg("bxaMet",met,[["cum","Накопленные"],["day","По дням"],["wk","Неделя к неделе"]])}${seg("bxaR",R,[["10","10 дней"],["30","30"],["60","60"],["all","Весь прокат"]])}</div>
   ${bxaChart(S)}${met==="wk"?`<p class="bxa-cap" style="margin-top:2px">Сколько фильм собрал в этот день по сравнению с тем же днём неделей раньше: −50% значит, что сборы упали вдвое.</p>`:""}
-  ${hl.length?`<div class="bxa-ins">${hl.map(([t,rl,v])=>`<div style="--c:var(--bx${UI.bxaCol[rl]})"><span>${t}</span><b>${esc(bxaName(rl))}</b><em>${v}</em></div>`).join("")}</div>`:""}${cards}`:""}
-  <section class="bxa-recs"><h3>Рекорды</h3>
-    <div class="bxa-ctl">${seg("bxaRec",rk[0],BXA_REC.map(r=>[r[0],r[1]]))}<select class="inp" id="bxaRy"><option value="all">Все годы</option>${ys.map(y=>`<option ${y===yrs?"selected":""}>${y}</option>`).join("")}</select></div>
-    <ol class="bxa-rl">${rec.map((x,n)=>`<li style="--p:${(rel(x.k)*100).toFixed(1)}%"><i class="bxa-rk">${n+1}</i><span class="bxa-rn">${esc(bxaName(x.rl))} <small>${bxaYear(x.rl)}</small></span><b>${rk[3](x.s)}</b>${bxaSel().includes(x.rl)?`<button type="button" class="chip sm on bxa-ab" data-bxa-rm="${x.rl}" title="Убрать из сравнения">✓</button>`:`<button type="button" class="chip sm bxa-ab" data-bxa-add="${x.rl}" title="Добавить в сравнение">＋</button>`}</li>`).join("")}</ol>
-    ${rk[0]==="legs"?`<p class="bxa-cap" style="text-align:left">Только фильмы со стартом от $10 млн.</p>`:rk[0]==="drop"?`<p class="bxa-cap" style="text-align:left">Только фильмы со стартом от $20 млн.</p>`:""}
-  </section>`;
+  ${hl.length?`<div class="bxa-ins">${hl.map(([t,rl,v])=>`<div style="--c:var(--bx${UI.bxaCol[rl]})"><span>${t}</span><b>${esc(bxaName(rl))}</b><em>${v}</em></div>`).join("")}</div>`:""}${cards}`:""}`;
   const q=document.getElementById("bxaQ");
   if(q){if(BXA.focus){q.focus();q.setSelectionRange(q.value.length,q.value.length);BXA.focus=false}
     q.addEventListener("input",()=>{clearTimeout(q.t);q.t=setTimeout(()=>{BXA.focus=true;bxaSearch(q.value)},350)})}
-  const ry=document.getElementById("bxaRy");if(ry)ry.onchange=()=>{UI.bxaRy=ry.value;saveUI();bxaPaint()};
   if(!BXA.dbTried)bxaMineLoad();
 }
 document.addEventListener("click",e=>{
@@ -4368,7 +4515,7 @@ document.addEventListener("click",e=>{
    Те же данные boxoffice.json (прокат США по дням). Для каждого фильма, который идёт сейчас:
    день проката, сумма, последние 7 дней против предыдущих 7, последний уикенд (пт–вс) против предыдущего,
    «вердикт» об удержании, грубый прогноз итога и столбики последних 4 недель. */
-const boxViewCur=()=>["top","an","now"].includes(UI.boxView)?UI.boxView:"now";
+const boxViewCur=()=>["top","an","now","yr"].includes(UI.boxView)?UI.boxView:"now";
 const NOW_SORTS=[["wk","По сборам за неделю"],["tot","По сумме"],["new","Сначала новые"],["hold","Лучше держатся"]];
 const NOW_TOP=20;
 const nowIso=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
@@ -4398,35 +4545,63 @@ function nowStat(rl){
   else if(hv>=-.60)verdict=["avg","Обычное падение"];
   else verdict=["bad","Резко просел"];
   if(days<=4)verdict=["new","Новинка"];
-  /* грубый прогноз итога: каждую следующую неделю фильм собирает ту же долю от предыдущей, что и сейчас */
-  let proj=null;
-  if(days>=10&&p7&&w7!=null){const r=Math.max(.3,Math.min(.75,w7/p7));proj=s.tot+w7*r/(1-r)}
+  const long=days>21&&(hv==null||d.length>=150);
+  if(long)verdict=["long","Долгий прокат"];
+  const fc=d.length>=150?null:bxFc(rl),proj=fc&&fc.m>s.tot*1.01?fc.m:null;
   const bars=[];for(let i=Math.max(0,li-27);i<=li;i++){const dt=bxaDate(f.o,i),g=dt.getDay();bars.push({v:d[i],date:nowIso(dt),wk:g===5||g===6||g===0,g})}
-  const r={rl,f,tot:s.tot,li,lastDate,days,w7,p7,wow,wkE,pk,wkd,first,hv,verdict,proj,bars,
+  const r={rl,f,tot:s.tot,li,lastDate,days,w7,p7,wow,wkE,pk,wkd,first,hv,verdict,proj,fc,long,bars,
     wkDates:e>=2?nowDM(nowIso(bxaDate(f.o,e-2)))+"–"+nowDM(nowIso(bxaDate(f.o,e))):""};
   NOW_CACHE.set(ck,r);return r;
 }
+/* ---- прогноз итога по похожим прокатам ----
+   Берём 25 фильмов, у которых старт, падение от уикенда к уикенду, сезон и годы ближе всего,
+   и смотрим, во сколько раз вырос их итог после этого же дня. Проверено на 845 фильмах с 2015 года:
+   медианная ошибка ≈15% после первого уикенда, 6% на 10-й день, 4% на 17-й. */
+const bxFri=o=>(5-new Date(o+"T00:00:00").getDay()+7)%7;
+const bxDone=rl=>{const f=bxaF(rl);return !!f&&(f.d.length>=150||nowDiff(f.last||f.o,BXA.db.upd||todayStr())>=21)};
+function bxRun(rl){
+  const f=bxaF(rl),s=bxaStat(rl);if(!f||!s)return null;const wk=[];
+  for(let st=bxFri(f.o);st+2<s.d.length&&wk.length<20;st+=7)wk.push({e:st+2,v:(s.d[st]||0)+(s.d[st+1]||0)+(s.d[st+2]||0)});
+  return{rl,f,s,wk,mo:+f.o.slice(5,7),y:+f.o.slice(0,4)};
+}
+function bxPool(){return BXA.pool||(BXA.pool=Object.keys(BXA.db.films).filter(bxDone).map(bxRun).filter(x=>x&&x.wk[0]&&x.wk[0].v>=3e6&&x.wk[0].e<9))}
+function bxFc(rl){
+  const x=bxRun(rl);if(!x||!x.wk[0]||x.wk[0].e>8||!(x.wk[0].v>0))return null;
+  let n=x.s.d.length;while(n&&x.s.d[n-1]==null)n--;const W=x.wk.filter(w=>w.e<n),c=x.s.cum[n-1];if(!W.length||!c)return null;
+  const L=[];
+  for(const y of bxPool()){if(y.rl===rl||y.wk.length<W.length||y.s.cum.length<Math.min(n,20))continue;
+    let d=Math.abs(Math.log(W[0].v/y.wk[0].v))*.35;
+    for(let i=1;i<W.length&&i<8;i++){const a=W[i].v/W[i-1].v,b=y.wk[i].v/y.wk[i-1].v;if(!(a>0)||!(b>0)){d=NaN;break}d+=Math.abs(Math.log(a/b))*(i===W.length-1?1.6:.8)}
+    if(!(d>=0))continue;
+    d+=Math.min((x.mo-y.mo+12)%12,(y.mo-x.mo+12)%12)*.05+Math.abs(x.y-y.y)*.008;L.push([d,y])}
+  L.sort((a,b)=>a[0]-b[0]);
+  const T=L.slice(0,25).map(([,y])=>({rl:y.rl,v:c*y.s.tot/y.s.cum[Math.min(n,y.s.cum.length)-1]})).filter(t=>isFinite(t.v));if(T.length<8)return null;
+  const V=T.map(t=>t.v).sort((a,b)=>a-b),q=p=>V[Math.min(V.length-1,Math.floor(p*V.length))];
+  return{m:Math.max(c,q(.5)),lo:Math.max(c,q(.15)),hi:q(.85),sim:T.slice(0,5).map(t=>t.rl),n};
+}
 const nowAge=days=>{const w=Math.floor(days/7),r=days%7;return days<7?"":w+" нед."+(r?" "+r+" дн.":"")};
-const nowDelta=v=>v==null?"":`<span class="${v>=0?"now-up":"now-dn"}">${v>=0?"▲":"▼"} ${bxaPct(v).replace("+","")}</span>`;
+const nowDelta=v=>v==null?"":v>=1.5?`<span class="now-up">▲ в ${(v+1).toFixed(v<9?1:0).replace(".",",")} раза больше</span>`:`<span class="${v>=0?"now-up":"now-dn"}">${v>=0?"▲":"▼"} ${bxaPct(v).replace("+","")}</span>`;
 const nowDeltaW=nowDelta;
 function nowSpark(x){
-  const B=x.bars,mx=Math.max(1,...B.map(b=>b.v||0)),W=118,H=36,bw=W/B.length,gap=Math.min(1.2,bw*.2);
-  return `<svg viewBox="0 0 ${W} ${H}" aria-label="Сборы по дням, последние ${B.length} дн.">${B.map((b,i)=>{
+  const B=x.bars,mx=Math.max(1,...B.map(b=>b.v||0)),W=118,H=36,bw=W/Math.max(14,B.length),gap=Math.min(1.2,bw*.2);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMax meet" aria-label="Сборы по дням, последние ${B.length} дн.">${B.map((b,i)=>{
     const h=b.v==null?0:Math.max(1,b.v/mx*(H-2));
     return `<rect class="${b.wk?"bk":"bw"}" x="${(i*bw).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${Math.max(1,bw-gap).toFixed(1)}" height="${h.toFixed(1)}" rx="1"><title>${nowWD[b.g]} ${nowDM(b.date)} — ${b.v==null?"нет данных":fmtMoney(b.v)}</title></rect>`}).join("")}</svg><small>${B.length} дн. · уикенды ярче</small>`;
 }
-function nowStatusOf(x,ix,mine){
-  const o=BXA.ru.get(x.rl),st=(o&&catState(o,ix))||mine.get(x.rl)||null;
+const nowSt=(rl,ix)=>{const o=BXA.ru.get(rl);return bxaItem(rl)||(o&&catState(o,ix))||null};
+function nowPic(rl,w="w92"){const o=BXA.ru.get(rl),it=bxaItem(rl);return o&&o.p?`<img loading="lazy" src="${tmdbImg(o.p,w)}" alt="">`:it&&it.poster?posterHTML(it,false):`<span class="ph0" style="background:linear-gradient(150deg,hsl(${hashStr(bxaF(rl).t)%360} 38% 34%),hsl(${(hashStr(bxaF(rl).t)+50)%360} 42% 17%))">${esc(initials(bxaName(rl)))}</span>`}
+function nowStatusOf(x,ix){
+  const st=nowSt(x.rl,ix);
   if(!st)return"";
-  const t=st.status==="watched"?(isSolo(st)?"👤 только "+esc(soloTxt(st)):"✓ смотрели"):st.status==="watching"?"▶ смотрим":"🗓 в планах";
+  const t=st.status===PROP?"🤝 на согласовании":st.status==="watched"?(isSolo(st)?"👤 только "+esc(soloTxt(st)):"✓ смотрели"):st.status==="watching"?"▶ смотрим":"🗓 в планах";
   return `<span class="now-v mine">${t}</span>`;
 }
 /* бюджет и окупаемость: порог ≈ ×2,5 бюджета (кинотеатры забирают около половины, плюс маркетинг) */
 function nowBud(x){
-  const o=BXA.ru.get(x.rl),m=o&&MET.get(o.k);
-  if(!m||!isNum(m.b)||m.b<=0)return null;
-  const gross=Math.max(isNum(m.r)?m.r:0,x.tot),be=m.b*2.5,mult=gross/m.b;
-  return{b:m.b,gross,be,mult,pr:Math.min(1,gross/be),ok:gross>=be,hit:mult>=4};
+  const o=BXA.ru.get(x.rl),m=o&&MET.get(o.k),f=bxaF(x.rl),b=m&&isNum(m.b)&&m.b>0?m.b:f&&f.b?f.b*1000:0;
+  if(!b)return null;
+  const wm=Math.max(m&&isNum(m.r)?m.r:0,f&&f.ww?f.ww*1000:0),wr=wm>x.tot*1.001,gross=wr?wm:x.tot,be=b*2.5,mult=gross/b;
+  return{b,wr,gross,be,mult,pr:Math.min(1,gross/be),ok:gross>=be,hit:mult>=4};
 }
 const nowX=v=>"×"+(v>=10?String(Math.round(v)):v.toFixed(1).replace(".",","));
 async function nowMeta(rl){
@@ -4441,24 +4616,28 @@ function nowBudHtml(x){
   const t=`Бюджет ${fmtMoney(u.b)}. Сборы: ${fmtMoney(u.gross)} (большее из США и мировых данных TMDB). Порог окупаемости ≈ ×2,5 бюджета = ${fmtMoney(u.be)}.`;
   return `<div class="now-bd${u.ok?" ok":""}" title="${esc(t)}"><span>Бюджет ${fmtMoney(u.b)} · собрано ${nowX(u.mult)}</span><i class="bar"><i style="width:${(u.pr*100).toFixed(0)}%"></i></i><span>${u.hit?"🔥 хит":u.ok?"✓ окупился":"до окупаемости ≈ "+fmtMoney(u.be-u.gross)}</span></div>`;
 }
-function nowRow(x,n,ix,mine){
-  const o=BXA.ru.get(x.rl),nm=bxaName(x.rl);
-  const pic=o&&o.p?`<img loading="lazy" src="${tmdbImg(o.p,"w92")}" alt="">`:`<span class="ph0">${esc(initials(nm))}</span>`;
-  const title=o?`<a href="#" data-bxa-open="${x.rl}">${esc(nm)}</a>`:esc(nm);
-  const wkLabel=x.wkE==null?"":x.first?"Первый уикенд":"Уикенд";
-  return `<article class="now-r"><i class="now-n">${n}</i><div class="mini">${pic}</div>
-    <div class="now-t1"><b>${title} <small>${bxaYear(x.rl)}</small></b><div class="now-tg"><span class="now-v ${x.verdict[0]}" title="${x.hv==null?"Мало данных для сравнения":"Падение сборов: "+(x.wkd!=null?"уикенд к уикенду":"неделя к неделе")+" "+bxaPct(x.hv)}">${x.verdict[1]}</span>${nowStatusOf(x,ix,mine)}</div>${nowBudHtml(x)}</div>
-    <div class="now-d" title="Премьера в США ${nowDM(x.f.o)} ${x.f.o.slice(0,4)}"><b>${x.days}</b><small>${plural(x.days,"день","дня","дней")} в кино${x.days>=7?"<br>"+nowAge(x.days):""}</small></div>
+function nowRow(x,n,ix){
+  return `<article class="now-r" data-bxp="${x.rl}"><i class="now-n">${n}</i><div class="mini">${nowPic(x.rl)}</div>
+    <div class="now-t1"><b>${esc(bxaName(x.rl))}</b><div class="now-tg"><span class="now-v ${x.verdict[0]}" title="${x.hv==null?"Мало данных для сравнения":"Падение сборов: "+(x.wkd!=null?"уикенд к уикенду":"неделя к неделе")+" "+bxaPct(x.hv)}">${x.verdict[1]}</span>${nowStatusOf(x,ix)}<span class="now-day">${x.days}-й день</span></div></div>
     <div class="now-g">
-    <div class="now-m"><span>Всего в США</span><b>${bxaM(x.tot)}</b><small>${x.proj?`≈ ${bxaM(x.proj)} к финалу`:"прогноз после 10-го дня"}</small></div>
-    <div class="now-m"><span>Последние 7 дней</span><b>${bxaM(x.w7)}</b><small>${x.wow!=null?nowDelta(x.wow)+" к неделе до":"первая неделя"}</small></div>
-    <div class="now-m"><span>${wkLabel||"Уикенд"}${x.wkDates?" · "+x.wkDates:""}</span><b>${bxaM(x.wkE)}</b><small>${x.wkd!=null?nowDeltaW(x.wkd)+" к прошлому":x.wkE!=null&&x.first?"дебют":"ещё не было"}</small></div></div>
-    <div class="now-sp">${nowSpark(x)}</div></article>`;
+    <div class="now-m"><span>Всего в США</span><b>${bxaM(x.tot)}</b><small>${x.proj?`≈ ${bxaM(x.proj)} к финалу`:x.long?"основные сборы собраны":""}</small></div>
+    <div class="now-m"><span>7 дней</span><b>${x.long&&x.f.d.length>=150?"—":bxaM(x.w7)}</b><small>${x.wow!=null?nowDelta(x.wow):""}</small></div>
+    <div class="now-m"><span>${x.first?"Первый уикенд":"Уикенд"}</span><b>${x.long&&x.f.d.length>=150?"—":bxaM(x.wkE)}</b><small>${x.wkd!=null?nowDeltaW(x.wkd):x.first?"дебют":""}</small></div></div>
+    <div class="now-sp">${x.f.d.length>=150?"":nowSpark(x)}</div></article>`;
 }
-function nowTable(L,ix,mine){
+function nowPod(x,n,ix){
+  const u=nowBud(x);
+  return `<article class="pod" data-bxp="${x.rl}"><div class="pod-p">${nowPic(x.rl,"w342")}<i>${n}</i></div><div class="pod-b">
+    <h3>${esc(bxaName(x.rl))}</h3><div class="now-tg"><span class="now-v ${x.verdict[0]}">${x.verdict[1]}</span>${nowStatusOf(x,ix)}</div>
+    <div class="pod-m"><b>${bxaM(x.tot)}</b><span>за ${x.days} ${plural(x.days,"день","дня","дней")} в США</span></div>
+    ${x.proj?`<div class="pod-f"><span>Прогноз итога</span><b>≈ ${bxaM(x.proj)}</b><small>${bxaM(x.fc.lo)} – ${bxaM(x.fc.hi)}</small></div>`:""}
+    <div class="now-sp">${nowSpark(x)}</div>
+    ${u?`<div class="now-bd${u.ok?" ok":""}" title="Порог окупаемости ≈ ×2,5 бюджета. ${u.wr?"Считаются мировые сборы":"Считаются только сборы в США"}"><i class="bar"><i style="width:${(u.pr*100).toFixed(0)}%"></i></i><span>бюджет ${fmtMoney(u.b)} · ${u.ok?"окупился":nowX(u.mult)+(u.wr?"":" только США")}</span></div>`:""}</div></article>`;
+}
+function nowTable(L,ix){
   const th=(a)=>`<th>${a}</th>`;
   return `<div class="now-tw"><table class="now-tb"><thead><tr>${th("№")}<th>Фильм</th>${th("Дней в кино")}${th("Всего")}${th("7 дней")}${th("к пред. неделе")}${th("Уикенд")}${th("к пред. уикенду")}${th("Прогноз итога")}${th("Бюджет")}${th("Окупаемость")}${th("Удержание")}</tr></thead><tbody>
-  ${L.map((x,i)=>`<tr><td>${i+1}</td><td>${BXA.ru.get(x.rl)?`<a href="#" data-bxa-open="${x.rl}" style="color:var(--tx);text-decoration:none">${esc(bxaName(x.rl))}</a>`:esc(bxaName(x.rl))} <small>${bxaYear(x.rl)}</small></td><td><b>${x.days}</b></td><td>${bxaM(x.tot)}</td><td>${bxaM(x.w7)}</td><td>${nowDelta(x.wow)||"—"}</td><td>${bxaM(x.wkE)}</td><td>${nowDeltaW(x.wkd)||"—"}</td><td>${x.proj?"≈ "+bxaM(x.proj):"—"}</td><td>${(u=>u?bxaM(u.b):"—")(nowBud(x))}</td><td>${(u=>u?nowX(u.mult)+(u.hit?" 🔥":u.ok?" ✓":" · "+Math.round(u.pr*100)+"%"):"—")(nowBud(x))}</td><td><span class="now-v ${x.verdict[0]}">${x.verdict[1]}</span></td></tr>`).join("")}</tbody></table></div>`;
+  ${L.map((x,i)=>`<tr><td>${i+1}</td><td><a href="#" data-bxp="${x.rl}" style="color:var(--tx);text-decoration:none">${esc(bxaName(x.rl))}</a></td><td><b>${x.days}</b></td><td>${bxaM(x.tot)}</td><td>${bxaM(x.w7)}</td><td>${nowDelta(x.wow)||"—"}</td><td>${bxaM(x.wkE)}</td><td>${nowDeltaW(x.wkd)||"—"}</td><td>${x.proj?"≈ "+bxaM(x.proj):"—"}</td><td>${(u=>u?bxaM(u.b):"—")(nowBud(x))}</td><td>${(u=>u?nowX(u.mult)+(u.hit?" 🔥":u.ok?" ✓":" · "+Math.round(u.pr*100)+"%"):"—")(nowBud(x))}</td><td><span class="now-v ${x.verdict[0]}">${x.verdict[1]}</span></td></tr>`).join("")}</tbody></table></div>`;
 }
 /* суммарные сборы всех идущих фильмов по дням: стопка «топ-5 + остальные» */
 function nowMarket(all){
@@ -4479,55 +4658,50 @@ function nowMarket(all){
   cols.forEach((c,k)=>{
     const x0=L+k*cw+(cw-bwid)/2,g0=new Date(c.dt+"T00:00:00").getDay(),isW=g0===5||g0===6||g0===0;
     if(isW)wk+=`<rect class="now-wk" x="${(L+k*cw).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${ph}"/>`;
-    let acc=0;const tip=`${nowWD[g0]} ${nowDM(c.dt)}: ${fmtMoney(c.tot)}`;
-    c.seg.forEach((v,i)=>{if(v<=0)return;const y1=y(acc+v),h=y(acc)-y1;bars+=`<rect x="${x0.toFixed(1)}" y="${y1.toFixed(1)}" width="${bwid.toFixed(1)}" height="${Math.max(0,h-.6).toFixed(1)}" fill="${palette(i)}"><title>${esc(tip)} · ${esc(bxaName(top[i].rl))} ${fmtMoney(v)}</title></rect>`;acc+=v});
-    if(c.rest>0){const y1=y(acc+c.rest),h=y(acc)-y1;bars+=`<rect x="${x0.toFixed(1)}" y="${y1.toFixed(1)}" width="${bwid.toFixed(1)}" height="${Math.max(0,h-.6).toFixed(1)}" fill="var(--tx3)" opacity=".5"><title>${esc(tip)} · остальные ${fmtMoney(c.rest)}</title></rect>`}
+    let acc=0;
+    c.seg.forEach((v,i)=>{if(v<=0)return;const y1=y(acc+v),h=y(acc)-y1;bars+=`<rect x="${x0.toFixed(1)}" y="${y1.toFixed(1)}" width="${bwid.toFixed(1)}" height="${Math.max(0,h-.6).toFixed(1)}" fill="${palette(i)}"></rect>`;acc+=v});
+    if(c.rest>0){const y1=y(acc+c.rest),h=y(acc)-y1;bars+=`<rect x="${x0.toFixed(1)}" y="${y1.toFixed(1)}" width="${bwid.toFixed(1)}" height="${Math.max(0,h-.6).toFixed(1)}" fill="var(--tx3)" opacity=".5"></rect>`}
   });
+  const hits=cols.map((c,k)=>`<rect x="${(L+k*cw).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${ph}" fill="transparent" data-tip="${esc([`${nowWD[new Date(c.dt+"T00:00:00").getDay()]} ${nowDM(c.dt)}|${fmtMoney(c.tot)}`,...top.map((x,i)=>[c.seg[i],`${bxaName(x.rl)}|${fmtMoney(c.seg[i])}`]).filter(q=>q[0]>0).sort((a,b)=>b[0]-a[0]).map(q=>q[1]),...(c.rest>0?[`Остальные|${fmtMoney(c.rest)}`]:[])].join("\n"))}"/>`).join("");
   const lbl=cols.map((c,k)=>{const g0=new Date(c.dt+"T00:00:00").getDay();return (g0===1||g0===5||k===N-1)?`<text x="${(L+k*cw+cw/2).toFixed(1)}" y="${H-8}" class="bxa-xt">${nowWD[g0]} ${new Date(c.dt+"T00:00:00").getDate()}</text>`:""}).join("");
   const lg=top.map((x,i)=>`<span><i style="background:${palette(i)}"></i>${esc(bxaName(x.rl))}</span>`).join("")+`<span><i style="background:var(--tx3);opacity:.5"></i>остальные</span>`;
   const last7=cols.slice(-7).reduce((a,c)=>a+c.tot,0),prev7=cols.slice(-14,-7).reduce((a,c)=>a+c.tot,0);
   const dl=N>=14&&prev7?` · неделя к неделе ${nowDelta(last7/prev7-1)}`:"";
-  return `<div class="now-ch"><h3>Все фильмы в прокате: сборы по дням <small class="dim" style="font-weight:400">последние ${N} дн.${dl}</small></h3>
-    <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Суммарные сборы в США по дням">${g}${wk}${bars}${lbl}</svg>
-    <div class="now-lg">${lg}</div><p class="bxa-cap" style="margin-top:4px">Серые полосы — уикенды (пт–вс). Наведите на столбик, чтобы увидеть день и вклад фильма.</p></div>`;
+  return `<div class="now-ch"><h3>Весь прокат по дням <small class="dim" style="font-weight:400">последние ${N} дн.${dl}</small></h3>
+    <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Суммарные сборы в США по дням">${g}${wk}${bars}${lbl}${hits}</svg>
+    <div class="now-lg">${lg}</div><p class="bxa-cap" style="margin-top:4px">Выделенные полосы — уикенды. Наведите или нажмите на столбик, чтобы увидеть, кто сколько собрал.</p></div>`;
 }
 function nowPaint(box){
-  if(BXA.run&&!BXA.db){box.innerHTML=`<p class="dim">⏳ Загружаю сборы…</p>`;return}
-  if(!BXA.db){box.innerHTML=BXA.err==="nofile"?`<div class="panel"><h3>Сборов пока нет</h3><p class="muted" style="margin:6px 0 0">Файл <code>boxoffice.json</code> создаёт сборщик на GitHub (<code>tools/boxoffice.py</code>) — он запускается раз в день. Если сайт открыт как файл с компьютера, а не по адресу GitHub Pages, загрузить его не получится.</p></div>`:`<p class="rnote">⚠ ${esc(BXA.err||"не удалось загрузить")} <button class="btn sm" data-bxa-retry="1">Повторить</button></p>`;return}
   const sort=NOW_SORTS.some(x=>x[0]===UI.nowSort)?UI.nowSort:"wk",vw=UI.nowV==="tbl"?"tbl":"cards";
-  const ix=catIndex(),mineMap=new Map(bxaMine().map(x=>[x.rl,x.it]));
+  const ix=catIndex();
   const all=bxaRunning().map(nowStat).filter(Boolean);
   all.forEach(x=>bxaRuGet(x.rl));
-  const onlyMine=UI.nowMine==="1";
-  let L=all.filter(x=>!onlyMine||nowStatusOf(x,ix,mineMap));
+  const fl=["new","plan","mine"].includes(UI.nowF)?UI.nowF:"all";
+  const stOf=x=>nowSt(x.rl,ix),F={all:()=>true,new:x=>x.days<=14,plan:x=>{const s=stOf(x);return s&&(s.status==="planned"||s.status===PROP)},mine:x=>{const s=stOf(x);return s&&(s.status==="watched"||s.status==="watching")}};
+  let L=all.filter(F[fl]);
   const ord={wk:(a,b)=>(b.w7||0)-(a.w7||0),tot:(a,b)=>b.tot-a.tot,new:(a,b)=>a.days-b.days,hold:(a,b)=>(b.hv??-9)-(a.hv??-9)};
-  if(sort==="hold")L=L.filter(x=>x.hv!=null&&x.w7>=1e6);
+  if(sort==="hold")L=L.filter(x=>x.hv!=null&&!x.long&&x.w7>=1e6);
   L.sort(ord[sort]);
+  const pod=fl==="all"&&sort==="wk"&&vw==="cards"&&L.length>4?3:0;
   const showAll=UI.nowAll==="1",shown=showAll?L:L.slice(0,NOW_TOP);
   shown.forEach(x=>{bxaRuGet(x.rl);nowMeta(x.rl)});
   const up=BXA.db.upd,age=up?nowDiff(up,todayStr()):0,asOf=all.reduce((m,x)=>x.lastDate>m?x.lastDate:m,"");
   const seg=(k,cur,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button type="button" data-bxu="${k}:${v}" class="${cur===v?"on":""}">${n}</button>`).join("")}</div>`;
-  /* карточки-итоги */
-  const tot7=all.reduce((a,x)=>a+(x.w7||0),0),leader=all.slice().sort(ord.wk)[0];
-  const fresh=all.filter(x=>x.days<=14).sort((a,b)=>a.days-b.days)[0];
-  const hold=all.filter(x=>x.hv!=null&&x.w7>=5e6&&x.days>=9).sort(ord.hold);
-  const best=hold[0],worst=hold.length>1?hold[hold.length-1]:null;
-  const tile=(c,t,x,v)=>x?`<div style="--c:var(--bx${c})"><span>${t}</span><b>${esc(bxaName(x.rl))}</b><em>${v}</em></div>`:"";
-  const tiles=[
-    leader?tile(1,"Лидер недели",leader,`${bxaM(leader.w7)} за 7 дней · ${leader.days} ${plural(leader.days,"день","дня","дней")} в кино`):"",
-    fresh?tile(2,"Самая свежая премьера",fresh,`${fresh.days} ${plural(fresh.days,"день","дня","дней")} в кино · ${bxaM(fresh.tot)} всего`):"",
-    best?tile(3,"Лучше всех держится",best,`${bxaPct(best.hv).replace("+","▲ ").replace("−","▼ ")} ${best.wkd!=null?"уикенд к уикенду":"к прошлой неделе"}`):"",
-    worst&&worst.hv<-.45?tile(5,"Сильнее всех просел",worst,`${bxaPct(worst.hv).replace("−","▼ ")} ${worst.wkd!=null?"уикенд к уикенду":"к прошлой неделе"}`):""
-  ].join("");
+  /* сводка */
+  const live=all.filter(x=>x.f.d.length<150),sum=(k)=>live.reduce((a,x)=>a+(x[k]||0),0),tot7=sum("w7"),prev7=sum("p7"),wkS=sum("wkE"),wkP=sum("pk"),wkD=(live.slice().sort(ord.wk)[0]||{}).wkDates||"";
+  const hold=live.filter(x=>x.hv!=null&&x.w7>=5e5&&x.days>=9&&x.hv>-.45).sort(ord.hold),best=hold[0];
+  const k=(t,v,s)=>`<div class="kpi"><span>${t}</span><b>${v}</b><small>${s}</small></div>`;
+  const kp=`<div class="kpis bxk">${k("Последний уикенд",bxaM(wkS),`${wkD}${wkP?" · "+nowDelta(wkS/wkP-1):""}`)}${k("За 7 дней",bxaM(tot7),prev7?nowDelta(tot7/prev7-1)+(tot7/prev7>=2.5?", чем неделей раньше":" к прошлой неделе"):"")}${k("Сейчас в кино",all.length,`новинок за две недели: ${all.filter(F.new).length}`)}${best?`<div class="kpi" data-bxp="${best.rl}"><span>Лучше всех держится</span><b class="sm">${esc(bxaName(best.rl))}</b><small>${nowDelta(best.hv)} ${best.wkd!=null?"уикенд к уикенду":"за неделю"}</small></div>`:""}</div>`;
   const stale=age>=3?`<p class="rnote" style="margin:0 0 10px">⚠ Файл сборов не обновлялся ${age} ${plural(age,"день","дня","дней")} — сборщик на GitHub, похоже, стоит. «Дней в кино» считаются по сегодняшней дате, а суммы — по последним данным.</p>`:"";
-  const nm=all.length;
-  box.innerHTML=`${stale}<p class="bxa-note">Прокат в США по данным Box Office Mojo · сейчас в кино ${nm} ${plural(nm,"фильм","фильма","фильмов")}, вместе за 7 дней ${bxaM(tot7)}${asOf?` · данные по ${nowDM(asOf)}`:""}${up?`, файл обновлён ${nowDM(up)}`:""}. «День» — сколько дней фильм идёт в США с премьеры. Мировых сборов по дням в открытом доступе нет.</p>
-  ${tiles?`<div class="bxa-ins now-sum">${tiles}</div>`:""}
-  ${all.length?nowMarket(all):""}
-  <div class="bxa-ctl">${seg("nowSort",sort,NOW_SORTS)}${seg("nowV",vw,[["cards","Карточки"],["tbl","Таблица"]])}<button type="button" class="chip sm${onlyMine?" on":""}" data-bxu="nowMine:${onlyMine?0:1}" title="Только фильмы из вашей базы">${onlyMine?"✓ ":""}Из нашей базы</button></div>
-  ${shown.length?(vw==="tbl"?nowTable(shown,ix,mineMap):`<div class="now-l">${shown.map((x,i)=>nowRow(x,i+1,ix,mineMap)).join("")}</div>`):`<p class="dim">${onlyMine?"Фильмов из вашей базы сейчас нет в прокате.":sort==="hold"?"Пока нет фильмов с достаточными сборами для сравнения.":"Сейчас в файле нет идущих фильмов."}</p>`}
-  ${!showAll&&L.length>NOW_TOP?`<p style="margin:12px 0 0"><button type="button" class="btn" data-bxu="nowAll:1">Показать все ${L.length}</button></p>`:showAll&&L.length>NOW_TOP?`<p style="margin:12px 0 0"><button type="button" class="btn ghost" data-bxu="nowAll:0">Свернуть до ${NOW_TOP}</button></p>`:""}
-  <p class="bxa-cap" style="text-align:left;margin-top:14px">Как читать: «удержание» — падение сборов уикенда к уикенду (если фильм вышел недавно — недели к неделе). Лучше −30%, нормально до −45…−60%, хуже — сильное падение. «Прогноз итога» — грубая оценка: сборы и дальше падают в том же темпе, что на последней неделе. «Окупаемость» — сборы к бюджету; порог ≈ ×2,5 бюджета (кинотеатры оставляют себе около половины, ещё есть маркетинг). Бюджеты берутся из TMDB, нужен ключ; у части фильмов бюджета нет.</p>`;
+  const cnt=v=>all.filter(F[v]).length;
+  box.innerHTML=`${stale}${kp}
+  ${pod?`<div class="pods">${shown.slice(0,3).map((x,i)=>nowPod(x,i+1,ix)).join("")}</div>`:""}
+  ${betsPanel(live)}
+  ${fl==="all"&&all.length?nowMarket(live):""}
+  <div class="toolbar bxt"><div class="chips">${[["all","Все"],["new","Новинки"],["plan","В наших планах"],["mine","Мы смотрели"]].map(([v,n])=>`<button type="button" class="chip${fl===v?" on":""}" data-bxu="nowF:${v}">${n} <small>${v==="all"?all.length:cnt(v)}</small></button>`).join("")}</div><div class="sp"></div><select class="inp" data-bxs="nowSort" aria-label="Сортировка">${NOW_SORTS.map(([v,n])=>`<option value="${v}"${v===sort?" selected":""}>${n}</option>`).join("")}</select>${seg("nowV",vw,[["cards","Карточки"],["tbl","Таблица"]])}</div>
+  ${shown.length?(vw==="tbl"?nowTable(shown,ix):`<div class="now-l">${shown.slice(pod).map((x,i)=>nowRow(x,i+1+pod,ix)).join("")}</div>`):`<div class="empty">${fl==="plan"?"Из ваших планов сейчас ничего не идёт.":fl==="mine"?"Из просмотренного вами сейчас ничего не идёт.":sort==="hold"?"Пока нет фильмов с достаточными сборами для сравнения.":"Ничего не нашлось."}</div>`}
+  ${L.length>NOW_TOP?`<p style="margin:12px 0 0"><button type="button" class="btn" data-bxu="nowAll:${showAll?0:1}">${showAll?`Свернуть до ${NOW_TOP}`:`Показать все ${L.length}`}</button></p>`:""}
+  <details class="bxh"><summary>О данных и как читать</summary><p>Прокат в США, Box Office Mojo${asOf?` · суммы по ${nowDM(asOf)}`:""}${up?` · файл обновлён ${nowDM(up)}`:""}. Мировых сборов по дням в открытом доступе нет.</p><p><b>Удержание</b> — сборы уикенда к прошлому уикенду. −30% и лучше — отлично, −45…−60% — обычно, хуже — резкое падение.</p><p><b>Прогноз итога</b> строится по 25 прокатам, похожим на этот по старту, темпу падения и сезону. На прошлых фильмах он обычно ошибался на 15% после первого уикенда, на 6% к 10-му дню и на 4% к 17-му. Вилка рядом — где итог окажется примерно в семи случаях из десяти.</p><p><b>Окупаемость</b> считается от порога ×2,5 бюджета: часть денег остаётся кинотеатрам, ещё есть реклама. Если мировых сборов нет, учитываются только США.</p></details>`;
   if(!BXA.dbTried)bxaMineLoad();
 }
 function vBoxNow(){
@@ -4537,10 +4711,188 @@ function vBoxNow(){
 }
 function vBoxAn(){
   setTimeout(()=>{if(BXA.db)bxaPaint();else bxaLoad()},0);
-  return `<div class="ptitle"><div><h1>Кассовые сборы</h1><p>Сравнение фильмов по дням проката: кто быстрее рос и кто раньше просел</p></div></div>
+  return `<div class="ptitle"><div><h1>Кассовые сборы</h1><p>До шести прокатов на одном графике: кто быстрее рос и кто раньше просел</p></div></div>
   ${boxSwitch()}<div id="bxaBody"><p class="dim">⏳ Загружаю…</p></div>`;
 }
-const boxSwitch=()=>{const v=boxViewCur();return `<div class="plsw"><div class="seg lg" data-ui="boxView"><button data-v="now" class="${v==="now"?"on":""}">🎟 В прокате</button><button data-v="top" class="${v==="top"?"on":""}">Рейтинг</button><button data-v="an" class="${v==="an"?"on":""}">📊 Аналитика</button></div></div>`};
+const BOX_TABS=[["now","🎟 В прокате"],["top","🏆 Рейтинг"],["yr","📅 Годы и студии"],["an","📊 Сравнение"]];
+const boxSwitch=()=>{const v=boxViewCur();return `<div class="plsw"><div class="seg lg" data-ui="boxView">${BOX_TABS.map(([k,n])=>`<button data-v="${k}" class="${v===k?"on":""}">${n}</button>`).join("")}</div></div>`};
+
+/* ============ Кассовые сборы: рейтинг США, годы и студии, паспорт фильма, прогнозы пары ============ */
+const STUDIOS=[["Disney",/walt disney|buena vista/i],["Warner Bros.",/warner|new line/i],["Universal",/^universal/i],["Sony",/sony|columbia|tristar|screen gems|revolution/i],["Paramount",/paramount/i],["20th Century",/20th century/i],["Lionsgate",/lionsgate|summit/i],["DreamWorks",/dreamworks/i],["Amazon MGM",/mgm|metro-goldwyn|united artists/i],["Focus",/focus/i],["Searchlight",/searchlight/i],["Miramax",/miramax|dimension/i],["A24",/^a24/i]];
+const bxStudio=rl=>{const d=(bxaF(rl)||{}).dist;if(!d)return"";const s=STUDIOS.find(x=>x[1].test(d));return s?s[0]:d};
+const bxThr=rl=>{const f=bxaF(rl),s=bxaStat(rl);return f.w>=300&&s.w1?s.w1/f.w:null};
+const bxDate=(o,opt)=>new Date(o+"T00:00:00").toLocaleDateString("ru-RU",opt||{day:"numeric",month:"long",year:"numeric"}).replace(/ г\.$/,"");
+/* показатели рейтинга: ключ, название, значение, вид, условие */
+const US_M=[["tot","Всего в США",rl=>bxaStat(rl).tot,bxaM],["ww","Во всём мире",rl=>{const f=bxaF(rl);return f.ww?Math.max(f.ww*1000,bxaStat(rl).tot):null},bxaM,"Мировые сборы дозаполняются автоматически, порциями раз в день."],["w1","Лучший старт",rl=>bxaStat(rl).w1,bxaM],["best","Лучший день",rl=>bxaStat(rl).best,bxaM],
+  ["legs","Дольше держались",rl=>{const s=bxaStat(rl);return s.w1>=1e7&&bxDone(rl)?s.legs:null},bxaX,"Итог, делённый на первый уикенд. Только завершённые прокаты со стартом от $10 млн."],
+  ["fall","Сильнее просели",rl=>{const s=bxaStat(rl);return s.w1>=2e7&&s.drop2!=null&&s.drop2<0?-s.drop2:null},v=>bxaPct(-v),"Второй уикенд к первому. Только фильмы со стартом от $20 млн."],
+  ["m100","Быстрее до $100 млн",rl=>{const s=bxaStat(rl);return s.m100?-s.m100:null},v=>bxaDays(-v)],
+  ["roi","Сборы к бюджету",rl=>{const f=bxaF(rl);return f.b>=1000?Math.max(bxaStat(rl).tot,(f.ww||0)*1000)/(f.b*1000):null},bxaX,"Бюджет от $1 млн. Где мировые сборы ещё не загружены, считаются только США."],
+  ["thr","На один кинотеатр",bxThr,bxaM,"Первый уикенд на кинотеатр. Считается от самого широкого показа, поэтому при постепенном выходе число занижено."]];
+const boxSrcSeg=()=>`<div class="bxsrc"><div class="seg"><button type="button" data-bxsrc="us" class="${UI.boxSrc!=="world"?"on":""}">США, подробно</button><button type="button" data-bxsrc="world" class="${UI.boxSrc==="world"?"on":""}">Весь мир</button></div></div>`;
+const US={n:50,q:""};
+function vBoxUs(){
+  setTimeout(()=>{if(BXA.db)bxaPaint();else bxaLoad()},0);
+  return `<div class="ptitle"><div><h1>Кассовые сборы</h1><p>Рекорды проката США с 2000 года</p></div></div>
+  ${boxSwitch()}${boxSrcSeg()}<div id="bxaBody"><p class="dim">⏳ Загружаю…</p></div>`;
+}
+function usPaint(box){
+  const all=Object.keys(BXA.db.films),hasW=all.filter(r=>bxaF(r).ww).length>=30,MM=US_M.filter(m=>m[0]!=="ww"||hasW),M=MM.find(m=>m[0]===UI.usM)||MM[0],ys=[...new Set(all.map(bxaYear))].sort().reverse();
+  const y=ys.includes(UI.usY)?UI.usY:"",st=UI.usS||"",mo=+UI.usMo||0,my=["mine","new"].includes(UI.usMy)?UI.usMy:"all",q=normT(US.q||"");
+  const cS={};all.forEach(rl=>{const s=bxStudio(rl);if(s)cS[s]=(cS[s]||0)+1});
+  const map=bxaMap(),seen=rl=>{const it=map.has(rl)&&bxaItem(rl);return !!it&&(it.status==="watched"||it.status==="watching")};
+  let L=all.filter(rl=>(!y||bxaYear(rl)===y)&&(!st||bxStudio(rl)===st)&&(!mo||+bxaF(rl).o.slice(5,7)===mo)&&(my==="all"||(my==="mine")===seen(rl)))
+    .map(rl=>({rl,v:M[2](rl)})).filter(x=>x.v!=null&&isFinite(x.v)).sort((a,b)=>b.v-a.v);
+  L.forEach((x,i)=>x.n=i+1);const mx=L.length?L[0].v:1,mn=L.length?L[L.length-1].v:0,tot=L.length;
+  if(q)L=L.filter(x=>normT(bxaF(x.rl).t).includes(q)||normT(bxaName(x.rl)).includes(q));
+  const S=L.slice(0,US.n);S.slice(0,60).forEach(x=>bxaRuGet(x.rl));
+  const w=v=>mn<0?14+86*(v-mn)/((mx-mn)||1):Math.max(2,v/mx*100),ix=catIndex(),act=y||st||mo||my!=="all"||US.q;
+  const sel=(k,o,c,t)=>`<select class="inp" data-bxs="${k}" aria-label="${t}">${o.map(([v,n])=>`<option value="${esc(String(v))}"${String(c||"")===String(v)?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
+  box.innerHTML=`<div class="chips bxm">${MM.map(m=>`<button type="button" class="chip${m===M?" on":""}" data-bxu="usM:${m[0]}">${m[1]}</button>`).join("")}</div>
+  <div class="toolbar wtb bxt"><div class="search"><input class="inp" id="usQ" placeholder="Название фильма" value="${esc(US.q)}" autocomplete="off"></div>
+    ${sel("usY",[["","Все годы"],...ys.map(v=>[v,v])],y,"Год")}${sel("usMo",[["","Любой месяц"],...MONTHS.map((n,i)=>[i+1,n])],mo||"","Месяц премьеры")}${sel("usS",[["","Все студии"],...Object.entries(cS).filter(e=>e[1]>=5).sort((a,b)=>b[1]-a[1]).map(([s,n])=>[s,`${s} (${n})`])],st,"Студия")}${sel("usMy",[["all","Все фильмы"],["mine","Мы смотрели"],["new","Мы не смотрели"]],my,"Наши фильмы")}
+    ${act?`<button type="button" class="btn icon ghost" data-bxclear title="Сбросить фильтры" aria-label="Сбросить фильтры">✕</button>`:""}</div>
+  <p class="bxa-note">${tot.toLocaleString("ru-RU")} ${plural(tot,"фильм","фильма","фильмов")}${q?` · найдено ${L.length}`:""}${M[4]?` · ${M[4]}`:""}</p>
+  ${S.length?`<div class="usl">${S.map(x=>{const f=bxaF(x.rl);return `<div class="usr" data-bxp="${x.rl}" style="--p:${w(x.v).toFixed(1)}%"><i>${x.n}</i><div class="mini">${nowPic(x.rl)}</div><div class="us-t"><b>${esc(bxaName(x.rl))}</b><small>${f.o.slice(0,4)}${bxStudio(x.rl)?" · "+esc(bxStudio(x.rl)):""} ${nowStatusOf(x,ix)}</small></div><b class="us-v">${M[3](x.v)}</b></div>`}).join("")}</div>`:`<div class="empty">Под эти условия ничего не подошло.</div>`}
+  ${L.length>US.n?`<p style="margin:14px 0 0"><button type="button" class="btn" data-bxmore>Показать ещё 50</button></p>`:""}`;
+  const inp=$("#usQ");if(US.f){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);US.f=false}
+  inp.addEventListener("input",()=>{US.q=inp.value;US.n=50;clearTimeout(US.t);US.t=setTimeout(()=>{US.f=true;bxaPaint()},250)});
+  if(!BXA.dbTried)bxaMineLoad();
+}
+/* ---- годы и студии: чтобы годы были сопоставимы, берём 90 самых кассовых фильмов каждого ---- */
+function vBoxYr(){
+  setTimeout(()=>{if(BXA.db)bxaPaint();else bxaLoad()},0);
+  return `<div class="ptitle"><div><h1>Кассовые сборы</h1><p>Как менялся прокат США: годы, студии, сезоны</p></div></div>
+  ${boxSwitch()}<div id="bxaBody"><p class="dim">⏳ Загружаю…</p></div>`;
+}
+function yrData(){
+  if(BXA.yr&&BXA.yrK===BXA.db)return BXA.yr;const Y={};
+  for(const rl of Object.keys(BXA.db.films))(Y[bxaYear(rl)]=Y[bxaYear(rl)]||[]).push(rl);
+  const o={};for(const y in Y)if(Y[y].length>=40){const L=Y[y].sort((a,b)=>bxaStat(b).tot-bxaStat(a).tot).slice(0,90);o[y]={L,tot:L.reduce((s,rl)=>s+bxaStat(rl).tot,0)}}
+  BXA.yrK=BXA.db;return BXA.yr=o;
+}
+function yrPaint(box){
+  const D=yrData(),ys=Object.keys(D).sort(),y=ys.includes(UI.yrY)?UI.yrY:ys[ys.length-1],mx=Math.max(...ys.map(k=>D[k].tot)),d=D[y],pv=D[+y-1],cur=y===todayStr().slice(0,4);
+  const bars=(E,cls,at)=>{const m=Math.max(1,...E.map(e=>e.v));return `<div class="yb ${cls||""}">${E.map(e=>`<${at?"button type=\"button\"":"div"} class="yb-r" ${at?at(e):""}><span>${esc(e.n)}</span><i><i style="width:${(e.v/m*100).toFixed(1)}%"></i></i><b>${bxaM(e.v)}</b><small>${e.s||""}</small></${at?"button":"div"}>`).join("")}</div>`};
+  const st={},ms=Array.from({length:12},(_,i)=>({n:MONTHS[i],v:0,c:0}));
+  d.L.forEach(rl=>{const s=bxStudio(rl)||"?",v=bxaStat(rl).tot,m=ms[+bxaF(rl).o.slice(5,7)-1];(st[s]=st[s]||{n:s,v:0,c:0}).v+=v;st[s].c++;m.v+=v;m.c++});
+  const unk=st["?"];delete st["?"];const SS=Object.values(st).sort((a,b)=>b.v-a.v),big=SS.slice(0,8);big.forEach(s=>s.s=`${Math.round(s.v/d.tot*100)}% · ${s.c} ${plural(s.c,"фильм","фильма","фильмов")}`);
+  const mm=Math.max(1,...ms.map(m=>m.v)),bestM=ms.slice().sort((a,b)=>b.v-a.v)[0],top=d.L.slice(0,10),h100=d.L.filter(rl=>bxaStat(rl).tot>=1e8).length,op=d.L.slice().sort((a,b)=>bxaStat(b).w1-bxaStat(a).w1)[0],ix=catIndex();
+  top.forEach(bxaRuGet);bxaRuGet(op);
+  const dl=pv&&!cur?` · ${nowDelta(d.tot/pv.tot-1)} к ${+y-1} году`:"";
+  box.innerHTML=`<div class="panel yr-ch"><h3>Прокат по годам <small class="dim">нажмите на год</small></h3><div class="yrs">${ys.map(k=>`<button type="button" class="yrb${k===y?" on":""}" data-bxu="yrY:${k}" title="${k}: ${bxaM(D[k].tot)}" aria-label="${k} год: ${bxaM(D[k].tot)}" aria-pressed="${k===y}"><i style="height:${(D[k].tot/mx*100).toFixed(1)}%"></i><span>${k.slice(2)}</span></button>`).join("")}</div></div>
+  <div class="kpis bxk"><div class="kpi"><span>${y} год</span><b>${bxaM(d.tot)}</b><small>90 самых кассовых фильмов${cur?" · год ещё идёт":dl}</small></div><div class="kpi" data-bxp="${d.L[0]}"><span>Победитель года</span><b class="sm">${esc(bxaName(d.L[0]))}</b><small>${bxaM(bxaStat(d.L[0]).tot)}</small></div><div class="kpi" data-bxp="${op}"><span>Лучший старт</span><b class="sm">${esc(bxaName(op))}</b><small>${bxaM(bxaStat(op).w1)} за первый уикенд</small></div><div class="kpi"><span>Собрали $100 млн</span><b>${h100}</b><small>${plural(h100,"фильм","фильма","фильмов")}</small></div></div>
+  <div class="yr-g"><div class="panel"><h3>Студии <small class="dim">доля сборов</small></h3>${unk&&unk.v>d.tot*.02?`<p class="bxa-note" style="margin:0 0 8px">Ещё не знаем студию у ${unk.c} ${plural(unk.c,"фильма","фильмов","фильмов")} на ${bxaM(unk.v)} — доли занижены до следующего обновления файла.</p>`:""}${bars(big,"",e=>`data-bxst="${esc(e.n)}" title="Все фильмы студии за ${y}"`)}${SS.length>8?`<p class="bxa-cap" style="text-align:left">Ещё ${SS.length-8} ${plural(SS.length-8,"студия","студии","студий")}: ${bxaM(SS.slice(8).reduce((a,s)=>a+s.v,0))}</p>`:""}</div>
+  <div class="panel"><h3>Месяцы <small class="dim">сборы фильмов по месяцу премьеры</small></h3><div class="mos">${ms.map((m,i)=>`<button type="button" class="mth${m===bestM?" on":""}" data-bxmo="${i+1}" title="${m.n}: ${bxaM(m.v)}, фильмов ${m.c}"><i style="height:${(m.v/mm*100).toFixed(1)}%"></i><span>${m.n.slice(0,3).toLowerCase()}</span></button>`).join("")}</div><p class="bxa-cap" style="text-align:left">Самый кассовый месяц — ${bestM.n.toLowerCase()}: ${bxaM(bestM.v)}, фильмов ${bestM.c}.</p></div></div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h3>Десятка ${y} года</h3><button type="button" class="btn sm" data-bxy="${y}">Весь рейтинг года</button></div><div class="usl" style="margin-top:10px">${top.map((rl,i)=>`<div class="usr" data-bxp="${rl}" style="--p:${(bxaStat(rl).tot/bxaStat(top[0]).tot*100).toFixed(1)}%"><i>${i+1}</i><div class="mini">${nowPic(rl)}</div><div class="us-t"><b>${esc(bxaName(rl))}</b><small>${esc(bxStudio(rl))} ${nowStatusOf({rl},ix)}</small></div><b class="us-v">${bxaM(bxaStat(rl).tot)}</b></div>`).join("")}</div></div>`;
+}
+/* ---- паспорт фильма ---- */
+function bxRank(rl,k){
+  const R=BXA.rk||(BXA.rk={}),g=(id,F)=>R[id]||(R[id]=Object.keys(BXA.db.films).filter(F).map(r=>[r,bxaStat(r)[k]||0]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]));
+  const y=bxaYear(rl),mo=bxaF(rl).o.slice(5,7);
+  return{all:g(k,()=>true).indexOf(rl)+1,y:g(k+y,r=>bxaYear(r)===y).indexOf(rl)+1,m:g(k+"m"+mo,r=>bxaF(r).o.slice(5,7)===mo).indexOf(rl)+1};
+}
+function bxDaily(rl){
+  const s=bxaStat(rl),f=bxaF(rl);let n=s.d.length;while(n&&s.d[n-1]==null)n--;n=Math.min(n,91);
+  const W=wPhone.matches?340:860,H=wPhone.matches?170:210,L=58,T=8,B=24,pw=W-L-6,ph=H-T-B,mx=Math.max(1,...s.d.slice(0,n).map(v=>v||0)),cw=pw/Math.max(n,14);let g="";
+  for(const p of[0,.5,1]){const y=T+ph-ph*p;g+=`<line x1="${L}" x2="${W-6}" y1="${y}" y2="${y}" class="bxa-gl${p?"":" z"}"/><text x="${L-7}" y="${y}" class="bxa-yt">${p?esc(fmtMoney(mx*p)):"0"}</text>`}
+  for(let i=0;i<n;i++){const v=s.d[i]||0,dt=bxaDate(f.o,i),wd=dt.getDay(),h=v/mx*ph;
+    g+=`<rect x="${(L+i*cw+cw*.12).toFixed(1)}" y="${(T+ph-h).toFixed(1)}" width="${(cw*.76).toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(2,cw*.2).toFixed(1)}" class="${wd===5||wd===6||wd===0?"bk":"bw"}"/><rect x="${(L+i*cw).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${ph}" fill="transparent" data-tip="${esc(`День ${i+1} · ${nowWD[wd]} ${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0,3).toLowerCase()}|${s.d[i]==null?"нет данных":fmtMoney(v)}\nВсего к этому дню|${fmtMoney(s.cum[i])}`)}"/>`;
+    if(i%(n>45?(W<500?28:14):7)===0)g+=`<text x="${(L+i*cw+cw/2).toFixed(1)}" y="${H-6}" class="bxa-xt">${i+1}</text>`}
+  return `<svg class="bxp-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Сборы по дням проката">${g}</svg>`;
+}
+function openBox(rl){
+  const f=bxaF(rl),s=bxaStat(rl);if(!f||!s)return;bxaRuGet(rl);nowMeta(rl);
+  const x=nowStat(rl)||{rl,tot:s.tot},run=!bxDone(rl),it=bxaItem(rl),o=BXA.ru.get(rl),ix=catIndex(),nm=bxaName(rl),u=nowBud({rl,tot:s.tot}),th=bxThr(rl),rT=bxRank(rl,"tot"),rW=bxRank(rl,"w1");
+  const pl=r=>r.all<=100?`№${r.all} с 2000 года`:r.y<=50?`№${r.y} в ${bxaYear(rl)}-м`:"";
+  const R=bxRun(rl),wk=R.wk.slice(0,12),fc=run&&s.d.length<150?bxFc(rl):null,cmp=fc||bxFc0(rl);
+  const ms=[[5e7,"$50 млн"],[1e8,"$100 млн"],[2.5e8,"$250 млн"],[5e8,"$500 млн"],[7.5e8,"$750 млн"]].map(([v,n])=>{const i=s.cum.findIndex(c=>c>=v);return i<0?null:`<span><b>${n}</b> ${i+1}-й день</span>`}).filter(Boolean);
+  const k=(t,v,m)=>v&&v!=="—"?`<div class="kpi"><span>${t}</span><b>${v}</b><small>${m||""}</small></div>`:"";
+  const d=showDlg(`<div class="dh"><h2 class="dsub">Паспорт проката · США</h2><button class="btn icon ghost" data-close aria-label="Закрыть">✕</button></div>
+  <div class="db bxp" id="bxpShot"><div class="bxp-h"><div class="poster">${nowPic(rl,"w342")}</div><div><h1 class="dtitle">${esc(nm)}</h1>
+      <p class="muted">${nm!==f.t?esc(f.t)+" · ":""}премьера ${bxDate(f.o)}${bxStudio(rl)?` · ${esc(bxStudio(rl))}`:""}${f.w?` · до ${f.w.toLocaleString("ru-RU")} ${plural(f.w,"кинотеатра","кинотеатров","кинотеатров")}`:""}</p>
+      <div class="now-tg">${run?`<span class="now-v ${x.verdict?x.verdict[0]:"new"}">${x.verdict?x.verdict[1]:"В прокате"}</span><span class="now-day">${x.days||1}-й день</span>`:`<span class="now-v">Прокат завершён</span>`}${nowStatusOf({rl},ix)}</div>
+      ${ms.length?`<div class="bxp-ms">${ms.join("")}</div>`:""}</div></div>
+    <div class="kpis bxk">${k("Всего в США",bxaM(s.tot),pl(rT))}${f.ww*1000>s.tot*1.001?k("Во всём мире",bxaM(f.ww*1000),`США — ${Math.round(s.tot/f.ww/10)}%`):""}${k("Первый уикенд",bxaM(s.w1),pl(rW)||(rW.m<=10?`№${rW.m} среди премьер месяца`:""))}${k("Лучший день",bxaM(s.best),`${s.bestI+1}-й день`)}${k("Второй уикенд",bxaPct(s.drop2),"к первому")}${bxDone(rl)?k("Запас хода",bxaX(s.legs),"итог к первому уикенду"):""}${th?k("На кинотеатр",bxaM(th),"первый уикенд"):""}${u?k("Бюджет",bxaM(u.b),u.ok?`окупился, ${nowX(u.mult)}`:`${nowX(u.mult)} · ${u.wr?"мировые сборы":"только США"}`):""}</div>
+    ${fc?`<div class="bxp-fc"><div><span>Прогноз итога</span><b>≈ ${bxaM(fc.m)}</b><small>вероятнее всего от ${bxaM(fc.lo)} до ${bxaM(fc.hi)}</small></div><div class="bxp-fb"><i style="width:${(s.tot/fc.hi*100).toFixed(1)}%"></i><u style="left:${(fc.lo/fc.hi*100).toFixed(1)}%"></u><em style="left:${(fc.m/fc.hi*100).toFixed(1)}%"></em></div><small class="dim">Собрано ${Math.round(s.tot/fc.m*100)}% от прогноза</small></div>`:""}
+    ${betBox(rl)}
+    <h4>По дням <small class="dim">уикенды ярче</small></h4>${bxDaily(rl)}
+    <div class="bxp-2">${wk.length?`<div><h4>По уикендам</h4><div class="tbl-wrap"><table class="now-tb bxp-w"><thead><tr><th>№</th><th>Даты</th><th>Сборы</th><th>К прошлому</th><th>Всего</th></tr></thead><tbody>${wk.map((w,i)=>`<tr><td>${i+1}</td><td>${nowDM(nowIso(bxaDate(f.o,w.e-2)))}</td><td>${bxaM(w.v)}</td><td>${i&&wk[i-1].v?nowDelta(w.v/wk[i-1].v-1):"—"}</td><td>${bxaM(s.cum[w.e])}</td></tr>`).join("")}</tbody></table></div></div>`:""}
+    ${cmp&&cmp.sim.length?`<div data-noshot><h4>Похожие прокаты</h4><div class="usl">${cmp.sim.map(r=>`<div class="usr" data-bxp="${r}" style="--p:0%"><div class="mini">${nowPic(r)}</div><div class="us-t"><b>${esc(bxaName(r))}</b><small>${bxaYear(r)} · старт ${bxaM(bxaStat(r).w1)}</small></div><b class="us-v">${bxaM(bxaStat(r).tot)}</b></div>`).join("")}</div></div>`:""}</div>
+  </div><div class="df">${it||o?`<button class="btn" data-bxcard="${rl}">${it?"Открыть проект":"О фильме"}</button>`:""}<button class="btn icon" data-shot="#bxpShot" data-shot-title="${esc(nm)} · сборы" title="Скопировать картинкой" aria-label="Скопировать картинкой"><i class="ico ico-cam"></i></button><div class="sp"></div>${cmp&&cmp.sim.length?`<button class="btn" data-bxcmp="${rl}">Сравнить с похожими</button>`:""}<button class="btn pri" data-bxadd="${rl}">${bxaSel().includes(rl)?"Открыть сравнение":"В сравнение"}</button></div>`);
+  d.dataset.bx=rl;
+}
+/* похожие для завершённого проката — по первым четырём неделям */
+function bxFc0(rl){
+  const x=bxRun(rl);if(!x||!x.wk[0]||!(x.wk[0].v>0))return null;const W=x.wk.slice(0,4),L=[];
+  for(const y of bxPool()){if(y.rl===rl||y.wk.length<W.length)continue;let d=Math.abs(Math.log(W[0].v/y.wk[0].v))*.6;for(let i=1;i<W.length;i++){const a=W[i].v/W[i-1].v,b=y.wk[i].v/y.wk[i-1].v;if(!(a>0)||!(b>0)){d=NaN;break}d+=Math.abs(Math.log(a/b))}if(d>=0)L.push([d,y.rl])}
+  return{sim:L.sort((a,b)=>a[0]-b[0]).slice(0,5).map(q=>q[1])};
+}
+/* ---- прогнозы пары: DB.boxBets = [{id, by:{имя:{v, d, at}}}] ---- */
+const BET_DAYS=10,betOf=rl=>(DB.boxBets||[]).find(b=>b.id===rl);
+const betDay=rl=>nowDiff(bxaF(rl).o,todayStr())+1;
+const betAll=b=>DB.raters.every(n=>b.by[n]);
+function betRes(b){
+  const s=bxaStat(b.id);if(!s||!bxDone(b.id))return null;
+  const E=DB.raters.filter(n=>b.by[n]).map(n=>({n,e:Math.abs(Math.log(b.by[n].v/s.tot))})).sort((a,c)=>a.e-c.e);
+  return{tot:s.tot,win:E.length>1?(Math.abs(E[0].e-E[1].e)<1e-9?"=":E[0].n):null};
+}
+function betBox(rl){
+  if(DB.raters.length<2)return"";const b=betOf(rl),day=betDay(rl),open=!bxDone(rl)&&day<=BET_DAYS,me=propMe();
+  if(!b&&!open)return"";const res=b&&betRes(b),both=b&&betAll(b);
+  return `<div class="bet"><h4>Наш прогноз <small class="dim">сколько соберёт в США к концу проката</small></h4><div class="bet-r">${DB.raters.map(n=>{const x=b&&b.by[n],mine=!me||n===me,hide=x&&!mine&&!b.by[me]&&open;
+    if(x&&hide)return `<div class="bet-p"><span>${esc(n)}</span><b>${LOCK}</b><small>откроется после вашего</small></div>`;
+    if(open&&!both&&mine)return `<div class="bet-p"><label><span>${esc(n)}, $ млн</span><input class="inp" inputmode="decimal" data-betv="${esc(n)}" value="${x?String(Math.round(x.v/1e5)/10).replace(".",","):""}" placeholder="например, 250"></label><button type="button" class="btn sm" data-bet="${rl}" data-n="${esc(n)}">${x?"Изменить":"Поставить"}</button></div>`;
+    if(x)return `<div class="bet-p${res&&res.win===n?" win":""}"><span>${esc(n)}</span><b>${bxaM(x.v)}</b><small>${res?(res.win===n?"победа · ":"")+"мимо на "+Math.round(Math.abs(x.v/res.tot-1)*100)+"%":`на ${x.d}-й день`}</small></div>`;
+    return `<div class="bet-p"><span>${esc(n)}</span><b class="dim">—</b><small>${open?"ещё думает":"не участвует"}</small></div>`}).join("")}</div>${open?`<p class="dim">Принимаются первые ${BET_DAYS} дней проката: сегодня ${day}-й. Когда поставят все, менять нельзя.</p>`:res?`<p class="dim">Итог проката — ${bxaM(res.tot)}.</p>`:`<p class="dim">Ждём конца проката.</p>`}</div>`;
+}
+function betsPanel(live){
+  if(DB.raters.length<2)return"";const B=(DB.boxBets||[]).filter(b=>bxaF(b.id)),me=propMe(),W={};let done=0;
+  B.forEach(b=>{const r=betRes(b);if(r&&r.win){done++;if(r.win!=="=")W[r.win]=(W[r.win]||0)+1}});
+  const act=B.filter(b=>!bxDone(b.id)),can=live.filter(x=>betDay(x.rl)<=BET_DAYS&&x.tot>=3e6&&!(betOf(x.rl)&&(me?betOf(x.rl).by[me]:betAll(betOf(x.rl))))).sort((a,b)=>b.tot-a.tot).slice(0,4);
+  if(!B.length&&!can.length)return"";
+  return `<div class="panel bets"><div><h3>Наши прогнозы${done?` <span class="bets-s">${DB.raters.map(n=>`${esc(n)} ${W[n]||0}`).join(" : ")}</span>`:""}</h3><p>${act.length?`Ждут финала: ${act.length}.`:"Кто точнее угадает, сколько фильм соберёт к концу проката?"}</p></div>
+    <div class="chips">${act.slice(0,4).map(b=>`<button type="button" class="chip on" data-bxp="${b.id}">${esc(bxaName(b.id))} <small>${betAll(b)?"оба поставили":"ждём второго"}</small></button>`).join("")}${can.filter(x=>!act.slice(0,4).some(b=>b.id===x.rl)).map(x=>`<button type="button" class="chip" data-bxp="${x.rl}">＋ ${esc(bxaName(x.rl))}</button>`).join("")}</div></div>`;
+}
+function betSet(rl,n,raw){
+  const v=parseFloat(String(raw).replace(/\s/g,"").replace(",","."))*1e6;if(!(v>=1e5&&v<=5e9)){toast("Введите сумму в миллионах долларов, например 250");return false}
+  const b0=betOf(rl);if(b0&&betAll(b0)){toast("Прогнозы уже закрыты");return false}
+  if(bxDone(rl)||betDay(rl)>BET_DAYS){toast("Прогнозы уже не принимаются");return false}
+  if(!Array.isArray(DB.boxBets))DB.boxBets=[];let b=b0;if(!b){b={id:rl,by:{}};DB.boxBets.push(b)}
+  b.by=Object.assign({},b.by,{[n]:{v:Math.round(v),d:betDay(rl),at:new Date().toISOString()}});save();toast(betAll(b)?"Прогнозы приняты — теперь видно оба":"Прогноз принят");return true;
+}
+/* ---- общие обработчики раздела ---- */
+document.addEventListener("click",e=>{
+  const T=e.target.closest?e.target:null;if(!T)return;
+  const q=s=>T.closest(s);let t;
+  const go=(v,o)=>{Object.assign(UI,{boxView:v},o);saveUI();closeDlg();if(UI.tab==="box")render(true);else location.hash="box"};
+  const stop=()=>{e.preventDefault();e.stopPropagation()};
+  if(t=q("[data-bxsrc]")){stop();UI.boxSrc=t.dataset.bxsrc;saveUI();render();return}
+  if(t=q("[data-bxmore]")){stop();US.n+=50;bxaPaint();return}
+  if(t=q("[data-bxclear]")){stop();US.q="";US.n=50;for(const k of["usY","usMo","usS","usMy"])delete UI[k];saveUI();bxaPaint();return}
+  if(t=q("[data-bxst]")){stop();US.q="";go("top",{boxSrc:"us",usY:UI.yrY||"",usS:t.dataset.bxst,usMo:"",usM:"tot"});if(!UI.usY){UI.usY=Object.keys(yrData()).sort().pop();saveUI();bxaPaint()}return}
+  if(t=q("[data-bxmo]")){stop();US.q="";go("top",{boxSrc:"us",usY:UI.yrY||Object.keys(yrData()).sort().pop(),usMo:t.dataset.bxmo,usS:"",usM:"tot"});return}
+  if(t=q("[data-bxy]")){stop();US.q="";go("top",{boxSrc:"us",usY:t.dataset.bxy,usMo:"",usS:"",usM:"tot"});return}
+  if(t=q("[data-bxset]")){stop();const run=bxaRunning(),all=Object.keys(BXA.db.films),by=(L,k)=>L.slice().sort((a,b)=>bxaStat(b)[k]-bxaStat(a)[k]);
+    const m={run:()=>run.slice(0,4),sim:()=>{const x=run[0],c=x&&(bxFc(x)||bxFc0(x));return x?[x,...(c?c.sim:[]).slice(0,4)]:[]},start:()=>by(all,"w1").slice(0,5),year:()=>by(all.filter(r=>bxaYear(r)===(BXA.db.upd||todayStr()).slice(0,4)),"tot").slice(0,5)}[t.dataset.bxset]();
+    UI.bxaSel=m;UI.bxaCol={};bxaSel();saveUI();bxaPaint();return}
+  if(t=q("[data-bxcard]")){stop();const rl=t.dataset.bxcard,it=bxaItem(rl),o=BXA.ru.get(rl);closeDlg();if(it)openDetail(it.id,null);else if(o){XREG.set(o.k,o);catPreview(o.k)}return}
+  if(t=q("[data-bxcmp]")){stop();const rl=t.dataset.bxcmp,c=(!bxDone(rl)&&bxFc(rl))||bxFc0(rl);UI.bxaSel=[rl,...c.sim.slice(0,4)];UI.bxaCol={};bxaSel();go("an",{});return}
+  if(t=q("[data-bxadd]")){stop();const rl=t.dataset.bxadd,S=bxaSel();if(!S.includes(rl)){if(S.length>=BXA_MAX)S.shift();UI.bxaSel=[...S,rl];bxaSel()}go("an",{});return}
+  if(t=q("[data-bet]")){stop();const i=t.closest(".bet").querySelector(`[data-betv="${CSS.escape(t.dataset.n)}"]`);if(betSet(t.dataset.bet,t.dataset.n,i.value)){openBox(t.dataset.bet);bxaPaint()}return}
+  if(t=q("[data-bxp]")){const c=q("button,a,input,select,label");if(c&&c!==t&&t.contains(c))return;stop();openBox(t.dataset.bxp)}
+},true);
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.bxs)return;UI[t.dataset.bxs]=t.value;US.n=50;saveUI();bxaPaint()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.betv){e.preventDefault();e.target.closest(".bet-p").querySelector("[data-bet]").click()}});
+/* подсказка у столбиков: строки «название|значение», работает и по касанию */
+{let tip=null;const hide=()=>{if(tip)tip.hidden=true};
+  const show=e=>{const t=e.target&&e.target.dataset?e.target.dataset.tip:null;if(!t){hide();return}
+    const host=e.target.closest("dialog")||document.body;if(!tip){tip=document.createElement("div");tip.className="bxtip"}if(tip.parentNode!==host)host.appendChild(tip);
+    tip.innerHTML=t.split("\n").map((l,i)=>{const[a,b]=l.split("|");return `<div class="${i?"":"h"}"><span>${esc(a)}</span><b>${esc(b||"")}</b></div>`}).join("");tip.hidden=false;
+    const w=tip.offsetWidth,h=tip.offsetHeight,hb=host===document.body?{left:0,top:0}:host.getBoundingClientRect(),ox=host===document.body?0:-hb.left,oy=host===document.body?0:-hb.top+host.scrollTop;
+    tip.style.position=host===document.body?"fixed":"absolute";
+    tip.style.left=Math.max(6,Math.min(innerWidth-w-6,e.clientX+14+w>innerWidth?e.clientX-w-14:e.clientX+14))+ox+"px";tip.style.top=Math.max(6,e.clientY-h-12)+oy+"px"};
+  document.addEventListener("pointermove",show,{passive:true});document.addEventListener("pointerdown",show,{passive:true});addEventListener("scroll",hide,{passive:true,capture:true})}
 
 /* ============ Вкладка «Люди»: актёры, режиссёры и сценаристы — популярные, ваши, любимые, поиск ============ */
 const PPL={top:{page:0,pages:1,run:false,done:0,total:0,by:new Map(),err:""},pop:[],page:0,pages:1,run:false,err:"",found:null,q:"",crew:new Map(),crewRun:false,crewDone:0,crewTotal:0,crewTried:false};
@@ -4828,15 +5180,15 @@ async function planEnsure(){
 
 /* ============ VIEW: plan ============ */
 function planCard(it,U){
-  const upc=isUpcoming(it),u=U.of.get(it.id);
+  const upc=isUpcoming(it),x=extChip(it),
+    /* коротко: фильм — длительность, сериал — число сезонов; остальное видно внутри проекта */
+    len=it.kind==="series"&&it.seasonsTotal?segCount(it,it.seasonsTotal):isNum(totalMinutes(it))?fmtDur(totalMinutes(it)):"";
   return `<div class="card${upc?" upc":""}" data-open="${it.id}">
-     <div class="poster">${posterHTML(it)}<div class="pb">${upc?`<span class="up">🚧 Скоро</span>`:""}</div></div>
+     <div class="poster">${posterHTML(it)}<div class="pb">${upc?`<span class="up">🚧 Скоро</span>`:""}</div><div class="wnts" data-noshot>${wantBtns(it)}</div></div>
      <div class="body"><div class="t">${esc(it.title)}</div>
-       <div class="m m1"><span class="ty">${esc(it.type)}</span>${it.year?`<span class="yr">${it.year}</span>`:""}${extChip(it)}</div>
        ${upc?`<div class="rel">${esc(relLabel(it))}</div>`:""}
-       ${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}
-       ${!upc&&durLine(it)?`<div class="gen">⏱ ${esc(durLine(it))}</div>`:""}
-       ${seenRow(it,true)}
+       ${len||x?`<div class="m m1">${len?`<span class="ty">⏱ ${esc(len)}</span>`:""}${x}</div>`:""}
+       ${UI.planShowSeen?seenRow(it,true):""}
        <div class="act">${upc?`<button class="btn sm" data-relnow="${it.id}" title="Уже вышло — перенести в основной список">Уже вышло</button>`:`${it.kind==="series"?`<button class="btn sm qt" data-start="${it.id}" title="Начать смотреть"><i class="ico ico-play"></i> Начать</button><button class="btn sm icon" data-finish="${it.id}" title="Отметить просмотренным" aria-label="Отметить просмотренным" style="flex:0 0 30px;height:30px"><i class="ico ico-check"></i></button>`:`<button class="btn sm qt" data-finish="${it.id}" title="Отметить просмотренным">Просмотрено</button>`}`}<button class="btn sm icon" data-edit="${it.id}" title="Изменить" aria-label="Изменить" style="flex:0 0 30px;height:30px"><i class="ico ico-edit"></i></button></div>
      </div></div>`;
 }
@@ -4882,7 +5234,7 @@ function vPlan(){
   const uniNames=[...U.groups].filter(([n,a])=>a.some(i=>i.status==="planned")).map(([n])=>n).sort(cmpRu);
   if(UI.planUni&&!uniNames.includes(UI.planUni))UI.planUni="";
   const uni=UI.planView==="uni";
-  const nAct=(UI.planSeen!=="all"?1:0)+(UI.planUni?1:0)+(uni?1:0)+(wPhone.matches&&(UI.planSort||"added")!=="added"?1:0)+(UI.planAw?1:0)+(UI.planGenre?1:0)+(UI.planDur&&UI.planDur!=="all"?1:0);
+  const nAct=(UI.planSeen!=="all"?1:0)+(UI.planUni?1:0)+(uni?1:0)+(wPhone.matches&&(UI.planSort||"want")!=="want"?1:0)+(UI.planAw?1:0)+(UI.planGenre?1:0)+(UI.planDur&&UI.planDur!=="all"?1:0);
   if(UI.planUni&&!uni)list=list.filter(i=>U.of.get(i.id)===UI.planUni);
   if(UI.planGenre)list=list.filter(i=>(i.genres||[]).includes(UI.planGenre));
   const DURB=[["a","до 90 мин",m=>m<=90],["b","90–120",m=>m>90&&m<=120],["c","120–150",m=>m>120&&m<=150],["d","от 150 мин",m=>m>150]];
@@ -4890,16 +5242,16 @@ function vPlan(){
   const dCnt={};DURB.forEach(([k,,f])=>dCnt[k]=list.filter(i=>{const m=durOf(i);return m!=null&&f(m)}).length);
   const noDur=list.filter(i=>durOf(i)==null).length,pd=DURB.find(b=>b[0]===UI.planDur);
   if(pd)list=list.filter(i=>{const m=durOf(i);return m!=null&&pd[2](m)});
-  const S={added:(a,b)=>(a.addedAt||0)-(b.addedAt||0)||(a.id>b.id?1:-1),title:(a,b)=>cmpRu(a.title,b.title),dur:(a,b)=>(totalMinutes(a)||0)-(totalMinutes(b)||0),year:(a,b)=>(a.year||0)-(b.year||0),budget:(a,b)=>(finV(b,"b")??-1)-(finV(a,"b")??-1)||cmpRu(a.title,b.title),revenue:(a,b)=>(finV(b,"r")??-1)-(finV(a,"r")??-1)||cmpRu(a.title,b.title),awards:(a,b)=>(awScore(b)??-1)-(awScore(a)??-1)||cmpRu(a.title,b.title)};
+  const S={want:(a,b)=>wantN(b)-wantN(a)||S.added(a,b),added:(a,b)=>(a.addedAt||0)-(b.addedAt||0)||(a.id>b.id?1:-1),title:(a,b)=>cmpRu(a.title,b.title),dur:(a,b)=>(totalMinutes(a)||0)-(totalMinutes(b)||0),year:(a,b)=>(a.year||0)-(b.year||0),budget:(a,b)=>(finV(b,"b")??-1)-(finV(a,"b")??-1)||cmpRu(a.title,b.title),revenue:(a,b)=>(finV(b,"r")??-1)-(finV(a,"r")??-1)||cmpRu(a.title,b.title),awards:(a,b)=>(awScore(b)??-1)-(awScore(a)??-1)||cmpRu(a.title,b.title)};
   finKick(UI.planSort);
-  list.sort(S[UI.planSort]||S.added);
+  list.sort(S[UI.planSort]||S.want);
   const up=list.filter(isUpcoming).sort((a,b)=>String(a.relDate||"9999").localeCompare(String(b.relDate||"9999"))||(a.year||9999)-(b.year||9999)||cmpRu(a.title,b.title));
   const rel=list.filter(i=>!isUpcoming(i));
   const tot=rel.reduce((s,i)=>s+(totalMinutes(i)||0),0);
   const body=uni?planUniHTML(U,list):
     (rel.length?`<div class="grid plan">${rel.map(it=>planCard(it,U)).join("")}</div>`:(up.length?"":`<div class="empty">${all.length?"По этим фильтрам ничего нет.":"План пуст. Добавьте что-нибудь посмотреть — или загляните в «Каталог»!"}</div>`))+
     (up.length?`<h3 class="plsoon">🚧 Ещё не вышли <span class="nb">${up.length}</span></h3><div class="grid plan">${up.map(it=>planCard(it,U)).join("")}</div>`:"");
-  const sortSel=`<select class="inp" aria-label="Сортировка" data-uis="planSort">${[["added","По дате добавления"],["title","По названию"],["dur","По длительности"],["year","По году"],["budget","💰 По бюджету"],["revenue","💵 По сборам"],["awards","🏆 По наградам (Оскар)"]].map(([k,n])=>`<option value="${k}" ${UI.planSort===k?"selected":""}>${n}</option>`).join("")}</select>`;
+  const sortSel=`<select class="inp" aria-label="Сортировка" data-uis="planSort">${[["want","Сначала «очень хочу»"],["added","По дате добавления"],["title","По названию"],["dur","По длительности"],["year","По году"],["budget","💰 По бюджету"],["revenue","💵 По сборам"],["awards","🏆 По наградам (Оскар)"]].map(([k,n])=>`<option value="${k}" ${UI.planSort===k?"selected":""}>${n}</option>`).join("")}</select>`;
   return `<div class="ptitle"><div><h1>Планы</h1><p>${rel.length} можно смотреть${up.length?` · ${up.length} ещё не вышли`:""}${tot?` · суммарно ≈ ${hoursStr(tot)}`:""}</p></div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-rl="open" title="Выбрать, что смотреть сегодня">🎰 Рулетка</button><button class="btn pri" id="addPlan">＋ В планы</button></div></div>
   ${planSwitch()}
   <div class="toolbar plbar wtb">
@@ -4920,6 +5272,7 @@ function vPlan(){
     ${uniNames.length?`<select class="inp" data-uis="planUni" title="Фильтр по вселенной или серии"><option value="">Все вселенные и серии</option>${uniNames.map(n=>`<option value="${esc(n)}" ${UI.planUni===n?"selected":""}>${esc(n)}</option>`).join("")}</select>`:""}
     ${selectHTML("planAw",[["","Оскар: любые"],["win","Лауреаты Оскара"],["nom","Номинанты Оскара"],["none","Без Оскара"]],UI.planAw||"")}${UI.planAw?finBannerHTML("awards"):""}
     ${uni||!wPhone.matches?"":sortSel+finBannerHTML(UI.planSort)}
+    ${uni?"":`<label class="chk"><input type="checkbox" id="planSeenChk" ${UI.planShowSeen?"checked":""}> Показывать, кто уже смотрел</label>`}
     ${uni?"":gridSizerHTML()}
   </div>`:""}
   <div id="plist">${body}</div>`;
@@ -5040,7 +5393,7 @@ document.addEventListener("click",e=>{
 /* блок в карточке записи (диалог): дата выхода, вселенная, «уже видели» */
 function detPlanBlock(it){
   const u=buildUni().of.get(it.id);
-  return `<div class="dplan">${isUpcoming(it)?`<p class="rel" style="margin:0 0 8px;font-weight:700">🚧 Ещё не вышло · ${esc(relLabel(it))}</p>`:""}${u?`<p style="margin:0 0 8px"><button type="button" class="uchip" data-planuni="${esc(u)}">🌐 ${esc(u)}</button></p>`:""}${seenRow(it)}</div>`;
+  return `<div class="dplan">${isUpcoming(it)?`<p class="rel" style="margin:0 0 8px;font-weight:700">🚧 Ещё не вышло · ${esc(relLabel(it))}</p>`:""}${u?`<p style="margin:0 0 8px"><button type="button" class="uchip" data-planuni="${esc(u)}">🌐 ${esc(u)}</button></p>`:""}<div class="wants"><span>Очень хочу:</span>${wantBtns(it,true)}</div>${seenRow(it)}</div>`;
 }
 
 /* ============ создание записи из TMDB (общая для «Может понравиться», каталога и вселенных) ============ */
@@ -7045,6 +7398,7 @@ function vStats(){
     <div class="sbox"><button class="btn sm ghost shotbtn" data-shot=".sbox" data-noshot title="Копировать картинкой"><i class="ico ico-cam"></i></button><h3>Лучшее</h3><div class="lst">${ranked.slice(0,8).map(i=>lrow(i,scBadge(itemScore(i),"sm"))).join("")}</div></div>
     <div class="sbox"><button class="btn sm ghost shotbtn" data-shot=".sbox" data-noshot title="Копировать картинкой"><i class="ico ico-cam"></i></button><h3>Худшее</h3><div class="lst">${ranked.slice(-8).reverse().map(i=>lrow(i,scBadge(itemScore(i),"sm"))).join("")}</div></div>
     ${R.length>=2?`<div class="sbox"><button class="btn sm ghost shotbtn" data-shot=".sbox" data-noshot title="Копировать картинкой"><i class="ico ico-cam"></i></button><h3>Самые большие расхождения <span class="dim" style="font-size:12px;font-family:var(--font)">полное совпадение: ${agree}</span></h3><div class="lst">${dis.map(x=>lrow(x.i,`<span class="dim" style="font-size:12px">${esc(R[0])}</span>${scBadge(x.a,"sm")}<span class="dim" style="font-size:12px">${esc(R[1])}</span>${scBadge(x.b,"sm")}`)).join("")||`<p class="dim">Нет данных</p>`}</div></div>`:""}
+    ${rewStats()}
     <div class="sbox"><button class="btn sm ghost shotbtn" data-shot=".sbox" data-noshot title="Копировать картинкой"><i class="ico ico-cam"></i></button><h3>Кто строже</h3>${R.map((r,i)=>{const others=R.filter(x=>x!==r);const higher=W.filter(it=>{const a=itemScore(it,r);return isNum(a)&&others.every(o=>{const b=itemScore(it,o);return isNum(b)&&a>b+0.04})}).length;return `<div class="hb"><span>${esc(r)}</span><div class="tr"><i style="width:${W.length?higher/W.length*100:0}%;background:${rc[i%4]}"></i></div><b>${higher}</b></div>`}).join("")}<p class="dim" style="font-size:12.5px;margin:10px 0 0">Сколько раз оценка была выше, чем у остальных</p></div>
     ${timeBox(W)}
     ${logBox()}
@@ -7114,7 +7468,7 @@ function logBox(){
   L.forEach(e=>{const d=new Date(e.t);const mm=months.find(x=>x.y===d.getFullYear()&&x.m===d.getMonth());if(mm)mm.n++;wd[(d.getDay()+6)%7]++;hr[d.getHours()]++});
   const mx=Math.max(1,...months.map(x=>x.n)),mw=Math.max(1,...wd),mh=Math.max(1,...hr);
   const wn=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
-  const last=[...L].reverse().slice(0,6).map(e=>{const it=itemById(e.id);if(!it)return"";return `<div class="r" data-open="${it.id}${e.s!=null?":"+e.s:""}"><span class="dim" style="font-size:12px;min-width:92px">${fmtAt(e.t).replace(/ \d{4} г\.,?/," ")}</span><span class="x">${esc(e.s!=null?segTitle(it,e.s):it.title)}</span><span class="dim" style="font-size:12px">${esc(logWho(e))}</span>${scBadge(e.v,"sm")}</div>`}).join("");
+  const last=[...L].reverse().slice(0,6).map(e=>{const it=itemById(e.id);if(!it)return"";return `<div class="r" data-open="${it.id}${e.s!=null?":"+e.s:""}"><span class="dim" style="font-size:12px;min-width:92px">${fmtAt(e.t).replace(/ \d{4} г\.,?/," ")}</span><span class="x">${esc(e.s!=null?segTitle(it,e.s):it.title)}</span><span class="dim" style="font-size:12px">${esc(logWho(e))}</span>${hidWho(it,e.s==null?null:e.s).includes(logWho(e))?`<span class="dim">${LOCK}</span>`:scBadge(e.v,"sm")}</div>`}).join("");
   return `<div class="sbox">${sh}<h3>Хронология оценок <span class="dim" style="font-size:12px;font-family:var(--font)">${L.length} ${plural(L.length,"оценка","оценки","оценок")}</span></h3>
     <div class="bars" style="height:70px;gap:4px">${months.map(x=>`<div style="flex:1 1 0;height:${x.n?Math.max(6,x.n/mx*100):3}%;background:${x.n?"linear-gradient(var(--acc),var(--acc2))":"var(--line)"}" title="${x.l} ${x.y}: ${x.n}"><span>${x.l}</span></div>`).join("")}</div><div style="height:20px"></div>
     <div class="dsec"><h4>Дни недели</h4>${wn.map((n,i)=>`<div class="hb" style="grid-template-columns:30px 1fr 30px;margin:3px 0"><span class="dim">${n}</span><div class="tr"><i style="width:${wd[i]/mw*100}%;background:var(--acc2)"></i></div><b>${wd[i]}</b></div>`).join("")}</div>
@@ -7192,7 +7546,7 @@ function guideVals(cat,rater,exceptId){
   DB.items.forEach(it=>{
     if(it.id===exceptId)return;
     const srcs=[it.ratings,...(it.seasons||[]).map(s=>s.ratings)];
-    let vs=[];srcs.forEach(r=>{DB.raters.forEach(n=>{if(rater&&n!==rater)return;const v=r&&r[n]&&r[n][cat];if(isNum(v))vs.push(v)})});
+    let vs=[];srcs.forEach(r=>{DB.raters.forEach(n=>{if(rater&&n!==rater)return;const v=r&&vis(r[n])&&r[n][cat];if(isNum(v))vs.push(v)})});
     if(vs.length)out.push({it,v:avg(vs)});
   });
   return out;
@@ -7284,7 +7638,8 @@ function vData(){
    look:()=>`${lookPanel()}
     ${tabsPanel()}
     ${pwaPanel()}`,
-   lists:()=>`<div class="panel"><h3>Оценщики</h3><p>Переименование сохраняет все оценки.</p>
+   lists:()=>`${mePanel()}
+    <div class="panel"><h3>Оценщики</h3><p>Переименование сохраняет все оценки.</p>
       <div class="ed-list" id="ratersEd">${DB.raters.map((r,i)=>`<div class="row"><input class="inp" value="${esc(r)}" data-ri="${i}"></div>`).join("")}</div>
       <div class="row"><button class="btn sm" id="saveRaters">Сохранить</button><button class="btn sm ghost" id="addRater">＋ Оценщик</button></div></div>
     <div class="panel"><h3>Типы контента</h3><p>Список типов для фильтров и формы. Через запятую.</p>
@@ -7402,6 +7757,9 @@ function bindView(){
   $$("[data-cadd]",v).forEach(b=>b.addEventListener("click",()=>openCatalog(null,b.dataset.cadd,b.dataset.phase)));
   $$("[data-tagren]",v).forEach(b=>b.addEventListener("click",()=>{const o=b.dataset.tagren;const n=prompt(`Новое имя для тега #${o} (пусто — удалить тег):`,o);if(n===null)return;const nn=n.trim();
     DB.items.forEach(i=>{if((i.tags||[]).includes(o)){i.tags=i.tags.filter(x=>x!==o);if(nn&&!i.tags.includes(nn))i.tags.push(nn)}});if(UI.tag===o)UI.tag=nn;commit();toast(nn?"Тег переименован":"Тег удалён")}));
+  $("#planSeenChk",v)?.addEventListener("change",e=>setUI("planShowSeen",e.target.checked));
+  $("#meSel",v)?.addEventListener("change",e=>{setMe(e.target.value);toast("Сохранено")});
+  $("#blindChk",v)?.addEventListener("change",e=>{UI.blind=e.target.checked;UI.blindSeen=1;saveUI();render()});
   $("#tmdbAgain",v)?.addEventListener("click",()=>{const n=applyTmdb(DB);commit();toast(n?`Дополнено записей: ${n}`:"Все поля уже заполнены")});
   $("#worldAgain",v)?.addEventListener("click",()=>{const n=applyWorld(DB);commit();toast(n?`Дополнено записей: ${n}`:"Все поля уже заполнены")});
   $("#omdbKey",v)?.addEventListener("change",e=>{setApiKey("omdb",e.target.value);toast("Ключ OMDb сохранён")});
@@ -7423,12 +7781,13 @@ function renameRaters(M){
   const nm=x=>Object.prototype.hasOwnProperty.call(M,x)?M[x]:x;
   const keys=o=>isObj(o)?Object.fromEntries(Object.entries(o).map(([k,v])=>[nm(k),v])):o;
   DB.items.forEach(i=>{i.ratings=keys(i.ratings)||{};(i.seasons||[]).forEach(s=>s.ratings=keys(s.ratings)||{});
-    for(const f of["seenBy","noSeen"])if(i[f])i[f]=keys(i[f]);if(Array.isArray(i.by))i.by=i.by.map(nm)});
+    for(const f of["seenBy","noSeen","want","notes"])if(i[f])i[f]=keys(i[f]);if(Array.isArray(i.by))i.by=i.by.map(nm)});
   (DB.favActors||[]).forEach(f=>{if(Array.isArray(f.by))f.by=f.by.map(nm)});
   (DB.quizLog||[]).forEach(q=>{if(q.w)q.w=nm(q.w)});
+  (DB.boxBets||[]).forEach(b=>{b.by=keys(b.by)});
   /* журнал оценок общий и неизменяемый (ключ записи считается от имени), поэтому запоминаем саму замену */
   DB.renames=[...(DB.renames||[]),{id:uid("rn"),t:new Date().toISOString(),m:M}];
-  for(const k of["rater","qzWho","recoWho","wWho","wby","acWho","favWho","tA","tB"])if(typeof UI[k]==="string")UI[k]=nm(UI[k]);
+  for(const k of["me","rater","qzWho","recoWho","wWho","wby","acWho","favWho","tA","tB"])if(typeof UI[k]==="string")UI[k]=nm(UI[k]);
   if(CLOUD&&CLOUD.who){CLOUD.who=nm(CLOUD.who);saveCloudCfg()}
   saveUI();
 }
@@ -7457,33 +7816,97 @@ function showDlg(html,id="dlg"){const d=document.getElementById(id);d.classList.
 function closeDlg(id="dlg"){const d=document.getElementById(id);if(d.open)d.close()}
 ["dlg","dlg2"].forEach(id=>{const d=document.getElementById(id);d.addEventListener("click",e=>{if(e.target===d)d.close();if(e.target.closest("[data-close]"))d.close()});d.addEventListener("close",()=>d.querySelectorAll("iframe").forEach(f=>f.remove()))});
 
+/* ---- заметки: it.notes = {имя: {t: текст, at}} ---- */
+const NOTE_MAX=2000;
+function noteOpen(it,n){
+  const me=propMe();if(!me||n===me||!blindOn()||REVEAL.has(it.id)||!watchedByHas(it,me)||it.status==="planned"||isProp(it))return true;
+  return isNum(rawScore((it.ratings||{})[me]))||(it.seasons||[]).some(s=>isNum(rawScore((s.ratings||{})[me])));
+}
+const noteOf=(it,n)=>it.notes&&it.notes[n]&&it.notes[n].t?it.notes[n]:null;
+function setNote(it,n,t){
+  t=String(t||"").trim().slice(0,NOTE_MAX);const o=Object.assign({},it.notes);
+  if(((o[n]||{}).t||"")===t)return false;
+  if(t)o[n]={t,at:new Date().toISOString()};else delete o[n];
+  if(Object.keys(o).length)it.notes=o;else delete it.notes;return true;
+}
+function notesIn(it,ed){
+  const me=propMe();
+  return `<h4>Заметки</h4>${DB.raters.map(n=>{const x=noteOf(it,n),mine=!me||n===me;
+    if(ed===n)return `<div class="note"><b>${esc(n)}</b><textarea class="inp" id="noteT" rows="3" maxlength="${NOTE_MAX}" aria-label="Заметка: ${esc(n)}" placeholder="Что понравилось, что нет, любимая сцена…">${esc(x?x.t:"")}</textarea><div class="row"><button type="button" class="btn sm pri" data-note="save" data-id="${it.id}" data-n="${esc(n)}">Сохранить</button><button type="button" class="btn sm ghost" data-note="cancel" data-id="${it.id}">Отмена</button></div></div>`;
+    if(x&&!noteOpen(it,n))return `<div class="note"><b>${esc(n)}</b><p class="dim">${LOCK} Заметка есть. Откроется после вашей оценки.</p></div>`;
+    if(x)return `<div class="note"><b>${esc(n)}${x.at?` <small>${fmtAt(x.at,false)}</small>`:""}</b><p>${esc(x.t)}</p>${mine?`<button type="button" class="lnk" data-note="edit" data-id="${it.id}" data-n="${esc(n)}" data-noshot>Изменить</button>`:""}</div>`;
+    return mine?`<button type="button" class="btn sm ghost noteadd" data-note="edit" data-id="${it.id}" data-n="${esc(n)}" data-noshot>＋ ${me?"Написать заметку":"Заметка: "+esc(n)}</button>`:""}).join("")}`;
+}
+const notesHTML=it=>`<div class="dsec notes" id="noteBox">${notesIn(it)}</div>`;
+/* ---- повторные просмотры: прежняя оценка лежит в r.h = [{id, d, ov|категории}], новая — на своём обычном месте ---- */
+const rwDate=d=>d?new Date(String(d).length===10?d+"T12:00:00":d).toLocaleDateString("ru-RU",{month:"short",year:"numeric"}).replace(/ г\.$/,"").replace(".",""):"раньше";
+function rewChain(r){return r&&Array.isArray(r.h)&&r.h.length?[...r.h.map(x=>({v:rawScore(x),d:x.d||null})),{v:rawScore(r),d:r.d||r.at||null}].filter(x=>isNum(x.v)):[]}
+function rewHTML(it,sObj){
+  const R=sObj?sObj.ratings:it.ratings,L=DB.raters.map(n=>({n,c:rewChain(vis((R||{})[n]))})).filter(x=>x.c.length>1);
+  const can=it.status==="watched"&&hasVisible(R),btn=can?`<button type="button" class="btn sm ghost" data-rew="${it.id}" data-season="${sObj?sObj.n:"whole"}" data-noshot>↻ Пересмотрели</button>`:"";
+  if(!L.length)return btn?`<div class="rew">${btn}</div>`:"";
+  return `<div class="rew"><h4>Как менялась оценка</h4>${L.map(({n,c})=>`<div class="rew-l"><span>${esc(n)}</span>${c.map((x,i)=>`${i?`<i>→</i>`:""}<span class="rew-s">${scBadge(x.v,"sm")}<small>${esc(x.d?rwDate(x.d):i===c.length-1?"сейчас":"раньше")}</small></span>`).join("")}</div>`).join("")}${btn}</div>`;
+}
+/* список «изменили мнение» для статистики */
+function rewStats(){
+  const L=[];for(const it of DB.items)for(const[rs,s]of[[it.ratings,null],...(it.seasons||[]).map(s=>[s.ratings,s.n])])for(const n of DB.raters){const c=rewChain(vis((rs||{})[n]));if(c.length>1)L.push({it,s,n,a:c[c.length-2].v,b:c[c.length-1].v})}
+  if(!L.length)return"";L.sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a));
+  return `<div class="sbox"><h3>После пересмотра</h3><div class="lst">${L.slice(0,8).map(x=>`<div class="r" data-open="${x.it.id}${x.s!=null?":"+x.s:""}"><span class="x">${esc(x.s!=null?segTitle(x.it,x.s):x.it.title)}</span><span class="dim" style="font-size:12px">${esc(x.n)}</span>${scBadge(x.a,"sm")}<span class="dim">→</span>${scBadge(x.b,"sm")}</div>`).join("")}</div></div>`;
+}
+/* ---- «очень хочу» в планах: it.want = {имя: 1} ---- */
+const wantN=it=>it.want?DB.raters.filter(n=>it.want[n]).length:0;
+const WHEART='<i class="ico ico-x-heart"></i>';
+function wantBtns(it,full){
+  const me=propMe();
+  return DB.raters.map(n=>{const on=!!(it.want&&it.want[n]),mine=!me||n===me,lab=full?esc(n):(me&&n===me?"":esc(n.charAt(0)));
+    if(!mine)return on?`<span class="wnt on st" title="${esc(n)} очень хочет посмотреть">${WHEART}${lab}</span>`:"";
+    return `<button type="button" class="wnt${on?" on":""}" data-want="${it.id}" data-n="${esc(n)}" aria-pressed="${on}" title="${esc(n)}: ${on?"убрать «очень хочу»":"очень хочу посмотреть"}">${WHEART}${lab}</button>`}).join("");
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("[data-want],[data-note],[data-rew],[data-reveal],[data-setme],[data-blind]");if(!t)return;
+  e.stopPropagation();e.preventDefault();const d=t.dataset;
+  if(d.want){const it=itemById(d.want);if(!it)return;const o=Object.assign({},it.want);if(o[d.n])delete o[d.n];else o[d.n]=1;
+    if(Object.keys(o).length)it.want=o;else delete it.want;const all=DB.raters.length>1&&wantN(it)===DB.raters.length;
+    commit();if(t.closest("#dlg"))openDetail(it.id);if(all&&o[d.n])toast(`«${it.title}» хотите оба — теперь наверху списка`);return}
+  if(d.note){const it=itemById(d.id),b=$("#noteBox");if(!it||!b)return;
+    if(d.note==="edit"){b.innerHTML=notesIn(it,d.n);const x=$("#noteT");x.focus();x.setSelectionRange(x.value.length,x.value.length);return}
+    if(d.note==="save"&&setNote(it,d.n,$("#noteT").value)){commit();toast(noteOf(it,d.n)?"Заметка сохранена":"Заметка удалена")}
+    b.innerHTML=notesIn(it);return}
+  if(d.rew){openRate(d.rew,{season:d.season==="whole"?null:+d.season,rewatch:true});return}
+  if(d.reveal){REVEAL.add(d.reveal);const s=$("#dlg").dataset.season;render();openDetail(d.reveal,s?+s:null);return}
+  if(d.setme!==undefined){setMe(d.setme);if(d.setme)toast(`Это устройство: ${d.setme}`);return}
+  if(d.blind){UI.blindSeen=1;if(d.blind==="off")UI.blind=false;saveUI();render()}
+},true);
+
 /* detail */
 function segTable(it){
   const arc=isArc(it),S=it.seasons||[],nx=Math.max(0,...S.map(s=>s.n))+1;
-  const cell=(v,sn,tip)=>`<div class="cell ${isNum(v)?"":"na"}" ${isNum(v)?`style="background:${scoreColor(v)}"`:""} data-rate="${it.id}" data-season="${sn}" title="${esc(tip)}">${f1(v)}</div>`;
+  const cell=(v,sn,tip,n)=>`<div class="cell ${isNum(v)?"":"na"}" ${isNum(v)?`style="background:${scoreColor(v)}"`:""} data-rate="${it.id}" data-season="${sn}" title="${esc(tip)}">${!isNum(v)&&n&&hidWho(it,sn).includes(n)?LOCK:f1(v)}</div>`;
   const addTip=arc?"Оценить следующую арку":"Добавить сезон";
   const h=`<div class="dsec"><h4>${arc?"Арки":"Сезоны"}${S.length?` <span class="dim" style="font-weight:600;text-transform:none;letter-spacing:0">· оценено ${S.length}${arc?" из "+it.arcs.length:it.seasonsTotal?" из "+it.seasonsTotal:""}</span>`:""}</h4>`;
   if(arc||S.length>8){ // вертикально: по строке на арку/сезон
     const nxName=arc?(arcOf(it,nx)?`${nx}. ${arcOf(it,nx).name}`:""):`${nx} сезон`;
     return h+`<div class="smat svt"><table><thead><tr><th>№</th><th class="l">${arc?"Арка":"Сезон"}</th>${DB.raters.map(n=>`<th>${esc(n)}</th>`).join("")}<th>Среднее</th></tr></thead><tbody>
       ${S.map(sg=>{const a=arcOf(it,sg.n);return `<tr><td class="n">${sg.n}</td><td class="l"><span class="nm">${esc(arc?(a?a.name:"Арка "+sg.n):sg.n+" сезон")}</span>${a?`<span class="ep">${a.filler?"филлер · ":""}эп. ${a.from}–${a.to||"…"}</span>`:""}</td>
-        ${DB.raters.map(n=>`<td>${cell(personScore(sg.ratings[n]),sg.n,segTip(it,sg.n)+" · "+n)}</td>`).join("")}<td class="av">${cell(overallOf(sg.ratings),sg.n,segTip(it,sg.n))}</td></tr>`}).join("")}
+        ${DB.raters.map(n=>`<td>${cell(personScore(sg.ratings[n]),sg.n,segTip(it,sg.n)+" · "+n,n)}</td>`).join("")}<td class="av">${cell(overallOf(sg.ratings),sg.n,segTip(it,sg.n))}</td></tr>`}).join("")}
       ${!arc||arcOf(it,nx)?`<tr><td class="n"></td><td colspan="${DB.raters.length+2}"><div class="cell add wide" data-rate="${it.id}" data-season="${nx}" title="${addTip}">＋ ${esc(nxName)}</div></td></tr>`:""}
       </tbody></table></div></div>`;
   }
   return h+`<div class="smat"><table><thead><tr><th></th>${S.map(sg=>`<th title="${esc(segTip(it,sg.n))}">${segShort(it,sg.n)}</th>`).join("")}<th></th></tr></thead><tbody>
-    ${[...DB.raters,null].map(n=>`<tr ${n?"":`class="avg"`}><th class="l">${n?esc(n):"Среднее"}</th>${S.map(sg=>`<td>${cell(n?personScore(sg.ratings[n]):overallOf(sg.ratings),sg.n,segTip(it,sg.n))}</td>`).join("")}${n?"<td></td>":`<td><div class="cell add" data-rate="${it.id}" data-season="${nx}" title="${addTip}">＋</div></td>`}</tr>`).join("")}
+    ${[...DB.raters,null].map(n=>`<tr ${n?"":`class="avg"`}><th class="l">${n?esc(n):"Среднее"}</th>${S.map(sg=>`<td>${cell(n?personScore(sg.ratings[n]):overallOf(sg.ratings),sg.n,segTip(it,sg.n),n)}</td>`).join("")}${n?"<td></td>":`<td><div class="cell add" data-rate="${it.id}" data-season="${nx}" title="${addTip}">＋</div></td>`}</tr>`).join("")}
     </tbody></table></div></div>`;
 }
 function openDetail(id,season){
+  blindScan();
   const it=itemById(id);if(!it)return;
   const cm=comicsMap()[it.id]||[];
   const sObj=season!=null?(it.seasons||[]).find(s=>s.n===season):null;
   const R=sObj?sObj.ratings:it.ratings;
-  const useSeasonsAvg=!sObj&&it.kind==="series"&&!hasRatings(it.ratings);
+  const useSeasonsAvg=!sObj&&it.kind==="series"&&!hasVisible(it.ratings);
+  const hid=hidWho(it,sObj?season:it.kind==="series"?undefined:null);
   const per=n=>sObj?personScore(sObj.ratings[n]):itemScore(it,n);
   const tot=sObj?overallOf(sObj.ratings):itemScore(it);
-  const catCell=(n,k)=>{const v=useSeasonsAvg?itemCats(it,n)[k]:R[n]?.[k];return `<td>${R[n]||useSeasonsAvg?scBadge(isNum(v)?v:null,"sm"):`<span class="dim">·</span>`}</td>`};
+  const catCell=(n,k)=>{const v=useSeasonsAvg?itemCats(it,n)[k]:vis(R[n])?.[k];return `<td>${vis(R[n])||useSeasonsAvg?scBadge(isNum(v)?v:null,"sm"):`<span class="dim">·</span>`}</td>`};
   const ser=it.kind==="series";
   const arc=isArc(it);
   const html=`<div class="dh"><h2 class="dsub">${esc(it.type)}${it.year?` · ${it.year}`:""}</h2><button class="btn icon ghost" data-close aria-label="Закрыть">✕</button></div>
@@ -7496,10 +7919,11 @@ function openDetail(id,season){
       ${it.genres.length?`<div class="chips" style="margin-bottom:12px">${it.genres.map(g=>`<span class="tag am">${esc(g)}</span>`).join("")}</div>`:""}
       ${(it.tags||[]).length?`<div class="chips" style="margin-bottom:12px">${it.tags.map(t=>`<button class="chip" data-gotag="${esc(t)}" style="padding:3px 10px;font-size:12px">#${esc(t)}</button>`).join("")}</div>`:""}
       ${durLine(it)?`<p class="muted" style="margin:0 0 12px">⏱ ${esc(durLine(it))}${it.tmdb?`<span data-noshot> · <a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></span>`:""}</p>`:it.tmdb?`<p class="muted" style="margin:0 0 12px" data-noshot><a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></p>`:""}
-      ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="dscore"><div class="scores"><div>Итог ${scBadge(tot,"big")}</div>${DB.raters.map((n,ri)=>`<div class="who w${ri%2}">${esc(n)} ${isSolo(it)&&!watchedByHas(it,n)?`<span class="dim" style="font-size:13px">не смотрел(а)</span>`:scBadge(per(n),"big")}</div>`).join("")}</div>
+      ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="dscore"><div class="scores"><div>Итог ${scBadge(tot,"big")}</div>${DB.raters.map((n,ri)=>`<div class="who w${ri%2}">${esc(n)} ${isSolo(it)&&!watchedByHas(it,n)?`<span class="dim" style="font-size:13px">не смотрел(а)</span>`:hid.includes(n)&&!isNum(per(n))?`<span class="sc big lk" title="${esc(lockTip([n]))}">${LOCK}</span>`:scBadge(per(n),"big")}</div>`).join("")}</div>
       <table class="ctbl"><thead><tr><th></th>${CATS.map(c=>`<th title="${c.n}">${c.s}</th>`).join("")}</tr></thead><tbody>
         ${DB.raters.map(n=>`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>catCell(n,c.k)).join("")}</tr>`).join("")}
-      </tbody></table></div>${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>R[n]&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
+      </tbody></table></div>${hid.length?`<p class="blindnote" data-noshot>${LOCK}<span><b>${esc(hid.join(" и "))}</b> — оценка уже есть. Откроется, когда поставите свою.</span><button type="button" class="lnk" data-reveal="${it.id}">Показать сейчас</button></p>`:""}${rewHTML(it,sObj)}${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>vis(R[n])&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
+      ${notesHTML(it)}
       ${it.synopsis?`<p class="syn">${esc(it.synopsis)}</p>`:`<p class="syn dim">Синопсис не добавлен.</p>`}
       ${it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">Сезон досмотрен</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:""}
       <div class="dside">
@@ -7518,7 +7942,7 @@ function openDetail(id,season){
     <button class="btn" data-edit="${it.id}">✎ Изменить</button>
     ${it.status==="planned"&&ser?`<button class="btn" data-start="${it.id}">▶ Начать смотреть</button>`:""}${it.status==="watched"&&ser&&it.seasonsTotal&&Math.max(0,...(it.seasons||[]).map(s=>s.n))<it.seasonsTotal?`<button class="btn" data-start="${it.id}" data-sn="${Math.max(0,...(it.seasons||[]).map(s=>s.n))+1}">▶ Продолжить</button>`:""}${it.status==="watching"?`<button class="btn" data-finish="${it.id}">✓ Досмотрели</button>`:""}
     ${isProp(it)?`<button class="btn" data-toplan="${it.id}">＋ В планы</button>`:""}${it.status==="planned"||isProp(it)?`<button class="btn pri" data-finish="${it.id}">✓ Просмотрено</button>`:`<button class="btn pri" data-rate="${it.id}" data-season="${sObj?season:"whole"}">★ ${sObj?(arc?"Оценить арку":"Оценить сезон"):ser?"Оценить целиком":"Изменить оценку"}</button>`}</div>`;
-  const d=showDlg(html);
+  const d=showDlg(html);d.dataset.season=sObj?season:"";
   posterBgApply(d,it);
   castOpened(it,season);
   if(!sObj)finOpened(it);
@@ -7647,7 +8071,9 @@ function resizeImage(file,maxW=500,maxH=750){
 }
 
 /* rate */
+const notesFor=()=>propMe()?[propMe()]:DB.raters;
 function openRate(id,opt={}){
+  blindScan();
   const it=itemById(id);if(!it)return;
   const ser=it.kind==="series";
   let season=opt.season;
@@ -7660,19 +8086,23 @@ function openRate(id,opt={}){
     ${finish?`<div class="row" style="margin-bottom:12px"><label class="dim" style="font-size:13px">Дата просмотра</label><input class="inp" type="date" id="rDate" value="${todayStr()}"><label class="dim" style="font-size:13px">№ просмотра</label><input class="inp" type="number" id="rOrd" style="width:90px" value="${it.order||nextOrder()}"></div>
     <label class="chk" style="font-size:13px;font-weight:500;margin:-4px 0 12px"><input type="checkbox" id="rPast" ${it.past?"checked":""}><span>Смотрели давно — только оценить (не считать в «Лисьем годе» и «Истории»)</span></label>`:""}
     <div class="row" style="margin-bottom:10px"><span class="dim" style="font-size:13px">Кто смотрел:</span>${DB.raters.map(n=>`<label class="chk" style="font-size:13px"><input type="checkbox" data-byr="${esc(n)}" ${watchedByHas(it,n)?"checked":""}> ${esc(n)}</label>`).join("")}</div>
+    ${finish?"":`<div class="rrew" id="rRew" hidden><label class="chk"><input type="checkbox" id="rRewC" ${opt.rewatch?"checked":""}><span>Это повторный просмотр — прежнюю оценку сохранить в истории</span></label><input class="inp" type="date" id="rRewD" value="${todayStr()}" max="${todayStr()}" aria-label="Дата повторного просмотра"></div>`}
     <table class="rtbl"><thead><tr><th></th>${CATS.map(c=>`<th data-ch="${c.k}">${c.ic} ${c.n}<button type="button" class="q" data-q-ch="${c.k}" aria-label="Что значит: ${c.n}" title="Что значит «${c.n}»">?</button></th>`).join("")}<th title="Не хотите оценивать по категориям — поставьте только итоговую оценку. Если категории заполнены, итог считается из них">Итог сразу</th><th>Среднее</th></tr></thead>
       <tbody id="rBody"></tbody></table>
     <div class="rsl" id="rSl"></div>
+    <details class="rnotes"${notesFor(it).some(n=>noteOf(it,n))?" open":""}><summary>Заметка${notesFor(it).length>1?"и":""} <span class="dim">· необязательно</span></summary>${notesFor(it).map(n=>`<label>${notesFor(it).length>1?`<span class="dim">${esc(n)}</span>`:""}<textarea class="inp" data-rnote="${esc(n)}" rows="2" maxlength="${NOTE_MAX}" aria-label="Заметка: ${esc(n)}" placeholder="Что понравилось, что нет, любимая сцена…">${esc((noteOf(it,n)||{}).t||"")}</textarea></label>`).join("")}</details>
     <div class="rres"><span class="dim" id="rAt" style="font-weight:400;font-size:12.5px;margin-right:auto"></span>Итог ${"<span id='rTot'></span>"}</div>
     <div class="qp" id="rQp" title="Быстрый ввод в активную клетку">${["-",1,1.5,2,2.5,3,3.5,4,4.5,5].map(v=>`<button data-q="${v}">${v==="-"?"—":v}</button>`).join("")}</div>
     <div class="ghint" id="rHint"><span class="dim">Шкала 0–5, можно дробные. «-» — категория неприменима и не учитывается в среднем. Пустая строка — оценщик ещё не оценил. Не хотите оценивать по категориям — впишите только «Итог сразу». Нажмите «?» у категории или выберите поле — здесь появятся пояснения и ориентиры.</span></div>
   </div>
-  <div class="df">${!finish&&(season!=null?(it.seasons||[]).some(s=>s.n===season):hasRatings(it.ratings))?`<button class="btn danger ghost" id="rDel">Очистить оценку</button>`:""}<div class="sp"></div>${finish?`<button class="btn" id="rSkip">Без оценки</button>`:""}<button class="btn" data-close>Отмена</button><button class="btn pri" id="rSave">Сохранить</button></div>`;
+  <div class="df">${!finish&&(season!=null?(it.seasons||[]).some(s=>s.n===season):hasRatings(it.ratings))&&!hidWho(it,season).length?`<button class="btn danger ghost" id="rDel">Очистить оценку</button>`:""}<div class="sp"></div>${finish?`<button class="btn" id="rSkip">Без оценки</button>`:""}<button class="btn" data-close>Отмена</button><button class="btn pri" id="rSave">Сохранить</button></div>`;
   const d=showDlg(html,"dlg");
   const getR=()=>season==null?it.ratings:((it.seasons||[]).find(s=>s.n===season)||{}).ratings||{};
+  let hidN=new Set();   /* чьи оценки здесь скрыты: их не показываем и не меняем */
   let init={};   /* что было в базе, когда окно открыли: по нему видно, чьи оценки меняли здесь */
-  const fill=()=>{const R=getR();init=clone(R);
-    $("#rBody",d).innerHTML=DB.raters.map(n=>`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>{const v=R[n]?.[c.k];const has=R[n]&&c.k in R[n];return `<td><input data-r="${esc(n)}" data-k="${c.k}" inputmode="decimal" placeholder="" value="${isNum(v)?v:(has&&R[n]&&hasAny(R[n])?"-":"")}"></td>`}).join("")}<td class="ovc"><input data-ovr="${esc(n)}" inputmode="decimal" placeholder="итог" aria-label="${esc(n)}: итог сразу" value="${isNum(R[n]?.ov)&&!hasAny(R[n])?R[n].ov:""}"></td><td class="av" data-av="${esc(n)}"></td></tr>`).join("");
+  const fill=()=>{const R=getR();init=clone(R);hidN=new Set(hidWho(it,season));
+    {const rw=$("#rRew",d);if(rw)rw.hidden=!hasVisible(R)}
+    $("#rBody",d).innerHTML=DB.raters.map(n=>hidN.has(n)?`<tr class="hidr"><td class="l">${esc(n)}</td><td colspan="${CATS.length+1}">${LOCK} Оценка уже есть. Откроется, когда сохраните свою.</td><td class="av" data-av="${esc(n)}"></td></tr>`:`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>{const v=R[n]?.[c.k];const has=R[n]&&c.k in R[n];return `<td><input data-r="${esc(n)}" data-k="${c.k}" inputmode="decimal" placeholder="" value="${isNum(v)?v:(has&&R[n]&&hasAny(R[n])?"-":"")}"></td>`}).join("")}<td class="ovc"><input data-ovr="${esc(n)}" inputmode="decimal" placeholder="итог" aria-label="${esc(n)}: итог сразу" value="${isNum(R[n]?.ov)&&!hasAny(R[n])?R[n].ov:""}"></td><td class="av" data-av="${esc(n)}"></td></tr>`).join("");
     if(ser){const ex=(it.seasons||[]).some(s=>s.n===season);const a=isArc(it);$("#rSnH",d).textContent=season==null?"":(ex?(a?"арка уже оценена — правка":"сезон уже оценён — правка"):(a?"новая оценка":"новый сезон"))+(it.seasonsTotal&&!a?` · всего ${it.seasonsTotal}`:"")}
     const R2=getR(),ats=DB.raters.map(n=>R2[n]?.at?`${esc(n)}: ${fmtAt(R2[n].at)}`:null).filter(Boolean);
     $("#rAt",d).innerHTML=ats.length?"🕓 Оценено — "+ats.join(" · "):"";
@@ -7710,6 +8140,7 @@ function openRate(id,opt={}){
   const buildSl=()=>{
     const box=$("#rSl",d);if(!box)return;
     box.innerHTML=DB.raters.map(n=>{const on=byOn(n);
+      if(hidN.has(n))return `<div class="rs-p rs-hid">${LOCK}<span><b>${esc(n)}</b> — оценка уже есть. Откроется, когда сохраните свою.</span></div>`;
       const rows=CATS.map(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp?inp.value:"");const st=isNum(v);
         return `<div class="rs-r" data-rr="${esc(n)}" data-rk="${c.k}"><span class="rs-n">${c.ic} ${c.n}</span><input type="range" min="1" max="5" step="0.5" value="${st?v:3}" class="${st?"":"unset"}" ${on?"":"disabled"} aria-label="${esc(n)}: ${c.n}"><b class="rs-v">${st?f1(v):"—"}</b><button type="button" class="rs-x" ${on?"":"disabled"} aria-label="Не оценивать" title="Не оценивать">✕</button></div>`}).join("");
       const oi=$(`input[data-ovr="${CSS.escape(n)}"]`,d),ov=parse(oi?oi.value:""),so=isNum(ov);
@@ -7734,11 +8165,13 @@ function openRate(id,opt={}){
   $$("[data-byr]",d).forEach(c=>c.addEventListener("change",applyBy));
   new MutationObserver(applyBy).observe($("#rBody",d),{childList:true});
   fill();applyBy();
-  const finishMeta=()=>{if(!finish)return;delete it.progress;it.status="watched";it.order=+$("#rOrd",d).value||nextOrder();it.watchedAt=$("#rDate",d).value||null;if($("#rPast",d)?.checked)it.past=true;else delete it.past;if(!it.past)wlog(it,season!=null?"s":"f",season,null,it.watchedAt||todayStr())};
+  const finishMeta=()=>{if(!finish)return;delete it.progress;delete it.want;it.status="watched";it.order=+$("#rOrd",d).value||nextOrder();it.watchedAt=$("#rDate",d).value||null;if($("#rPast",d)?.checked)it.past=true;else delete it.past;if(!it.past)wlog(it,season!=null?"s":"f",season,null,it.watchedAt||todayStr())};
   $("#rSave",d).onclick=()=>{
     const res={};let any=false;const prev=getR(),now=new Date().toISOString(),logs=[];
     const rv=r=>r?CATS.map(c=>r[c.k]??null).concat(r.ov??null).join("|"):"";
+    const rew=!finish&&!!$("#rRewC",d)?.checked&&!$("#rRew",d).hidden,rewD=$("#rRewD",d)?.value||todayStr();
     DB.raters.forEach(n=>{
+      if(hidN.has(n)){if(prev[n])res[n]=prev[n];return}   /* скрытую оценку сохраняем как есть */
       if(rv(prev[n])!==rv(init[n])){ /* пока окно было открыто, оценка пришла из облака или другой вкладки */
         const touched=[...$$(`input[data-r="${CSS.escape(n)}"]`,d),$(`input[data-ovr="${CSS.escape(n)}"]`,d)].filter(Boolean);
         const was=init[n],same=touched.every(i=>{const v=parse(i.value),k=i.dataset.k;return (v??null)===((k?was?.[k]:(was&&!hasAny(was)?was.ov:null))??null)});
@@ -7750,17 +8183,21 @@ function openRate(id,opt={}){
       const p=prev[n],same=p&&CATS.every(c=>(p[c.k]??null)===(o[c.k]??null))&&(p.ov??null)===(o.ov??null);
       if(same){if(p.at)o.at=p.at;if(p.first)o.first=p.first}   /* чужую нетронутую оценку не помечаем новой */
       else{o.at=now;const fst=p&&p.first?p.first:p&&p.at?p.at:(p&&hasAnyR(p)?null:now);if(fst)o.first=fst;logs.push({t:now,id:it.id,s:season,r:n,v:Math.round(personScore(o)*100)/100,edit:!!(p&&hasAnyR(p))})}
+      if(p&&p.h)o.h=p.h;if(p&&p.d)o.d=p.d;
+      if(rew&&p&&hasAnyR(p)&&!same){const old={id:uid("h"),d:p.d||p.at||(season==null?it.watchedAt:null)||null};CATS.forEach(c=>{if(isNum(p[c.k]))old[c.k]=p[c.k]});if(isNum(p.ov))old.ov=p.ov;o.h=[...(p.h||[]),old].slice(-20);o.d=rewD}
       res[n]=o;any=true}});
     if(!any&&!finish){toast("Введите хотя бы одну оценку");return}
     DB.log.push(...logs);
     if(season==null){it.ratings=res}
     else{it.seasons=it.seasons||[];let s=it.seasons.find(s=>s.n===season);if(!s){s={n:season,ratings:{},order:it.seasons.length+1,watchedAt:finish?($("#rDate",d)?.value||null):todayStr()};it.seasons.push(s);it.seasons.sort((a,b)=>a.n-b.n);wlog(it,"s",season,null,s.watchedAt||todayStr())}
-      if(any)s.ratings=res;else it.seasons=it.seasons.filter(x=>x!==s);
+      if(any||Object.keys(res).length)s.ratings=res;else it.seasons=it.seasons.filter(x=>x!==s);
       if(it.seasonsTotal&&season>it.seasonsTotal)it.seasonsTotal=season}
     finishMeta();
+    if(rew)wlog(it,"r",season,null,rewD);
+    $$("[data-rnote]",d).forEach(x=>setNote(it,x.dataset.rnote,x.value));
     {const on=DB.raters.filter(byOn);if(on.length&&on.length<DB.raters.length)it.by=on;else delete it.by}
     if(opt.onSaved)opt.onSaved();
-    closeDlg();commit();toast(finish?"Отмечено как просмотренное":"Оценка сохранена");foxRated(it,res,finish);
+    closeDlg();commit();toast(finish?"Отмечено как просмотренное":rew?"Повторный просмотр сохранён":hidN.size?"Оценка сохранена — теперь видно и вторую":"Оценка сохранена");foxRated(it,res,finish);
   };
   $("#rSkip",d)&&($("#rSkip",d).onclick=()=>{finishMeta();closeDlg();commit();toast("Отмечено как просмотренное")});
   $("#rDel",d)&&($("#rDel",d).onclick=()=>{if(!confirm("Очистить эту оценку?"))return;removeRating(it,season,"Оценка очищена")});
@@ -8748,14 +9185,15 @@ function rlRender(){
     <div class="rl-stage" id="rlStage"><div class="rl-mark"></div><div class="rl-reel idle" id="rlReel">${pool.length?prev.map(rlCell).join(""):`<div class="rl-empty">${DB.items.some(i=>i.status==="planned")?"По этим фильтрам ничего не нашлось — ослабьте их.":"План пуст — добавьте что-нибудь в «Каталоге»."}</div>`}</div></div>
     <div class="rl-res" id="rlRes"></div>
   </div>
-  <div class="df"><span class="dim" style="margin-right:auto;font-size:12.5px">Выбор честный: у каждого проекта в барабане равные шансы.</span><button class="btn pri rl-go" id="rlSpin" ${pool.length?"":"disabled"}>🎰 Крутить!</button></div>`;
+  <div class="df"><span class="dim" style="margin-right:auto;font-size:12.5px">${rlPool().some(wantN)?"Проекты с «очень хочу» выпадают чаще: один хочет — вдвое, оба — втрое.":"Выбор честный: у каждого проекта в барабане равные шансы."}</span><button class="btn pri rl-go" id="rlSpin" ${pool.length?"":"disabled"}>🎰 Крутить!</button></div>`;
   showDlg(html);
 }
 function openRoulette(){RL.busy=false;RL.win=null;rlRender()}
 function rlSpin(){
   if(RL.busy)return;const pool=rlPool();if(!pool.length)return;
   RL.busy=true;
-  const win=pool[Math.floor(Math.random()*pool.length)],N=36,WIN=28;
+  const wt=pool.map(i=>1+wantN(i));let rnd=Math.random()*wt.reduce((a,b)=>a+b,0),wi=0;while(wi<pool.length-1&&(rnd-=wt[wi])>=0)wi++;   /* «очень хочу» одного — шанс ×2, обоих — ×3 */
+  const win=pool[wi],N=36,WIN=28;
   const strip=[];let prev=null;
   for(let i=0;i<N;i++){
     let it;if(i===WIN)it=win;else{let t=0;do{it=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&(it===prev||(i===WIN-1||i===WIN+1)&&it===win)&&++t<20)}
@@ -9149,9 +9587,10 @@ function gsSearch(q){
     if(!r&&(it.tags||[]).some(t=>gsNorm(t).includes(q.replace(/^#/,""))))r=30;
     if(!r&&it.genres.some(g=>gsNorm(g).startsWith(q)))r=20;
     if(!r&&String(it.year||"")===q)r=25;
+    let nt="";if(!r&&q.length>2)for(const n of DB.raters){const x=noteOf(it,n);if(x&&noteOpen(it,n)&&gsNorm(x.t).includes(q)){r=15;const k=Math.max(0,gsNorm(x.t).indexOf(q)-24);nt=`${n}: ${k?"…":""}${x.t.slice(k,k+90).replace(/\s+/g," ")}`;break}}
     if(!r)continue;
     const sc=itemScore(it);
-    out.push({r:r+(it.status==="watched"?3:0),g:grp[it.status]||"Записи",kind:"item",id:it.id,it,title:it.title,sub:[it.type,it.year,it.ext&&it.ext.en&&gsNorm(it.ext.en)!==gsNorm(it.title)?it.ext.en:""].filter(Boolean).join(" · "),sc});
+    out.push({r:r+(it.status==="watched"?3:0),g:grp[it.status]||"Записи",kind:"item",id:it.id,it,title:it.title,sub:nt||[it.type,it.year,it.ext&&it.ext.en&&gsNorm(it.ext.en)!==gsNorm(it.title)?it.ext.en:""].filter(Boolean).join(" · "),sc});
   }
   for(const c of DB.catalog||[]){
     if(c.link&&c.link.itemId&&itemById(c.link.itemId))continue;
