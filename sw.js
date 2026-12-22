@@ -10,7 +10,9 @@ self.addEventListener("install", e => {
 });
 
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => caches.open(CACHE))
+    .then(c => c.keys().then(L => Promise.all(L.filter(r => r.url.includes("boxoffice.json?")).map(r => c.delete(r)))))
+    .then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", e => {
@@ -20,11 +22,25 @@ self.addEventListener("fetch", e => {
   if (url.origin !== location.origin) return;
 
   if (req.mode === "navigate") {
+    const net = fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./", copy)); }
+      return res;
+    });
+    e.waitUntil(net.catch(() => {}));
+    /* сеть есть, но еле тянет: через 3 секунды открываем сохранённую копию, свежая докачается в фоне */
+    const slow = new Promise(r => setTimeout(r, 3000)).then(() => caches.match("./")).then(r => r || net);
+    e.respondWith(Promise.race([net, slow]).catch(() => caches.match("./").then(r => r || Response.error())));
+    return;
+  }
+
+  /* boxoffice.json?d=дата: храним одну последнюю копию, а не по файлу на каждый день */
+  if (url.pathname.endsWith("/boxoffice.json")) {
+    const key = url.pathname;
     e.respondWith(
       fetch(req).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./", copy)); }
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
         return res;
-      }).catch(() => caches.match(req).then(r => r || caches.match("./")))
+      }).catch(() => caches.match(key).then(r => r || Response.error()))
     );
     return;
   }

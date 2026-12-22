@@ -126,21 +126,86 @@ function posterHTML(it,big){
   return`<div class="ph" style="background:linear-gradient(150deg,hsl(${h1} 55% 38%),hsl(${h2} 60% 18%))"><div class="ini">${esc(initials(it.title))}</div>${big===false?"":`<div class="pt">${esc(it.title)}</div>`}</div>`;
 }
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+/* плашка «Вернуть» после удаления: живёт 8 секунд, под курсором или в фокусе не исчезает */
+function toastUndo(m,back){
+  const u=$("#undo"),b=$("button",u);clearTimeout(toastUndo.t);$("#toast").classList.remove("on");
+  const hide=()=>{clearTimeout(toastUndo.t);u.hidden=true;document.body.classList.remove("has-undo")};
+  const arm=()=>{clearTimeout(toastUndo.t);toastUndo.t=setTimeout(()=>u.matches(":hover")&&matchMedia("(hover:hover)").matches||u.contains(document.activeElement)?arm():hide(),8000)};
+  $("span",u).textContent=m;u.hidden=false;document.body.classList.add("has-undo");
+  b.onclick=()=>{b.blur();hide();back();commit();toast("Вернули")};arm();
+}
+/* удаление записи вместе со связями в каталоге кинокомиксов */
+function removeItem(it,msg){
+  const at=DB.items.indexOf(it),links=DB.catalog.filter(c=>c.link?.itemId===it.id).map(c=>[c.id,clone(c.link)]);
+  DB.items=DB.items.filter(x=>x!==it);links.forEach(([id])=>{DB.catalog.find(c=>c.id===id).link=null});
+  closeDlg();commit();
+  toastUndo(msg,()=>{if(DB.items.some(x=>x.id===it.id))return;DB.items.splice(Math.max(0,Math.min(at,DB.items.length)),0,it);
+    links.forEach(([id,l])=>{const c=DB.catalog.find(x=>x.id===id);if(c&&!c.link)c.link=l})});
+}
+/* очистка оценки: возвращаем только то, что за это время не поставили заново */
+function removeRating(it,season,msg){
+  const id=it.id,old=season==null?clone(it.ratings||{}):clone(it.seasons.find(s=>s.n===season)||null);
+  if(season==null)it.ratings={};else it.seasons=it.seasons.filter(s=>s.n!==season);
+  closeDlg();commit();
+  toastUndo(msg,()=>{const x=DB.items.find(i=>i.id===id);if(!x||!old)return;
+    if(season==null){x.ratings=Object.assign({},old,x.ratings);return}
+    const cur=(x.seasons=x.seasons||[]).find(s=>s.n===season);
+    if(cur)cur.ratings=Object.assign({},old.ratings,cur.ratings);else{x.seasons.push(old);x.seasons.sort((a,b)=>a.n-b.n)}});
+}
 function parseDurAvg(s){if(isNum(s))return s;if(!s)return null;const m=String(s).match(/\d+(?:[.,]\d+)?/g);if(!m)return null;return avg(m.map(x=>parseFloat(x.replace(",","."))))}
 
 /* ============ storage ============ */
 let DB=null;
 const IDB={
-  open(){return new Promise((res,rej)=>{const r=indexedDB.open("kinoteka",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
-  async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return undefined}},
-  async setMany(o){try{const d=await this.open();await new Promise((res,rej)=>{const tx=d.transaction("kv","readwrite");const st=tx.objectStore("kv");for(const k in o)st.put(o[k],k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){logErr("Сохранение в браузере",e);toast("Не удалось сохранить: "+e.message)}},
-  async set(k,v){try{const d=await this.open();await new Promise((res,rej)=>{const tx=d.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){logErr("Сохранение в браузере",e);toast("Не удалось сохранить: "+e.message)}}
+  _h:null,_p:null,
+  /* одно соединение на вкладку; если браузер его закрыл — откроем заново */
+  open(){if(this._p)return this._p;
+    return this._p=new Promise((res,rej)=>{const r=indexedDB.open("kinoteka",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+      r.onsuccess=()=>{const d=r.result;this._h=d;const off=()=>{if(this._h===d){this._h=null;this._p=null}};d.onclose=off;d.onversionchange=()=>{d.close();off()};res(d)};
+      r.onerror=()=>{this._p=null;rej(r.error)}})},
+  drop(){try{this._h&&this._h.close()}catch(e){}this._h=null;this._p=null},
+  /* read — для важных данных: сбой чтения не выдаём за «пусто», иначе поверх базы запишется исходный список */
+  async read(k){let err;for(let i=0;i<4;i++){try{const d=await this.open();return await new Promise((res,rej)=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+      catch(e){err=e;this.drop();await new Promise(r=>setTimeout(r,150*(i+1)))}}throw err},
+  async get(k){try{return await this.read(k)}catch(e){logErr("Чтение из браузера",e,1);return undefined}},
+  async write(o){const run=async()=>{const d=await this.open();await new Promise((res,rej)=>{const tx=d.transaction("kv","readwrite");const st=tx.objectStore("kv");for(const k in o)st.put(o[k],k);tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error)})};
+    try{await run()}catch(e){this.drop();await run()}},
+  async setMany(o){try{await this.write(o);return true}catch(e){logErr("Сохранение в браузере",e);toast("Не удалось сохранить: "+((e&&e.message)||e));return false}},
+  set(k,v){return this.setMany({[k]:v})}
 };
 let saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{IDB.setMany(CLOUD&&CLOUD.room?{db:DB,cloud:{room:CLOUD.room,base:SY.base}}:{db:DB});cloudPush()},250)}
+/* ---- запись и согласование вкладок: у каждой записи базы есть метка TAB.rev; если её сменила другая вкладка — сначала сливаем её правки, потом пишем свои ---- */
+const TAB={rev:undefined,base:{},busy:null,bc:null,dirty:false};
+function savePayload(){TAB.rev=rid(12);TAB.base=localDocs();
+  const o={db:DB,"db.rev":TAB.rev};if(CLOUD&&CLOUD.room)o.cloud={room:CLOUD.room,base:SY.base};return o}
+function save(){TAB.dirty=true;clearTimeout(saveT);saveT=setTimeout(saveRun,250);cloudPush()}
+async function saveRun(){saveT=null;
+  if(TAB.busy){await TAB.busy;if(saveT)return}
+  TAB.busy=(async()=>{try{await tabPull()}catch(e){logErr("Согласование вкладок",e,1)}
+    if(await IDB.setMany(savePayload())){if(!saveT)TAB.dirty=false;TAB.bc&&TAB.bc.postMessage(TAB.rev)}})();
+  try{await TAB.busy}finally{TAB.busy=null}}
+/* вкладку закрывают или сворачивают — дописываем сразу, не дожидаясь таймера */
+function saveFlush(){if(!TAB.dirty||!DB||!IDB._h)return;clearTimeout(saveT);saveT=null;TAB.dirty=false;
+  try{const tx=IDB._h.transaction("kv","readwrite"),st=tx.objectStore("kv"),o=savePayload();for(const k in o)st.put(o[k],k);if(tx.commit)tx.commit();TAB.bc&&TAB.bc.postMessage(TAB.rev)}catch(e){logErr("Сохранение при закрытии",e)}}
+async function tabPull(){
+  if(!DB)return;const rev=await IDB.read("db.rev");if(rev===undefined||rev===TAB.rev)return;
+  const st=await IDB.read("db");if(!st||!Array.isArray(st.items))return;
+  const R=docsOf(st),L=localDocs(),B=TAB.base;let ch=0;
+  for(const id of new Set([...Object.keys(R),...Object.keys(L)])){const r=R[id],l=L[id],b=B[id];
+    if(r===l||r===b)continue;
+    if(l!==b&&r===undefined)continue;
+    applyDoc(id,l===b||l===undefined?r:sj(merge3(b!==undefined?JSON.parse(b):undefined,JSON.parse(l),JSON.parse(r))));ch++}
+  const have=new Set(DB.log.map(lkey));for(const e of st.log||[]){const k=lkey(e);if(!have.has(k)){have.add(k);DB.log.push(e);ch++}}
+  TAB.base=R;TAB.rev=rev;
+  if(ch){DB.log.sort((a,b)=>a.t<b.t?-1:1);rerenderSoft()}
+}
+const tabSync=()=>{if(TAB.busy){TAB.busy.finally(()=>setTimeout(tabSync,0));return}if(DB&&!saveT)tabPull().catch(e=>logErr("Согласование вкладок",e,1))};
+try{TAB.bc=new BroadcastChannel("kinoteka");TAB.bc.onmessage=tabSync}catch(e){}
+addEventListener("pagehide",()=>saveFlush());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveFlush();else tabSync()});
 function commit(){save();render()}
 const UIK="kinoteka.ui.v1";
-let UI={qzSub:"play",qzWho:"turn",qzLen:"10",qzProj:"asked",sub:"stats",hiddenTabs:["comics"],catCat:"movie",catSort:"popular",catGenre:"",catYear:"",catHide:true,catQ:"",planView:"list",planSeen:"all",planUni:"",tab:"watched",type:"all",comics:"all",bucket:null,rater:"all",sort:"order",dir:-1,mode:"whole",view:"cards",q:"",genre:"",uni:"marvel",cOrder:"num",planType:"all",planSort:"added",serType:"all",serQ:"",theme:"dark",tag:"",tA:"",tB:"",wSrc:"all",wWho:"all",wSort:"rel",omdbKey:"",gridSize:178,hideScores:false,group:"none",gColl:{},compact:false,stPer:"month"};
+let UI={qzSub:"play",qzWho:"turn",qzLen:"10",qzProj:"asked",sub:"stats",hiddenTabs:["comics"],catCat:"movie",catSort:"popular",catGenre:"",catYear:"",catHide:true,catQ:"",planView:"list",planSeen:"all",planUni:"",tab:"watched",type:"all",comics:"all",bucket:null,rater:"all",sort:"order",dir:-1,mode:"whole",view:"cards",q:"",genre:"",uni:"marvel",cOrder:"num",planType:"all",planSort:"added",theme:"dark",tag:"",tA:"",tB:"",wSrc:"all",wWho:"all",wSort:"rel",omdbKey:"",gridSize:178,hideScores:false,group:"none",gColl:{},compact:false,stPer:"month"};
 try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||"{}"))}catch(e){logErr("Настройки интерфейса",e,1)}
 /* новые типы вопросов викторины включаем тем, кто раньше сохранял свой выбор */
 if(Array.isArray(UI.qzTypes)&&UI.qzTypesV!==4){for(const k of["cast","role","actorfilm","actorbio","common","odd","favact","money","award"])if(!UI.qzTypes.includes(k))UI.qzTypes.push(k);UI.qzTypesV=4}
@@ -179,8 +244,15 @@ function posterSid(p){if(!p||typeof p!=="string"||!p.startsWith("data:"))return 
 function itemOut(it){const o={...it};const s=posterSid(o.poster);if(s)o.poster="@tmdb:"+s;return o}
 function itemIn(o){if(typeof o.poster==="string"&&o.poster.startsWith("@tmdb:")){const d=TMDB[o.poster.slice(6)];if(d&&d.poster)o.poster=d.poster}return o}
 const docOf=it=>"i_"+fbKey(it.id);
-function localDocs(){const m={},meta={};for(const k in DB)if(!META_SKIP.has(k))meta[k]=DB[k];m.meta=sj(meta);
-  for(const it of DB.items)m[docOf(it)]=sj(itemOut(it));return m}
+function docsOf(db){const m={},meta={};for(const k in db)if(!META_SKIP.has(k))meta[k]=db[k];m.meta=sj(meta);
+  for(const it of db.items)m[docOf(it)]=sj(itemOut(it));return m}
+const localDocs=()=>docsOf(DB);
+/* битые и опасные документы из облака пропускаем, а не роняем на них всю синхронизацию */
+const BAD_ID=/[<>"'&`\s]/;
+function docOk(id,j){
+  try{const o=JSON.parse(j);if(!isObj(o))throw new Error("не объект");if(id!=="meta"&&(typeof o.id!=="string"||BAD_ID.test(o.id)||docOf(o)!==id))throw new Error("неверный id");return true}
+  catch(e){if(!docOk.seen.has(id)){docOk.seen.add(id);logErr("Облако: запись "+String(id).slice(0,40)+" повреждена и пропущена",e)}return false}}
+docOk.seen=new Set();
 /* трёхстороннее слияние: b — общая основа, l — наше, r — пришедшее. Где поменял только один — берём его; конфликт поля — побеждает наше */
 const isObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
 const keyOfArr=a=>Array.isArray(a)&&a.length&&a.every(x=>isObj(x)&&(x.id!=null||x.n!=null))?(a[0].id!=null?"id":"n"):null;
@@ -203,7 +275,7 @@ function cloudClose(){clearTimeout(SY.retryT);clearTimeout(SY.pushT);if(SY.es){S
 async function cloudConnect(){
   cloudClose();
   if(!CLOUD||!CLOUD.url||!CLOUD.room){setSt("off");return}
-  const saved=await IDB.get("cloud");
+  let saved;try{saved=await IDB.read("cloud")}catch(e){logErr("Облако: чтение основы",e);setSt("err","Не читается хранилище браузера — повторю");SY.retryT=setTimeout(cloudConnect,15000);return}
   SY.base=saved&&saved.room===CLOUD.room&&saved.base?saved.base:{};
   SY.sent={};SY.lsent=new Set();SY.rm={d:{},log:{}};
   setSt("conn");
@@ -245,10 +317,11 @@ function reconLog(replace){
   if(add)DB.log.sort((a,b)=>a.t<b.t?-1:1);return add;
 }
 function cloudReconcile(ids,lg){
-  const L=localDocs(),R={};for(const k in SY.rm.d){const r=SY.rm.d[k];if(r&&typeof r.j==="string")R[k]=r}
+  const L=localDocs(),R={},bad=new Set();for(const k in SY.rm.d){const r=SY.rm.d[k];if(!r||typeof r.j!=="string")continue;if(r.j===L[k]||r.j===SY.base[k]||docOk(k,r.j))R[k]=r;else bad.add(k)}
   const all=ids||new Set([...Object.keys(L),...Object.keys(R),...Object.keys(SY.base)]);
   let ch=0;const who=new Set(),names=[];
   for(const id of all){
+    if(bad.has(id)){delete SY.base[id];continue}
     const r=R[id],rj=r?r.j:undefined,l=L[id],b=SY.base[id];
     if(id in SY.sent){ // ждём эха своей записи
       if(r&&r.by===DEV){if(rj===SY.sent[id]){SY.base[id]=rj;delete SY.sent[id]}continue}
@@ -279,7 +352,7 @@ function cloudSnapshot(){
   const remote=Object.keys(SY.rm.d).length>0,fresh=!Object.keys(SY.base).length;
   if(fresh&&remote){ // первое подключение к существующей базе — берём облачную версию целиком
     IDB.set("db.beforeCloud",DB);
-    const R=SY.rm.d;
+    const R={};for(const k in SY.rm.d){const r=SY.rm.d[k];if(r&&typeof r.j==="string"&&docOk(k,r.j))R[k]=r}
     if(R.meta&&typeof R.meta.j==="string")applyDoc("meta",R.meta.j);
     DB.items=[];for(const k in R){if(k==="meta"||!R[k]||typeof R[k].j!=="string")continue;applyDoc(k,R[k].j)}
     for(const k in R)if(R[k]&&typeof R[k].j==="string")SY.base[k]=R[k].j;
@@ -317,8 +390,9 @@ async function doCloudPush(){
     logErr("Облако: отправка",e);setSt("err","Не отправилось ("+e.message+") — повторю");clearTimeout(SY.retryT);SY.retryT=setTimeout(()=>{if(SY.es&&SY.ready)doCloudPush()},10000);
   }finally{SY.busy=false;if(SY.again){SY.again=false;cloudPush()}}
 }
-function inviteLink(){const u=new URL(location.href);u.hash="";u.search="";u.searchParams.set("db",CLOUD.url.replace(/^https:\/\//,""));u.searchParams.set("room",CLOUD.room);return u.toString()}
-function parseInvite(s){try{const u=new URL(s,location.href);const db=u.searchParams.get("db"),room=u.searchParams.get("room");if(!db||!room)return null;const url=normDbUrl(db);return url&&room.length>=16?{url,room}:null}catch(e){return null}}
+/* ключ комнаты стоит после # — эта часть адреса не уходит на сервер и не попадает в логи хостинга; старые ссылки ?db=…&room=… тоже работают */
+function inviteLink(){const u=new URL(location.href);u.search="";u.hash="join?"+new URLSearchParams({db:CLOUD.url.replace(/^https:\/\//,""),room:CLOUD.room});return u.toString()}
+function parseInvite(s){try{const u=new URL(s,location.href);const P=u.hash.startsWith("#join?")?new URLSearchParams(u.hash.slice(6)):u.searchParams;const db=P.get("db"),room=P.get("room");if(!db||!room)return null;const url=normDbUrl(db);return url&&room.length>=16?{url,room}:null}catch(e){return null}}
 function joinCloud(inv,ask){
   if(CLOUD&&CLOUD.url===inv.url&&CLOUD.room===inv.room){toast("☁ Уже подключено к этой базе");return false}
   if(ask&&!confirm("Подключиться к общим «Лисьим оценкам»?\n\nОценки будут синхронизироваться через облако. Данные в этом браузере заменятся общими (резервная копия останется внутри браузера)."))return false;
@@ -412,7 +486,8 @@ const MIGRATIONS=[
       for(const f of["seenBy","noSeen"]){if(i[f]&&typeof i[f]==="object"&&!Array.isArray(i[f])){if(!Object.keys(i[f]).length)delete i[f]}else delete i[f]}
     }},
   /* 1→2: постеры-картинки внутри записей заменяем ссылками на файлы (база и облако становятся легче) */
-  db=>{for(const i of db.items){
+  db=>{if(!TMDB_OK)throw new Error("нет данных TMDB, повторим при следующем запуске");
+    for(const i of db.items){
       const t=TMDB[i.id];
       if(t&&typeof t.poster==="string"&&/^posters\//.test(t.poster)&&typeof i.poster==="string"&&i.poster.startsWith("data:")&&t.posterSig&&POSTER_SIG(i.poster)===t.posterSig)i.poster=t.poster;
     }},
@@ -439,6 +514,11 @@ function normalize(db){
     if(i.kind==="series")i.seasons=(i.seasons||[]).map(s=>({n:+s.n,ratings:s.ratings||{},order:s.order??null,watchedAt:s.watchedAt||null})).sort((a,b)=>a.n-b.n);
     return i});
   db.catalog=db.catalog||[];
+  { /* id попадают в разметку: из чужого файла туда мог бы попасть код */
+    const fx=v=>String(v).replace(/[<>"'&`\s]/g,"_"),nz=(o,ks)=>{for(const k of ks)if(typeof o[k]==="string"&&/[<>"'&`]/.test(o[k]))o[k]=null};
+    for(const i of db.items){if(typeof i.id!=="string"||BAD_ID.test(i.id))i.id=fx(i.id);nz(i,["year","order","seasonsTotal","episodes","totalDuration"])}
+    for(const c of db.catalog){if(typeof c.id!=="string"||BAD_ID.test(c.id))c.id=fx(c.id);nz(c,["num","year"]);if(c.link&&c.link.itemId!=null&&(typeof c.link.itemId!=="string"||BAD_ID.test(c.link.itemId)))c.link.itemId=fx(c.link.itemId)}
+  }
   db.favActors=Array.isArray(db.favActors)?db.favActors.filter(f=>f&&isNum(+f.id)).map(f=>{const o={id:+f.id,n:String(f.n||""),p:String(f.p||"")};if(f.d==="d"||f.d==="w")o.d=f.d;if(Array.isArray(f.by)){const by=db.raters.filter(r=>f.by.includes(r));if(by.length)o.by=by}return o}):[];if(!db.favActors.length)delete db.favActors;
   db.collections=db.collections||[];
   db.log=Array.isArray(db.log)?db.log:[];
@@ -540,7 +620,7 @@ function seasonDone(id){
   const it=itemById(id);if(!it)return;const S=it.progress?.season||1;
   openRate(id,{season:S,onSaved:()=>{
     wlog(it,"s",S);
-    if(it.seasonsTotal&&S>=it.seasonsTotal){wlog(it,"f");it.status="watched";delete it.progress;it.order=it.order||nextOrder();it.watchedAt=it.watchedAt||new Date().toISOString().slice(0,10);toast("Сериал досмотрен полностью 🦊")}
+    if(it.seasonsTotal&&S>=it.seasonsTotal){wlog(it,"f");it.status="watched";delete it.progress;it.order=it.order||nextOrder();it.watchedAt=it.watchedAt||todayStr();toast("Сериал досмотрен полностью 🦊")}
     else{it.progress={season:S+1,episode:0};it.progressAt=Date.now()}
   }});
 }
@@ -650,20 +730,22 @@ function tabsArrows(){const n=$("#tabs"),w=$("#tabsW");if(!n||!w)return;const ma
   window.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>5){drag.moved=true;n.classList.add("drag")}if(drag.moved)n.scrollLeft=drag.s-dx});
   window.addEventListener("pointerup",()=>{if(!drag)return;const m=drag.moved;drag=null;n.classList.remove("drag");if(m){const block=e=>{e.preventDefault();e.stopPropagation()};n.addEventListener("click",block,{capture:true,once:true});setTimeout(()=>n.removeEventListener("click",block,{capture:true}),50)}});
 })();
-function route(){let h=location.hash.slice(1);if(TABALIAS[h]){UI.sub=TABALIAS[h];h="analytics"}
+function route(){let h=location.hash.slice(1);
+  if(h.startsWith("join?")){const inv=parseInvite(location.href);history.replaceState(null,"","#"+UI.tab);if(!DB)return;if(!inv)toast("Ссылка-приглашение повреждена");else if(joinCloud(inv,true))render();return}
+  if(TABALIAS[h]){UI.sub=TABALIAS[h];h="analytics"}
   if(TABS.some(t=>t.id===h)&&!tabHidden(h))UI.tab=h;
   if(location.hash.slice(1)!==UI.tab)history.replaceState(null,"","#"+UI.tab);
   saveUI();render(true)}
 window.addEventListener("hashchange",route);
 function render(top){
-  renderTabs();
+  renderTabs();document.body.dataset.tab=UI.tab;
   const v=$("#view");
   const f={watched:vWatched,plan:vPlan,comics:vComics,analytics:vAnalytics,catalog:vCatalog,box:vBox,actors:vPeople,quiz:vQuiz,guide:vGuide,data:vData}[UI.tab]||vWatched;
   const y=window.scrollY,switched=render.lastTab!==UI.tab;render.lastTab=UI.tab;
   v.innerHTML=premBarHTML()+f();
   if(!render.pe&&DB){render.pe=1;setTimeout(planEnsure,1200)}
   if(switched){v.classList.remove("tab-in");void v.offsetWidth;v.classList.add("tab-in")}
-  bindView();
+  bindView();hscrollFix(v);
   skeletonBind(v);lazyObserve(v);bindReorder(v);timeDraw(v);
   if(UI.tab==="catalog")recoEnsure();
   if(UI.tab==="catalog")catEnsure();
@@ -671,6 +753,9 @@ function render(top){
   if(top)window.scrollTo(0,0);else window.scrollTo(0,y);
 }
 function setUI(k,v){UI[k]=v;saveUI();render()}
+/* ряды с горизонтальной прокруткой на телефоне: выбранный пункт всегда виден */
+function hscrollFix(v){if(!wPhone.matches)return;
+  for(const r of $$(".subnav .seg,.plsw .seg,.catcats",v)){const a=$(".on",r);if(a&&r.scrollWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-r.offsetLeft-(r.clientWidth-a.offsetWidth)/2}}
 
 /* ---- клавиатура: всё, что открывается по клику, берёт фокус и открывается Enter / пробелом ---- */
 const A11Y_SEL='[data-open]:not(a):not(button):not(input):not(select),.cp[data-cprev],[data-ucopen]:not(a):not(button)';
@@ -680,6 +765,7 @@ function a11yLabel(el){
   return "Открыть: "+String(t.textContent||"").replace(/\s+/g," ").trim().slice(0,80);
 }
 function a11yPass(root){
+  for(const el of(root||document).querySelectorAll("input[placeholder]:not([aria-label])"))if(!el.labels||!el.labels.length)el.setAttribute("aria-label",el.closest(".f")?.querySelector("label")?.textContent.trim()||el.placeholder);
   for(const el of(root||document).querySelectorAll(A11Y_SEL)){
     if(el.hasAttribute("tabindex"))continue;
     el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label",a11yLabel(el));
@@ -746,15 +832,17 @@ function selectHTML(key,opts,cur){return `<select class="inp" data-uis="${key}">
 function chipHTML(v,label,on,count){return `<button class="chip ${on?"on":""}" data-v="${esc(v)}">${label}${count!=null?` <small>${count}</small>`:""}</button>`}
 function fltHTML(label,inner,style){return `<div class="flt"${style?` style="${style}"`:""}><label>${label}</label>${inner}</div>`}
 
+const wPhone=matchMedia("(max-width:820px)");
+wPhone.addEventListener("change",()=>{if(DB&&UI.tab==="watched")render()});
+/* кнопки шапки списка: на компьютере стоят в заголовке, на телефоне — в панели «Вид» */
+function wViewBtns(){return `<button class="hide-sc-btn${UI.hideScores?" on":""}" id="hideScBtn" title="${UI.hideScores?"Показать оценки":"Скрыть оценки"}" aria-label="${UI.hideScores?"Показать оценки":"Скрыть оценки"}"><i class="ico ico-${UI.hideScores?"eyeoff":"eye"}"></i></button>
+      ${UI.view==="cards"?`<button class="hide-sc-btn show-m${UI.compact?" on":""}" id="compactBtn" title="${UI.compact?"Обычные карточки":"Компактные карточки"}" aria-label="${UI.compact?"Обычные карточки":"Компактные карточки"}"><i class="ico ico-rows"></i></button>`:""}
+      ${UI.view!=="list"?`<button class="hide-sc-btn${UI.reorder?" on":""}" id="reorderBtn" title="${UI.reorder?"Готово":"Переставить карточки"}" aria-label="${UI.reorder?"Готово":"Переставить карточки"}"><i class="ico ico-move"></i></button>`:""}`}
+const wModeSeg=()=>segHTML("mode",[["whole","Сериалы целиком"],["seasons","По сезонам"]],UI.mode);
+const wViewSeg=()=>segHTML("view",[["cards","Карточки","С постерами"],["posters","Постеры","Только постеры"],["list","Список","Таблица"]],UI.view);
 function wHeaderHTML(st){
   return `<div class="ptitle"><div><h1>Просмотрено</h1><p>${st.all.length} ${plural(st.all.length,"запись","записи","записей")} · оценки ${DB.raters.map(esc).join(" и ")}</p></div>
-    <div class="row">
-      ${segHTML("mode",[["whole","Сериалы целиком"],["seasons","По сезонам"]],UI.mode)}
-      ${segHTML("view",[["cards","Карточки","С постерами"],["posters","Постеры","Только постеры"],["list","Список","Таблица"]],UI.view)}
-      <button class="hide-sc-btn${UI.hideScores?" on":""}" id="hideScBtn" title="${UI.hideScores?"Показать оценки":"Скрыть оценки"}"><i class="ico ico-${UI.hideScores?"eyeoff":"eye"}"></i></button>
-      ${UI.view==="cards"?`<button class="hide-sc-btn show-m${UI.compact?" on":""}" id="compactBtn" title="${UI.compact?"Обычные карточки":"Компактные карточки"}"><i class="ico ico-rows"></i></button>`:""}
-      ${UI.view!=="list"?`<button class="hide-sc-btn${UI.reorder?" on":""}" id="reorderBtn" title="${UI.reorder?"Готово":"Переставить карточки"}"><i class="ico ico-move"></i></button>`:""}
-    </div></div>`;
+    ${wPhone.matches?"":`<div class="row">${wModeSeg()}${wViewSeg()}${wViewBtns()}</div>`}</div>`;
 }
 function wFiltersHTML(st){
   if(UI.aw)finKick("awards");
@@ -762,8 +850,7 @@ function wFiltersHTML(st){
   const genres=[...new Set(DB.items.flatMap(i=>i.genres))].sort(cmpRu);
   const bc={};BUCKETS.forEach(b=>bc[b.k]=st.all.filter(e=>{if(UI.type!=="all"&&e.it.type!==UI.type)return false;if(!comicsMatch(e,UI.comics))return false;const v=sc(e);return isNum(v)&&b.f(v)}).length);
   UI.bucket=null;const n=wActiveFilters(),tags=allTags();
-  return `<button class="btn fbtn" id="fBtn" style="margin-bottom:12px">⚲ Фильтры${n?" · "+n:""} ${UI.fopen?"▴":"▾"}</button>
-  <div class="panel fpanel ${UI.fopen?"open":""}">
+  return `<div class="panel fpanel ${UI.fopen?"open":""}" id="fPanel">
     ${fltHTML("Тип контента",`<div class="chips" data-ui="type">${chipHTML("all","Все",UI.type==="all",st.all.length)}${DB.types.filter(t=>typesPresent[t]).map(t=>chipHTML(t,esc(t),UI.type===t,typesPresent[t])).join("")}</div>`)}
     ${fltHTML("Кинокомиксы",selectHTML("comics",[["all","Все"],["any","Только кинокомиксы"],["marvel","Marvel (все)"],["MCU","Marvel · MCU"],["CLASSIC","Marvel · Классика"],["XMEN","Marvel · Люди Икс"],["DC","DC"],["none","Без кинокомиксов"]],UI.comics))}
     ${DB.raters.length>1?fltHTML("Кто смотрел",segHTML("wby",[["all","Все"],["tog","Вместе"],...DB.raters.map(r=>["o:"+r,"Только "+esc(r)])],UI.wby||"all")):""}
@@ -780,15 +867,31 @@ function wToolbarHTML(st){
   const scores=st.list.map(st.sc).filter(isNum),mins=st.list.filter(e=>e.season==null).reduce((s,e)=>s+watchedMinutes(e.it),0);
   const rAvg=n=>avg(st.list.map(e=>e.per[n]));
   const sortOpts=[["order","По порядку просмотра"],["score",st.rater?"По оценке: "+esc(st.rater):"По итоговой оценке"],["title","По названию"],["year","По году выхода"],["mcu","Хронология Marvel"],["diff","По расхождению оценок"],["world","Мы выше мира ↔ ниже"],["budget","💰 По бюджету"],["revenue","💵 По кассовым сборам"],["awards","🏆 По наградам (Оскар)"]];
+  const search=`<div class="search"><input class="inp" id="q" placeholder="Поиск по названию" value="${esc(UI.q)}"></div>`,
+    sort=`${selectHTML("sort",sortOpts,UI.sort)}
+    <button class="btn icon" id="dirBtn" title="Направление сортировки" aria-label="Направление сортировки">${UI.dir>0?"↑":"↓"}</button>`,
+    group=selectHTML("group",GROUPS,UI.group||"none"),
+    shot=`<button class="btn sm" data-shot="#wlist" data-shot-title="Просмотрено${st.rater?" · топ "+esc(st.rater):""}${UI.type!=="all"?" · "+esc(UI.type):""}${UI.tag?" · #"+esc(UI.tag):""}" title="Скопировать список картинкой"><i class="ico ico-cam"></i> Картинкой</button>`,
+    stat=`<span class="muted" style="font-size:13.5px">Показано <b>${st.list.length}</b> · средняя <b>${f2(avg(scores))}</b> ${DB.raters.map(n=>`· ${esc(n)} <b>${f2(rAvg(n))}</b>`).join(" ")}${mins?` · ≈ ${hoursStr(mins)}`:""}</span>`;
+  if(wPhone.matches){const n=wActiveFilters();
+    return `<div class="wbar">${search}<button class="btn wb${UI.fopen?" on":""}" id="fBtn" aria-expanded="${!!UI.fopen}" aria-controls="fPanel">Фильтры${n?` <span class="nb">${n}</span>`:""}</button><button class="btn wb${UI.vopen?" on":""}" id="vBtn" aria-expanded="${!!UI.vopen}" aria-controls="vPanel">Вид</button></div>
+    ${UI.fopen?wFiltersHTML(st):""}
+    ${UI.vopen?`<div class="panel fpanel open" id="vPanel">
+      ${fltHTML("Сортировка",`<div class="row wsort">${sort}</div>`)}
+      ${fltHTML("Группировка",group)}
+      ${fltHTML("Как показывать",wViewSeg())}
+      ${fltHTML("Сериалы",wModeSeg())}
+      ${UI.view!=="list"?fltHTML("Размер карточек",gridSizerHTML()):""}
+      <div class="row wtools">${wViewBtns()}${shot}</div></div>`:""}
+    <div class="wstat">${stat}${wHasFilters()?`<button class="btn ghost sm" id="resetF">✕ Сбросить фильтры</button>`:""}</div>`}
   return `<div class="toolbar">
-    <div class="search"><input class="inp" id="q" placeholder="Поиск по названию" value="${esc(UI.q)}"></div>
-    ${selectHTML("sort",sortOpts,UI.sort)}
-    <button class="btn icon" id="dirBtn" title="Направление сортировки">${UI.dir>0?"↑":"↓"}</button>
-    ${selectHTML("group",GROUPS,UI.group||"none")}
+    ${search}
+    ${sort}
+    ${group}
     ${wHasFilters()?`<button class="btn ghost sm" id="resetF">✕ Сбросить фильтры</button>`:""}
     <div class="sp"></div>
-    <button class="btn sm" data-shot="#wlist" data-shot-title="Просмотрено${st.rater?" · топ "+esc(st.rater):""}${UI.type!=="all"?" · "+esc(UI.type):""}${UI.tag?" · #"+esc(UI.tag):""}" title="Скопировать список картинкой"><i class="ico ico-cam"></i> Картинкой</button>
-    <span class="muted" style="font-size:13.5px">Показано <b>${st.list.length}</b> · средняя <b>${f2(avg(scores))}</b> ${DB.raters.map(n=>`· ${esc(n)} <b>${f2(rAvg(n))}</b>`).join(" ")}${mins?` · ≈ ${hoursStr(mins)}`:""}</span>
+    ${shot}
+    ${stat}
   </div>`;
 }
 function vWatched(){
@@ -799,10 +902,10 @@ function vWatched(){
   else body=groupedHTML(st);
   return `${wHeaderHTML(st)}
   ${UI.reorder?`<div class="reorder-bar"><span>Перетащите карточку на новое место${matchMedia("(pointer:coarse)").matches?", взявшись за значок ⠿":""}. Порядок сохраняется сразу после отпускания.</span><button class="btn sm pri" id="reorderDone">Готово</button></div>`:`${contHTML()}`}
-  ${wFiltersHTML(st)}
+  ${wPhone.matches?"":wFiltersHTML(st)}
   ${wToolbarHTML(st)}
   ${finBannerHTML(UI.sort)}
-  ${UI.view!=="list"?`${gridSizerHTML()}`:""}
+  ${UI.view!=="list"&&!wPhone.matches?gridSizerHTML():""}
   <div id="wlist">${body}</div>`;
 }
 
@@ -958,53 +1061,6 @@ function gridSizerHTML(){return `<div class="gridbar"><div class="grid-sizer" ti
 document.addEventListener("input",e=>{const t=e.target;if(!t.classList||!t.classList.contains("gridSlider"))return;
   UI.gridSize=+t.value;saveUI();document.documentElement.style.setProperty("--gridMin",UI.gridSize+"px");
   document.querySelectorAll(".gridSlider").forEach(x=>{if(x!==t)x.value=t.value})});
-/* ============ VIEW: series ============ */
-function vSeries(){
-  let list=DB.items.filter(i=>i.kind==="series"&&(i.status!=="planned"&&i.status!=="proposed"));
-  const tp={};list.forEach(i=>tp[i.type]=(tp[i.type]||0)+1);
-  if(UI.serType!=="all")list=list.filter(i=>i.type===UI.serType);
-  if(UI.serQ)list=list.filter(i=>i.title.toLowerCase().includes(UI.serQ.toLowerCase()));
-  list.sort((a,b)=>(b.order||0)-(a.order||0));
-  const allSeasons=DB.items.filter(i=>i.kind==="series").flatMap(i=>seasonsRated(i));
-  return `<div class="ptitle"><div><h1>Сериалы</h1><p>Оценки по сезонам · нажмите на клетку, чтобы изменить оценку сезона</p></div>
-     <button class="btn" id="newSeries">＋ Новый сериал</button></div>
-   <div class="kpis">
-     <div class="kpi"><span>Сериалов</span><b>${DB.items.filter(i=>i.kind==="series"&&(i.status!=="planned"&&i.status!=="proposed")).length}</b><em>${DB.items.filter(i=>i.status==="watching").length?`смотрим сейчас: ${DB.items.filter(i=>i.status==="watching").length}`:""}</em></div>
-     <div class="kpi"><span>Оценено сезонов</span><b>${allSeasons.length}</b></div>
-     <div class="kpi"><span>Средняя за сезон</span><b>${f2(avg(allSeasons.map(s=>overallOf(s.ratings))))}</b></div>
-     <div class="kpi"><span>Лучший сезон</span><b style="font-size:16px">${(()=>{let best=null;DB.items.forEach(i=>seasonsRated(i).forEach(s=>{const v=overallOf(s.ratings);if(!best||v>best.v)best={v,t:i.title+" · "+(isArc(i)?segName(i,s.n):"S"+s.n)}}));return best?esc(best.t)+" "+scBadge(best.v,"sm"):"—"})()}</b></div>
-   </div>
-   <div class="toolbar">
-     <div class="search"><input class="inp" id="serQ" placeholder="Поиск сериала" value="${esc(UI.serQ)}"></div>
-     <div class="chips" data-ui="serType"><button class="chip ${UI.serType==="all"?"on":""}" data-v="all">Все</button>${Object.keys(tp).map(t=>`<button class="chip ${UI.serType===t?"on":""}" data-v="${esc(t)}">${esc(t)} <small>${tp[t]}</small></button>`).join("")}</div>
-   </div>
-   ${list.length?list.map(serCard).join(""):`<div class="empty">Нет просмотренных сериалов</div>`}`;
-}
-function serCard(it,i){
-  const ss=it.seasons||[];
-  const maxN=Math.max(0,...ss.map(s=>s.n));
-  const cols=[];for(let n=1;n<=maxN;n++)cols.push(n);
-  const sm=Object.fromEntries(ss.map(s=>[s.n,s]));
-  const cell=(v,n,whole)=>`<div class="cell ${isNum(v)?"":"na"}" ${isNum(v)?`style="background:${scoreColor(v)}"`:""} data-rate="${it.id}" data-season="${whole?"whole":n}" title="${whole?"":esc(segTip(it,n))}">${f1(v)}</div>`;
-  const nextN=maxN+1;
-  const canAdd=!it.seasonsTotal||nextN<=it.seasonsTotal;
-  const whole=hasRatings(it.ratings);
-  const rows=DB.raters.map(r=>`<tr><th class="l">${esc(r)}</th>${cols.map(n=>`<td>${cell(sm[n]?personScore(sm[n].ratings[r]):null,n)}</td>`).join("")}<td>${cell(whole?personScore(it.ratings[r]):null,0,true)}</td><td>${cell(itemScore(it,r),0,true)}</td></tr>`).join("");
-  const avgRow=`<tr class="avg"><th class="l">Среднее</th>${cols.map(n=>`<td>${cell(sm[n]?overallOf(sm[n].ratings):null,n)}</td>`).join("")}<td>${cell(whole?overallOf(it.ratings):null,0,true)}</td><td>${cell(itemScore(it),0,true)}</td></tr>`;
-  const bars=cols.map(n=>{const v=sm[n]?overallOf(sm[n].ratings):null;return `<div style="height:${isNum(v)?Math.max(6,v/5*100):4}%;background:${isNum(v)?scoreColor(v):"var(--line)"}" title="${esc(segTip(it,n))}: ${f1(v)}"><span>${segShort(it,n)}</span></div>`}).join("");
-  const arc=isArc(it),nextArc=arc?arcOf(it,nextN):null;
-  const arcLegend=arc&&cols.length?`<div class="arcleg">${cols.map(n=>{const a=arcOf(it,n);return `<span class="${sm[n]?"":"dim"}"><b>${n}</b> ${esc(a?a.name:"")}${a&&a.filler?` <i>филлер</i>`:""}</span>`}).join("")}</div>`:"";
-  return `<div class="ser" style="animation-delay:${Math.min(i,10)*25}ms">
-    <div class="poster" data-open="${it.id}">${posterHTML(it,false)}</div>
-    <div style="min-width:0">
-      <div class="hd"><div><h3 data-open="${it.id}">${esc(it.title)}</h3>
-        <div class="meta"><span class="tag">${esc(it.type)}</span>${it.year?`<span>${it.year}</span>`:""}<span>${arc?"Оценено арок":"Просмотрено сезонов"}: ${seasonsRated(it).length}${it.seasonsTotal?" из "+it.seasonsTotal:""}</span>${it.status==="watching"?`<span class="stt c" style="padding:1px 8px">Смотрим · ${esc(progLabel(it,true))}</span>`:""}${durLine(it)?`<span>${esc(durLine(it))}</span>`:""}</div></div>
-        <div class="row"><button class="btn sm ghost" data-shot=".ser" data-noshot title="Копировать картинкой"><i class="ico ico-cam"></i></button>${scBadge(itemScore(it),"big")}${arc?`<button class="btn sm" data-rate="${it.id}" data-season="${nextArc?nextN:1}">＋ ${nextArc?"Арка: "+esc(nextArc.name):"Оценить арку"}</button>`:canAdd?`<button class="btn sm" data-rate="${it.id}" data-season="${nextN}">＋ Сезон ${nextN}</button>`:""}</div></div>
-      ${arc&&!cols.length?`<p class="dim" style="margin:12px 0 0;font-size:13.5px">Вместо сезонов здесь ${it.arcs.length} арок аниме — от «${esc(it.arcs[0].name)}» до «${esc(it.arcs[it.arcs.length-1].name)}». Нажмите «＋ Арка», чтобы поставить оценку первой арке; следующие появятся в таблице по мере оценки.</p>`:`<div class="smat"><table><thead><tr><th></th>${cols.map(n=>`<th title="${esc(segTip(it,n))}">${segShort(it,n)}</th>`).join("")}<th title="Оценка сериала целиком (отдельная)">Целиком</th><th title="Итог: оценка целиком, а если её нет — среднее по ${arc?"аркам":"сезонам"}">Итог</th></tr></thead><tbody>${rows}${avgRow}</tbody></table></div>`}
-      ${arcLegend}
-      ${cols.length>1?`<div class="bars">${bars}</div><div style="height:16px"></div>`:""}
-    </div></div>`;
-}
 
 /* ============ планы: «уже видели», «ещё не вышло», вселенные ============ */
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -1031,12 +1087,6 @@ const watchedBy=it=>{const b=Array.isArray(it.by)?DB.raters.filter(n=>it.by.incl
 const isSolo=it=>!!it&&it.status!=="planned"&&it.status!==PROP&&watchedBy(it).length<DB.raters.length;
 const watchedByHas=(it,n)=>watchedBy(it).includes(n);
 const soloTxt=it=>watchedBy(it).join(" и ");
-const soloBadge=it=>isSolo(it)?`<span class="sv1" title="Остальные это не смотрели — можно посмотреть вместе">👤 только ${esc(soloTxt(it))}</span>`:"";
-function seenBadge(it){
-  const s=seenList(it);if(!s.length)return"";
-  const all=s.length===DB.raters.length&&s.length>1;
-  return `<span class="${all?"rw":"sv1"}">${all?"↻ Пересмотр":"👁 "+esc(s.join(", "))+" видел(а)"}</span>`;
-}
 function seenRow(it,compact){
   return `<div class="seenrow${compact?" cpt":""}">${compact?"":"<span>Видели:</span>"}${DB.raters.map(n=>{const on=!!(it.seenBy&&it.seenBy[n]);
     return `<button type="button" class="sb${on?" on":""}" data-seen="${it.id}" data-who="${esc(n)}" title="${compact?"Видел(а) — ":""}${esc(n)}: ${on?"уже видел(а) — для этого человека это пересмотр. Нажмите, чтобы снять":"отметить, что уже видел(а) — будет пересмотр"}">${on?"✓ ":""}${compact?esc(n.trim().charAt(0).toUpperCase()):esc(n)}</button>`}).join("")}</div>`;
@@ -2324,7 +2374,7 @@ document.addEventListener("click",e=>{
   if(d.seen){toggleSeen(d.seen,d.who,!!t.closest("dialog"));return}
   if(d.reply){const it=itemById(d.reply);if(it&&d.who)setReply(d.reply,d.who,replyOf(it,d.who)===d.v?"":d.v);return}
   if(d.toplan){const it=itemById(d.toplan);if(it){it.status="planned";it.addedAt=Date.now();if(t.closest("#dlg2")&&!t.closest("#actView"))closeDlg("dlg2");if(t.closest("#dlg"))closeDlg();commit();actRepaint();{const sn=seenList(it);toast("✓ «"+it.title+"» — в планах"+(sn.length?" · "+sn.join(", ")+(sn.length>1?" смотрели":" смотрел(а)"):""))}}return}
-  if(d.propdel){const it=itemById(d.propdel);if(it&&confirm("Убрать «"+it.title+"» из списка «На согласовании»?")){DB.items=DB.items.filter(x=>x!==it);DB.catalog.forEach(c=>{if(c.link?.itemId===it.id)c.link=null});commit();toast("Убрано из списка")}return}
+  if(d.propdel){const it=itemById(d.propdel);if(it&&confirm("Убрать «"+it.title+"» из списка «На согласовании»?"))removeItem(it,`Убрано: «${it.title}»`);return}
   if(d.cprop){if(t.closest("#dlg2")&&!t.closest("#actView"))closeDlg("dlg2");catAdd(d.cprop,"prop");return}
   if(d.ccprop){const c=DB.catalog.find(x=>x.id===d.ccprop);if(c){const it={id:uid("i"),title:c.title,type:"Фильм",kind:"movie",status:PROP,year:c.year||null,genres:["Кинокомикс"],synopsis:"",poster:"",duration:null,ratings:{},order:null,watchedAt:null,addedAt:Date.now()};DB.items.push(it);c.link={itemId:it.id,season:null};commit();toast("🤝 На согласовании: "+c.title)}return}
   if(d.planuni!==undefined){UI.planUni=d.planuni;UI.planView="uni";saveUI();if(t.closest("dialog"))closeDlg();if(UI.tab!=="plan")location.hash="plan";else render(true);return}
@@ -2498,7 +2548,7 @@ function vCatalog(){
   const gl=catGenres();if(UI.catGenre&&!gl.some(g=>String(g[0])===String(UI.catGenre)))UI.catGenre="";
   const sim=UI.catSim&&UI.catSim.id,actor=catActorOn(),y0=new Date().getFullYear();
   const years=Array.from({length:y0-1989},(_,i)=>y0+1-i);
-  return `<div class="ptitle"><div><h1>Каталог</h1><p>Что сейчас смотрят: популярное из TMDB — фильмы, сериалы, аниме, дорамы. Наведите на постер — добавить в планы или сразу оценить.</p></div></div>
+  return `<div class="ptitle"><div><h1>Каталог</h1><p>Что сейчас смотрят: популярное из TMDB — фильмы, сериалы, аниме, дорамы. Нажмите на постер — подробности, планы и оценка.</p></div></div>
   ${sim?`<div class="simbar"><span>≈ Похожие на <b>${esc(UI.catSim.title)}</b></span><button class="btn sm" data-csimx>✕ Вернуться к каталогу</button></div>`:""}
   ${favBarHTML()}${actBarHTML()}
   ${actor?"":recoHTML()}
@@ -2887,7 +2937,7 @@ async function favBdayCheck(){
     if(P&&P.bd&&!P.dd&&P.bd.slice(5)===md){FAVBD.add(f.id);names.push(P.n||f.n)}
   }
   favBdayPaint();
-  const today=d.toISOString().slice(0,10);
+  const today=todayStr();
   if(names.length&&UI.favBdToast!==today){UI.favBdToast=today;saveUI();toast("🎂 Сегодня день рождения: "+names.join(", ")+" — загляните в «Каталог» → любимые актёры")}
 }
 function favBdayPaint(){
@@ -4399,7 +4449,7 @@ function logBox(){
   L.forEach(e=>{const d=new Date(e.t);const mm=months.find(x=>x.y===d.getFullYear()&&x.m===d.getMonth());if(mm)mm.n++;wd[(d.getDay()+6)%7]++;hr[d.getHours()]++});
   const mx=Math.max(1,...months.map(x=>x.n)),mw=Math.max(1,...wd),mh=Math.max(1,...hr);
   const wn=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
-  const last=[...L].reverse().slice(0,6).map(e=>{const it=itemById(e.id);if(!it)return"";return `<div class="r" data-open="${it.id}${e.s!=null?":"+e.s:""}"><span class="dim" style="font-size:12px;min-width:92px">${fmtAt(e.t).replace(/ \d{4} г\.,?/," ")}</span><span class="x">${esc(e.s!=null?segTitle(it,e.s):it.title)}</span><span class="dim" style="font-size:12px">${esc(e.r)}</span>${scBadge(e.v,"sm")}</div>`}).join("");
+  const last=[...L].reverse().slice(0,6).map(e=>{const it=itemById(e.id);if(!it)return"";return `<div class="r" data-open="${it.id}${e.s!=null?":"+e.s:""}"><span class="dim" style="font-size:12px;min-width:92px">${fmtAt(e.t).replace(/ \d{4} г\.,?/," ")}</span><span class="x">${esc(e.s!=null?segTitle(it,e.s):it.title)}</span><span class="dim" style="font-size:12px">${esc(logWho(e))}</span>${scBadge(e.v,"sm")}</div>`}).join("");
   return `<div class="sbox">${sh}<h3>Хронология оценок <span class="dim" style="font-size:12px;font-family:var(--font)">${L.length} ${plural(L.length,"оценка","оценки","оценок")}</span></h3>
     <div class="bars" style="height:70px;gap:4px">${months.map(x=>`<div style="flex:1 1 0;height:${x.n?Math.max(6,x.n/mx*100):3}%;background:${x.n?"linear-gradient(var(--acc),var(--acc2))":"var(--line)"}" title="${x.l} ${x.y}: ${x.n}"><span>${x.l}</span></div>`).join("")}</div><div style="height:20px"></div>
     <div class="dsec"><h4>Дни недели</h4>${wn.map((n,i)=>`<div class="hb" style="grid-template-columns:30px 1fr 30px;margin:3px 0"><span class="dim">${n}</span><div class="tr"><i style="width:${wd[i]/mw*100}%;background:var(--acc2)"></i></div><b>${wd[i]}</b></div>`).join("")}</div>
@@ -4606,15 +4656,16 @@ function vData(){
 function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function doExport(withPhotos){
   const d=clone(DB);if(!withPhotos)d.items.forEach(i=>{if(String(i.poster).startsWith("data:"))i.poster=""});
+  delete d.apiKeys;   /* личные ключи TMDB/OMDb в файл не кладём */
   d.exportedAt=new Date().toISOString();
-  download(`lisi-ocenki-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(d,null,1));toast("Файл выгружен");
+  download(`lisi-ocenki-${todayStr()}.json`,JSON.stringify(d,null,1));toast("Файл выгружен");
 }
 let impMode="replace";
 async function doImport(file){
   try{
     const d=JSON.parse(await file.text());
     if(!d||!Array.isArray(d.items))throw new Error("нет поля items");
-    if(impMode==="replace"){DB=normalize(d)}
+    if(impMode==="replace"){if(!d.apiKeys&&DB.apiKeys)d.apiKeys=DB.apiKeys;DB=normalize(d)}
     else{
       const n=normalize(d);let add=0,upd=0;
       for(const it of n.items){const ex=DB.items.find(x=>x.id===it.id)||DB.items.find(x=>x.title.toLowerCase()===it.title.toLowerCase()&&x.type===it.type);
@@ -4638,8 +4689,8 @@ function bindView(){
     setUI(k,val)}));
   $$("[data-uis]",v).forEach(s=>s.addEventListener("change",()=>{const k=s.dataset.uis;if(k==="sort"||k==="group")UI.reorder=false;if(k==="sort"){UI.dir=(s.value==="title"||s.value==="mcu"||s.value==="year")?1:-1}setUI(k,s.value)}));
   const q=$("#q",v);if(q){q.addEventListener("input",()=>{UI.q=q.value;saveUI();clearTimeout(q.t);q.t=setTimeout(()=>{render();const n=$("#q");n.focus();n.setSelectionRange(n.value.length,n.value.length)},180)})}
-  const sq=$("#serQ",v);if(sq){sq.addEventListener("input",()=>{UI.serQ=sq.value;saveUI();clearTimeout(sq.t);sq.t=setTimeout(()=>{render();const n=$("#serQ");n.focus();n.setSelectionRange(n.value.length,n.value.length)},180)})}
   $("#fBtn",v)?.addEventListener("click",()=>setUI("fopen",!UI.fopen));
+  $("#vBtn",v)?.addEventListener("click",()=>setUI("vopen",!UI.vopen));
   $("#dirBtn",v)?.addEventListener("click",()=>setUI("dir",-UI.dir));
   $("#hideScBtn",v)?.addEventListener("click",()=>{UI.hideScores=!UI.hideScores;saveUI();render()});
   const reo=on=>{UI.reorder=on;if(on){const ch=UI.sort!=="order"||UI.group!=="none"||UI.mode!=="whole";Object.assign(UI,{sort:"order",group:"none",mode:"whole"});if(ch)toast("Включена сортировка по порядку просмотра")}saveUI();render()};
@@ -4649,7 +4700,6 @@ function bindView(){
   $("#reorderDone",v)?.addEventListener("click",()=>reo(false));
   $$("[data-gtoggle]",v).forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.gtoggle;UI.gColl=Object.assign({},UI.gColl);if(UI.gColl[k])delete UI.gColl[k];else UI.gColl[k]=1;saveUI();render()}));
   $("#resetF",v)?.addEventListener("click",()=>{Object.assign(UI,{type:"all",bucket:null,comics:"all",genre:"",aw:"",tag:"",q:"",rater:"all",unr:"hide",wby:"all"});saveUI();render()});
-  $("#newSeries",v)?.addEventListener("click",()=>openEdit(null,{type:"Сериал",status:"watched"}));
   $("#addPlan",v)?.addEventListener("click",()=>openEdit(null,{status:"planned"}));
   $("#addProp",v)?.addEventListener("click",()=>openEdit(null,{status:PROP}));
   $("#errClear",v)?.addEventListener("click",()=>{ERRLOG.length=0;try{localStorage.removeItem(ERRK)}catch(e){}render()});
@@ -4665,10 +4715,16 @@ function bindView(){
   $("#impMerge",v)?.addEventListener("click",()=>{impMode="merge";$("#fileImp").click()});
   $("#addRater",v)?.addEventListener("click",()=>{$("#ratersEd").insertAdjacentHTML("beforeend",`<div class="row"><input class="inp" placeholder="Имя" data-ri="new"></div>`)});
   $("#saveRaters",v)?.addEventListener("click",()=>{
-    const ins=$$("#ratersEd input");const nr=[];
-    ins.forEach(inp=>{const nm=inp.value.trim();if(!nm)return;const i=inp.dataset.ri;
-      if(i!=="new"){const old=DB.raters[+i];if(old!==nm)renameRater(old,nm)}nr.push(nm)});
-    DB.raters=[...new Set(nr)];if(!DB.raters.length)DB.raters=["Оценщик"];
+    const nr=[],M={},gone=[];
+    $$("#ratersEd input").forEach(inp=>{const nm=inp.value.trim(),i=inp.dataset.ri,old=i!=="new"?DB.raters[+i]:null;
+      if(!nm){if(old)gone.push(old);return}if(old&&old!==nm)M[old]=nm;nr.push(nm)});
+    if(new Set(nr).size!==nr.length){toast("Имена не должны повторяться");return}
+    if(!nr.length){toast("Нужен хотя бы один оценщик");return}
+    if(gone.some(g=>nr.includes(g))){toast("Имя «"+gone.find(g=>nr.includes(g))+"» пока занято: сначала удалите оценщика, потом переименуйте");return}
+    if(gone.length&&!confirm("Убрать из списка: "+gone.join(", ")+"?\n\nОценки останутся в базе, но показываться не будут."))return;
+    if(gone.length||Object.keys(M).length)snapNow("safety","перед изменением оценщиков");
+    if(Object.keys(M).length)renameRaters(M);
+    DB.raters=nr;
     if(!DB.raters.includes(UI.rater))UI.rater="all";commit();toast("Сохранено")});
   $("#saveTypes",v)?.addEventListener("click",()=>{const t=$("#typesEd").value.split(",").map(s=>s.trim()).filter(Boolean);if(t.length){DB.types=[...new Set(t)];commit();toast("Сохранено")}});
   $("#resetAll",v)?.addEventListener("click",()=>{if(!confirm("Сбросить все данные к исходным из Excel? Это необратимо."+(CLOUD&&CLOUD.room?"\n\nВнимание: облако включено — сброс уйдёт и второму человеку.":"")))return;snapNow("safety","перед сбросом");DB=normalize(clone(SEED));applyTmdb(DB);applyWorld(DB);commit();toast("Данные сброшены (копия до сброса сохранена)")});
@@ -4691,7 +4747,21 @@ function bindView(){
   $("#catHide",v)?.addEventListener("change",e=>setUI("catHide",e.target.checked));
   $("#catSoon",v)?.addEventListener("click",()=>setUI("catSort",UI.catSort==="soon"||UI.catSort==="soonpop"?"popular":"soon"));
 }
-function renameRater(o,n){const fix=r=>{if(r&&r[o]!==undefined){r[n]=r[o];delete r[o]}};DB.items.forEach(i=>{fix(i.ratings);(i.seasons||[]).forEach(s=>fix(s.ratings));if(Array.isArray(i.by))i.by=i.by.map(x=>x===o?n:x)})}
+/* переименование всех имён разом (M: {старое: новое}) — можно и поменять их местами */
+function renameRaters(M){
+  const nm=x=>Object.prototype.hasOwnProperty.call(M,x)?M[x]:x;
+  const keys=o=>isObj(o)?Object.fromEntries(Object.entries(o).map(([k,v])=>[nm(k),v])):o;
+  DB.items.forEach(i=>{i.ratings=keys(i.ratings)||{};(i.seasons||[]).forEach(s=>s.ratings=keys(s.ratings)||{});
+    for(const f of["seenBy","noSeen"])if(i[f])i[f]=keys(i[f]);if(Array.isArray(i.by))i.by=i.by.map(nm)});
+  (DB.favActors||[]).forEach(f=>{if(Array.isArray(f.by))f.by=f.by.map(nm)});
+  (DB.quizLog||[]).forEach(q=>{if(q.w)q.w=nm(q.w)});
+  /* журнал оценок общий и неизменяемый (ключ записи считается от имени), поэтому запоминаем саму замену */
+  DB.renames=[...(DB.renames||[]),{id:uid("rn"),t:new Date().toISOString(),m:M}];
+  for(const k of["rater","qzWho","recoWho","wWho","wby","acWho","favWho","tA","tB"])if(typeof UI[k]==="string")UI[k]=nm(UI[k]);
+  if(CLOUD&&CLOUD.who){CLOUD.who=nm(CLOUD.who);saveCloudCfg()}
+  saveUI();
+}
+const logWho=e=>(DB.renames||[]).reduce((r,x)=>x&&x.m&&e.t<x.t&&Object.prototype.hasOwnProperty.call(x.m,r)?x.m[r]:r,e.r);
 // global delegated clicks
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-open],[data-rate],[data-finish],[data-edit],[data-cplan],[data-cedit],[data-ep],[data-sdone],[data-prog],[data-start],[data-tags],[data-gotag],[data-freeze],[data-unfreeze]");if(!t)return;
@@ -4712,7 +4782,7 @@ document.addEventListener("click",e=>{
 });
 
 /* ============ dialogs ============ */
-function showDlg(html,id="dlg"){const d=document.getElementById(id);d.classList.remove("pbg");d.style.removeProperty("--pcol");delete d.dataset.pid;d.innerHTML=html;if(!d.open)d.showModal();d.tabIndex=-1;d.focus({preventScroll:true});d.scrollTop=0;return d}
+function showDlg(html,id="dlg"){const d=document.getElementById(id);d.classList.remove("pbg");d.style.removeProperty("--pcol");delete d.dataset.pid;if(d._ac)d._ac.abort();d._ac=new AbortController();d.onpaste=null;d.innerHTML=html;if(!d.open)d.showModal();d.tabIndex=-1;d.focus({preventScroll:true});d.scrollTop=0;return d}
 function closeDlg(id="dlg"){const d=document.getElementById(id);if(d.open)d.close()}
 ["dlg","dlg2"].forEach(id=>{const d=document.getElementById(id);d.addEventListener("click",e=>{if(e.target===d)d.close();if(e.target.closest("[data-close]"))d.close()});d.addEventListener("close",()=>d.querySelectorAll("iframe").forEach(f=>f.remove()))});
 
@@ -4780,8 +4850,8 @@ function openDetail(id,season){
   castOpened(it,season);
   if(!sObj)finOpened(it);
   $("#dDel",d).onclick=()=>{
-    if(sObj){if(!confirm(arc?`Удалить оценку арки «${segName(it,season)}»?`:`Удалить оценку ${season} сезона?`))return;it.seasons=it.seasons.filter(s=>s.n!==season);closeDlg();commit();return}
-    if(!confirm(`Удалить «${it.title}»?`))return;DB.items=DB.items.filter(x=>x!==it);DB.catalog.forEach(c=>{if(c.link?.itemId===it.id)c.link=null});closeDlg();commit();toast("Удалено")};
+    if(sObj){if(!confirm(arc?`Удалить оценку арки «${segName(it,season)}»?`:`Удалить оценку ${season} сезона?`))return;removeRating(it,season,arc?"Оценка арки удалена":`Оценка ${season} сезона удалена`);return}
+    if(!confirm(`Удалить «${it.title}»?`))return;removeItem(it,`Удалено: «${it.title}»`)};
 }
 
 /* edit */
@@ -4794,7 +4864,7 @@ function openEdit(id,preset){
   const html=`<div class="dh"><h2>${isNew?"Новая запись":"Изменить"}</h2><button class="btn icon ghost" data-close>✕</button></div>
   <div class="db"><div class="pedit">
     <div><div class="poster" id="ePoster">${posterHTML({...it,poster})}</div>
-      <div class="drop" id="eDrop" style="margin-top:8px">Перетащите фото, вставьте (Ctrl+V) или<br><button class="btn sm" id="ePick" style="margin-top:6px">Выбрать файл</button></div>
+      <div class="drop" id="eDrop" style="margin-top:8px"><span class="drop-t">Перетащите фото, вставьте (Ctrl+V) или<br></span><button class="btn sm" id="ePick" style="margin-top:6px">Выбрать файл</button></div>
       <button class="btn sm" id="ePickTmdb" style="margin-top:6px;width:100%;justify-content:center">🖼 Постер из TMDB</button>
       <input class="inp" id="eUrl" placeholder="…или ссылка на картинку" style="width:100%;margin-top:6px;font-size:13px" value="${poster.startsWith("data:")?"":esc(poster)}">
       <button class="btn sm ghost danger" id="eNoPh" style="margin-top:6px;width:100%;justify-content:center">Убрать фото</button>
@@ -4862,9 +4932,9 @@ function openEdit(id,preset){
   $("#eUrl",d).addEventListener("change",e=>setPoster(e.target.value.trim()));
   $("#eNoPh",d).onclick=()=>{setPoster("");$("#eUrl",d).value=""};
   const drop=$("#eDrop",d);
-  ["dragover","dragenter"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("ov")}));
-  ["dragleave","drop"].forEach(ev=>d.addEventListener(ev,()=>drop.classList.remove("ov")));
-  d.addEventListener("drop",e=>{e.preventDefault();takeFile(e.dataTransfer.files[0])});
+  ["dragover","dragenter"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("ov")},{signal:d._ac.signal}));
+  ["dragleave","drop"].forEach(ev=>d.addEventListener(ev,()=>drop.classList.remove("ov"),{signal:d._ac.signal}));
+  d.addEventListener("drop",e=>{e.preventDefault();takeFile(e.dataTransfer.files[0])},{signal:d._ac.signal});
   d.onpaste=e=>{const f=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith("image/"));if(f){e.preventDefault();takeFile(f.getAsFile())}};
   $("#eSave",d).onclick=()=>{
     const title=$("#eTitle",d).value.trim();if(!title){$("#eTitle",d).focus();toast("Укажите название");return}
@@ -4914,7 +4984,7 @@ function openRate(id,opt={}){
   <div class="db">
     ${ser?`<div class="row" style="margin-bottom:12px"><div class="seg" id="rTgt"><button data-v="s" class="${season!=null?"on":""}">${isArc(it)?"Арка":"Сезон"}</button><button data-v="w" class="${season==null?"on":""}">${isArc(it)?"Аниме целиком":"Сериал целиком"}</button></div>
       ${isArc(it)?`<select class="inp" id="rSn" style="max-width:min(340px,100%)" ${season==null?"disabled":""}>${it.arcs.map(a=>`<option value="${a.n}" ${a.n===(season??1)?"selected":""}>${a.n}. ${esc(a.name)}${a.filler?" (филлер)":""} · эп. ${a.from}–${a.to||"…"}${(it.seasons||[]).some(s=>s.n===a.n&&hasRatings(s.ratings))?" ✓":""}</option>`).join("")}</select>`:`<input class="inp" id="rSn" type="number" min="1" style="width:80px" value="${season??1}" ${season==null?"disabled":""}>`}<span class="dim" id="rSnH" style="font-size:13px"></span></div>`:""}
-    ${finish?`<div class="row" style="margin-bottom:12px"><label class="dim" style="font-size:13px">Дата просмотра</label><input class="inp" type="date" id="rDate" value="${new Date().toISOString().slice(0,10)}"><label class="dim" style="font-size:13px">№ просмотра</label><input class="inp" type="number" id="rOrd" style="width:90px" value="${it.order||nextOrder()}"></div>
+    ${finish?`<div class="row" style="margin-bottom:12px"><label class="dim" style="font-size:13px">Дата просмотра</label><input class="inp" type="date" id="rDate" value="${todayStr()}"><label class="dim" style="font-size:13px">№ просмотра</label><input class="inp" type="number" id="rOrd" style="width:90px" value="${it.order||nextOrder()}"></div>
     <label class="chk" style="font-size:13px;font-weight:500;margin:-4px 0 12px"><input type="checkbox" id="rPast" ${it.past?"checked":""}><span>Смотрели давно — только оценить (не считать в «Лисьем годе» и «Истории»)</span></label>`:""}
     <div class="row" style="margin-bottom:10px"><span class="dim" style="font-size:13px">Кто смотрел:</span>${DB.raters.map(n=>`<label class="chk" style="font-size:13px"><input type="checkbox" data-byr="${esc(n)}" ${watchedByHas(it,n)?"checked":""}> ${esc(n)}</label>`).join("")}</div>
     <table class="rtbl"><thead><tr><th></th>${CATS.map(c=>`<th data-ch="${c.k}">${c.ic} ${c.n}<button type="button" class="q" data-q-ch="${c.k}" aria-label="Что значит: ${c.n}" title="Что значит «${c.n}»">?</button></th>`).join("")}<th title="Не хотите оценивать по категориям — поставьте только итоговую оценку. Если категории заполнены, итог считается из них">Итог сразу</th><th>Среднее</th></tr></thead>
@@ -4927,7 +4997,8 @@ function openRate(id,opt={}){
   <div class="df">${!finish&&(season!=null?(it.seasons||[]).some(s=>s.n===season):hasRatings(it.ratings))?`<button class="btn danger ghost" id="rDel">Очистить оценку</button>`:""}<div class="sp"></div>${finish?`<button class="btn" id="rSkip">Без оценки</button>`:""}<button class="btn" data-close>Отмена</button><button class="btn pri" id="rSave">Сохранить</button></div>`;
   const d=showDlg(html,"dlg");
   const getR=()=>season==null?it.ratings:((it.seasons||[]).find(s=>s.n===season)||{}).ratings||{};
-  const fill=()=>{const R=getR();
+  let init={};   /* что было в базе, когда окно открыли: по нему видно, чьи оценки меняли здесь */
+  const fill=()=>{const R=getR();init=clone(R);
     $("#rBody",d).innerHTML=DB.raters.map(n=>`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>{const v=R[n]?.[c.k];const has=R[n]&&c.k in R[n];return `<td><input data-r="${esc(n)}" data-k="${c.k}" inputmode="decimal" placeholder="" value="${isNum(v)?v:(has&&R[n]&&hasAny(R[n])?"-":"")}"></td>`}).join("")}<td class="ovc"><input data-ovr="${esc(n)}" inputmode="decimal" placeholder="итог" aria-label="${esc(n)}: итог сразу" value="${isNum(R[n]?.ov)&&!hasAny(R[n])?R[n].ov:""}"></td><td class="av" data-av="${esc(n)}"></td></tr>`).join("");
     if(ser){const ex=(it.seasons||[]).some(s=>s.n===season);const a=isArc(it);$("#rSnH",d).textContent=season==null?"":(ex?(a?"арка уже оценена — правка":"сезон уже оценён — правка"):(a?"новая оценка":"новый сезон"))+(it.seasonsTotal&&!a?` · всего ${it.seasonsTotal}`:"")}
     const R2=getR(),ats=DB.raters.map(n=>R2[n]?.at?`${esc(n)}: ${fmtAt(R2[n].at)}`:null).filter(Boolean);
@@ -4944,7 +5015,7 @@ function openRate(id,opt={}){
   const hintShow=()=>{if(H.k)$("#rHint",d).innerHTML=guideHint(H.k,{sub:H.sub,pinned:H.pin,rater:H.who,exceptId:it.id})};
   const hintSet=(k,who)=>{if(H.pin&&H.k!==k)return;if(H.k!==k)H.sub=null;H.k=k;if(who)H.who=who;hintShow()};
   const NAVI="input[data-k],input[data-ovr]:not(:disabled)";
-  d.addEventListener("focusin",e=>{if(e.target.matches("input[data-k]")){active=e.target;hintSet(e.target.dataset.k,e.target.dataset.r)}else if(e.target.matches("input[data-ovr]"))active=e.target});
+  d.addEventListener("focusin",e=>{if(e.target.matches("input[data-k]")){active=e.target;hintSet(e.target.dataset.k,e.target.dataset.r)}else if(e.target.matches("input[data-ovr]"))active=e.target},{signal:d._ac.signal});
   $("#rHint",d).addEventListener("click",e=>{
     const ch=e.target.closest("[data-gsub]");if(ch){H.sub=H.sub===ch.dataset.gsub?null:ch.dataset.gsub;hintShow();return}
     const b=e.target.closest("[data-gh]");if(!b)return;
@@ -4952,9 +5023,9 @@ function openRate(id,opt={}){
     else if(b.dataset.gh==="guide"){UI.guideFocus=b.dataset.gk+(b.dataset.gs?":"+b.dataset.gs:"");closeDlg();location.hash==="#guide"?render(true):(location.hash="guide")}
   });
   d.addEventListener("click",e=>{const q=e.target.closest("[data-q-ch]");if(!q)return;e.preventDefault();const k=q.dataset.qCh;
-    if(H.pin&&H.k===k){H.pin=false}else{H.pin=false;H.k=null;hintSet(k);H.pin=true}hintShow()});
+    if(H.pin&&H.k===k){H.pin=false}else{H.pin=false;H.k=null;hintSet(k);H.pin=true}hintShow()},{signal:d._ac.signal});
   $("#rBody",d)?.addEventListener("input",e=>{const i=e.target;if(/[^\d.,\-—]/.test(i.value))i.value=i.value.replace(/[^\d.,\-—]/g,"");calc()});
-  d.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-k],input[data-ovr]")){e.preventDefault();const all=$$(NAVI,d);const ix=all.indexOf(e.target);if(all[ix+1])all[ix+1].focus();else $("#rSave",d).focus()}});
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-k],input[data-ovr]")){e.preventDefault();const all=$$(NAVI,d);const ix=all.indexOf(e.target);if(all[ix+1])all[ix+1].focus();else $("#rSave",d).focus()}},{signal:d._ac.signal});
   $$("th[data-ch]",d).forEach(h=>h.addEventListener("mouseenter",()=>hintSet(h.dataset.ch)));
   $("#rQp",d).addEventListener("mousedown",e=>e.preventDefault());
   $("#rQp",d).addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;if(!active)active=$("input[data-k]",d);if(active.disabled)return;active.value=b.dataset.q;calc();const all=$$(NAVI,d);const ix=all.indexOf(active);if(all[ix+1])all[ix+1].focus()});
@@ -4985,24 +5056,32 @@ function openRate(id,opt={}){
   $("#rSl",d)?.addEventListener("input",e=>{const rg=e.target.closest("input[type=range]");if(!rg)return;slSet(rg.closest(".rs-r"),String(rg.value))});
   $("#rSl",d)?.addEventListener("click",e=>{const x=e.target.closest(".rs-x");if(!x)return;const r=x.closest(".rs-r");slSet(r,r.dataset.rk==="ov"?"":"-")});
   $("#rSl",d)?.addEventListener("pointerdown",e=>{const r=e.target.closest(".rs-r");if(r&&r.dataset.rk!=="ov")hintSet(r.dataset.rk,r.dataset.rr)});
-  const applyBy=()=>{DB.raters.forEach(n=>{const on=byOn(n);$$(`input[data-r="${CSS.escape(n)}"],input[data-ovr="${CSS.escape(n)}"]`,d).forEach(i=>{if(i.matches("[data-ovr]")){if(!on){i.disabled=true;i.value=""}}else{i.disabled=!on;if(!on)i.value=""}});const tr=$(`input[data-r="${CSS.escape(n)}"]`,d)?.closest("tr");if(tr){tr.style.opacity=on?"":".4";tr.title=on?"":n+" это не смотрел(а)"}});calc();buildSl()};
+  const rBody=$("#rBody",d);
+  const applyBy=()=>{if(!rBody.isConnected)return;DB.raters.forEach(n=>{const on=byOn(n);$$(`input[data-r="${CSS.escape(n)}"],input[data-ovr="${CSS.escape(n)}"]`,d).forEach(i=>{if(i.matches("[data-ovr]")){if(!on){i.disabled=true;i.value=""}}else{i.disabled=!on;if(!on)i.value=""}});const tr=$(`input[data-r="${CSS.escape(n)}"]`,d)?.closest("tr");if(tr){tr.style.opacity=on?"":".4";tr.title=on?"":n+" это не смотрел(а)"}});calc();buildSl()};
   $$("[data-byr]",d).forEach(c=>c.addEventListener("change",applyBy));
   new MutationObserver(applyBy).observe($("#rBody",d),{childList:true});
   fill();applyBy();
   const finishMeta=()=>{if(!finish)return;delete it.progress;it.status="watched";it.order=+$("#rOrd",d).value||nextOrder();it.watchedAt=$("#rDate",d).value||null;if($("#rPast",d)?.checked)it.past=true;else delete it.past;if(!it.past)wlog(it,season!=null?"s":"f",season,null,it.watchedAt||todayStr())};
   $("#rSave",d).onclick=()=>{
     const res={};let any=false;const prev=getR(),now=new Date().toISOString(),logs=[];
-    DB.raters.forEach(n=>{if(!byOn(n))return;const o={};let h=false;CATS.forEach(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp.value);o[c.k]=v;if(isNum(v))h=true});
+    const rv=r=>r?CATS.map(c=>r[c.k]??null).concat(r.ov??null).join("|"):"";
+    DB.raters.forEach(n=>{
+      if(rv(prev[n])!==rv(init[n])){ /* пока окно было открыто, оценка пришла из облака или другой вкладки */
+        const touched=[...$$(`input[data-r="${CSS.escape(n)}"]`,d),$(`input[data-ovr="${CSS.escape(n)}"]`,d)].filter(Boolean);
+        const was=init[n],same=touched.every(i=>{const v=parse(i.value),k=i.dataset.k;return (v??null)===((k?was?.[k]:(was&&!hasAny(was)?was.ov:null))??null)});
+        if(same){if(prev[n]){res[n]=prev[n];any=true;const c=$(`[data-byr="${CSS.escape(n)}"]`,d);if(c)c.checked=true}return}
+      }
+      if(!byOn(n))return;const o={};let h=false;CATS.forEach(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp.value);o[c.k]=v;if(isNum(v))h=true});
       if(!h){const ov=parse($(`input[data-ovr="${CSS.escape(n)}"]`,d)?.value);if(isNum(ov)){o.ov=ov;h=true}}
       if(h){
       const p=prev[n],same=p&&CATS.every(c=>(p[c.k]??null)===(o[c.k]??null))&&(p.ov??null)===(o.ov??null);
-      if(same&&p.at){o.at=p.at;if(p.first)o.first=p.first}
+      if(same){if(p.at)o.at=p.at;if(p.first)o.first=p.first}   /* чужую нетронутую оценку не помечаем новой */
       else{o.at=now;const fst=p&&p.first?p.first:p&&p.at?p.at:(p&&hasAnyR(p)?null:now);if(fst)o.first=fst;logs.push({t:now,id:it.id,s:season,r:n,v:Math.round(personScore(o)*100)/100,edit:!!(p&&hasAnyR(p))})}
       res[n]=o;any=true}});
     if(!any&&!finish){toast("Введите хотя бы одну оценку");return}
     DB.log.push(...logs);
     if(season==null){it.ratings=res}
-    else{it.seasons=it.seasons||[];let s=it.seasons.find(s=>s.n===season);if(!s){s={n:season,ratings:{},order:it.seasons.length+1,watchedAt:finish?($("#rDate",d)?.value||null):new Date().toISOString().slice(0,10)};it.seasons.push(s);it.seasons.sort((a,b)=>a.n-b.n);wlog(it,"s",season,null,s.watchedAt||todayStr())}
+    else{it.seasons=it.seasons||[];let s=it.seasons.find(s=>s.n===season);if(!s){s={n:season,ratings:{},order:it.seasons.length+1,watchedAt:finish?($("#rDate",d)?.value||null):todayStr()};it.seasons.push(s);it.seasons.sort((a,b)=>a.n-b.n);wlog(it,"s",season,null,s.watchedAt||todayStr())}
       if(any)s.ratings=res;else it.seasons=it.seasons.filter(x=>x!==s);
       if(it.seasonsTotal&&season>it.seasonsTotal)it.seasonsTotal=season}
     finishMeta();
@@ -5011,7 +5090,7 @@ function openRate(id,opt={}){
     closeDlg();commit();toast(finish?"Отмечено как просмотренное":"Оценка сохранена");foxRated(it,res,finish);
   };
   $("#rSkip",d)&&($("#rSkip",d).onclick=()=>{finishMeta();closeDlg();commit();toast("Отмечено как просмотренное")});
-  $("#rDel",d)&&($("#rDel",d).onclick=()=>{if(!confirm("Очистить эту оценку?"))return;if(season==null)it.ratings={};else it.seasons=it.seasons.filter(s=>s.n!==season);closeDlg();commit()});
+  $("#rDel",d)&&($("#rDel",d).onclick=()=>{if(!confirm("Очистить эту оценку?"))return;removeRating(it,season,"Оценка очищена")});
   setTimeout(()=>$("input[data-k]",d)?.focus(),60);
 }
 
@@ -5041,14 +5120,16 @@ function openCatalog(cid,fr,phase){
     const l=$("#cLink",d).value;c.link=l?{itemId:l,season:+$("#cSeason",d).value||null}:null;
     if(l){const it=itemById(l);if(it&&!it.year&&c.year)it.year=c.year}
     if(isNew)DB.catalog.push(c);closeDlg();commit();toast("Сохранено")};
-  $("#cDel",d)&&($("#cDel",d).onclick=()=>{if(!confirm("Удалить позицию из каталога?"))return;DB.catalog=DB.catalog.filter(x=>x!==c);closeDlg();commit()});
+  $("#cDel",d)&&($("#cDel",d).onclick=()=>{if(!confirm("Удалить позицию из каталога?"))return;const at=DB.catalog.indexOf(c);DB.catalog=DB.catalog.filter(x=>x!==c);closeDlg();commit();toastUndo(`Удалено из каталога: «${c.title}»`,()=>{if(!DB.catalog.some(x=>x.id===c.id))DB.catalog.splice(Math.min(at,DB.catalog.length),0,c)})});
 }
 
 
 /* ============ TMDB: однократное дополнение ============ */
-const TMDB=(()=>{try{return JSON.parse(document.getElementById("tmdb").textContent)}catch(e){return{}}})();
+const TMDB=window.TMDB_DATA||{},TMDB_OK=!!window.TMDB_DATA;
+if(!TMDB_OK)logErr("Данные TMDB","не загрузился файл tmdb-data.js — он должен лежать рядом с index.html",0);
 const normT=s=>String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu,"");
 function applyTmdb(db,{silent}={}){
+  if(!TMDB_OK)return 0;   /* файла нет — попробуем при следующем запуске */
   const titles={};SEED.items.forEach(i=>titles[i.id]=normT(i.title));
   let n=0;
   for(const [sid,d] of Object.entries(TMDB)){
@@ -5240,7 +5321,7 @@ function bindAutofill(d,isNew,onPick){
   inp.addEventListener("input",()=>{if(!isNew)return;clearTimeout(t);t=setTimeout(()=>run(inp.value),450)});
   inp.addEventListener("keydown",e=>{if(e.key==="Escape"&&open){e.preventDefault();e.stopPropagation();close()}if(e.key==="Enter"){e.preventDefault();clearTimeout(t);run(inp.value,true)}});
   $("#eFindBtn",d).addEventListener("click",()=>{clearTimeout(t);run(inp.value||"",true)});
-  d.addEventListener("click",e=>{if(open&&!e.target.closest("#eFind,#eTitle,#eFindBtn"))close()});
+  d.addEventListener("click",e=>{if(open&&!e.target.closest("#eFind,#eTitle,#eFindBtn"))close()},{signal:d._ac.signal});
   box.addEventListener("click",async e=>{const b=e.target.closest("[data-tid]");if(!b)return;close();
     const kind=b.dataset.tk,id=+b.dataset.tid;
     const ex=DB.items.find(i=>i.tmdb&&i.tmdb.id===id&&i.tmdb.type===kind);
@@ -5558,7 +5639,6 @@ document.addEventListener("click",e=>{
    themeVars() строит полный набор переменных и кладёт их прямо в <html style>.
    UI.theme: "dark" | … | id готовой темы (GEN_THEMES) | "c:<id>" (своя, UI.customThemes). */
 const THEMES=["dark","light","warm","ocean","forest","glass","neon"];
-const THEME_IC={"dark":"🌑","light":"☀","warm":"🦊","ocean":"🌊","forest":"🌲","glass":"💎","neon":"✨"};
 const THEME_NAME={"dark":"Тёмная","light":"Светлая","warm":"Тёплая","ocean":"Океан","forest":"Лес","glass":"Стекло","neon":"Неон"};
 const THEME_DOT={"dark":"#ff9448","light":"#d85f16","warm":"#cf8a2e","ocean":"#56c8d8","forest":"#6dbba1","glass":"#a8c0f0","neon":"#c77dff"};
 const THEME_META={"dark":"#11181c","light":"#eef1f2","warm":"#100e0b","ocean":"#0a1620","forest":"#0c1410","glass":"#10121a","neon":"#0e0a18"};
@@ -5600,7 +5680,6 @@ function themeDef(id){
 }
 function themeName(id){const g=themeDef(id);return g?g.n:(THEME_NAME[id]||"Тёмная")}
 function themeDot(id){const g=themeDef(id);return g?g.acc:(THEME_DOT[id]||THEME_DOT.dark)}
-function themeIcon(id){const g=themeDef(id);return g?(g.ic||"🎨"):(THEME_IC[id]||"🎨")}
 function applyTheme(){
   const root=document.documentElement,st=root.style;
   (applyTheme.keys||[]).forEach(k=>st.removeProperty(k));applyTheme.keys=[];
@@ -6323,7 +6402,7 @@ const SNAP_KEY="snaps";
 const SNAP_LIMIT={auto:8,manual:10,safety:4};
 const SNAP_KIND={auto:"авто",manual:"вручную",safety:"страховка"};
 let SNAPS=null,snapDeb=0;
-async function snapLoad(){if(SNAPS)return SNAPS;const a=await IDB.get(SNAP_KEY);SNAPS=Array.isArray(a)?a:[];return SNAPS}
+async function snapLoad(){const a=await IDB.read(SNAP_KEY);SNAPS=Array.isArray(a)?a:[];return SNAPS}
 function snapJSON(){const d=clone(DB);d.items.forEach(i=>{if(typeof i.poster==="string"&&i.poster.startsWith("data:"))i.poster=""});return JSON.stringify(d)}
 function snapHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h>>>0}
 async function snapNow(kind="manual",note=""){
@@ -6382,7 +6461,7 @@ document.addEventListener("click",async e=>{
   const a=t.dataset.bak,id=t.dataset.id;
   if(a==="now"){const s=await snapNow("manual","по кнопке");if(s){toast("Копия создана");foxSay("backup")}}
   else if(a==="restore")snapRestore(id);
-  else if(a==="dl"){await snapLoad();const s=SNAPS.find(x=>x.id===id);if(s){const d=new Date(s.t);download(`lisi-kopiya-${d.toISOString().slice(0,10)}-${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.json`,s.json);toast("Файл копии выгружен")}}
+  else if(a==="dl"){await snapLoad();const s=SNAPS.find(x=>x.id===id);if(s){const d=new Date(s.t);download(`lisi-kopiya-${d.toISOString().slice(0,10)}-${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.json`,(()=>{const o=JSON.parse(s.json);delete o.apiKeys;return JSON.stringify(o)})());toast("Файл копии выгружен")}}
   else if(a==="del"){if(!confirm("Удалить эту копию?"))return;await snapLoad();SNAPS=SNAPS.filter(x=>x.id!==id);await IDB.set(SNAP_KEY,SNAPS);snapPaint()}
 },true);
 /* ============ GLOBAL SEARCH (Ctrl+K or /) ============ */
@@ -6426,7 +6505,7 @@ function gsResultsHTML(){
 function gsPaint(){const b=$("#gsRes");if(!b)return;b.innerHTML=gsResultsHTML();const on=$(".gs-r.on",b);if(on)on.scrollIntoView({block:"nearest"})}
 function gsOpen(){
   const d=$("#gsDlg");if(!DB||d.open)return;
-  d.innerHTML=`<div class="gs-box"><div class="gs-in"><i class="ico ico-search"></i><input id="gsQ" placeholder="Поиск по всей коллекции…" autocomplete="off" spellcheck="false" aria-label="Глобальный поиск"><kbd>Esc</kbd></div><div class="gs-res" id="gsRes" role="listbox"></div><div class="gs-ft"><span><kbd>↑</kbd><kbd>↓</kbd> выбор</span><span><kbd>Enter</kbd> открыть</span><span><kbd>Ctrl</kbd><kbd>K</kbd> поиск</span></div></div>`;
+  d.innerHTML=`<div class="gs-box"><div class="gs-in"><i class="ico ico-search"></i><input id="gsQ" placeholder="Поиск по всей коллекции…" autocomplete="off" spellcheck="false" aria-label="Глобальный поиск"><kbd>Esc</kbd><button type="button" class="btn icon ghost gs-x" aria-label="Закрыть поиск" onclick="this.closest('dialog').close()">✕</button></div><div class="gs-res" id="gsRes" role="listbox"></div><div class="gs-ft"><span><kbd>↑</kbd><kbd>↓</kbd> выбор</span><span><kbd>Enter</kbd> открыть</span><span><kbd>Ctrl</kbd><kbd>K</kbd> поиск</span></div></div>`;
   GS.q="";GS.res=[];GS.sel=0;d.showModal();gsPaint();
   const q=$("#gsQ",d);q.focus();
   q.addEventListener("input",()=>{GS.q=q.value.trim();GS.res=gsSearch(GS.q);GS.sel=0;gsPaint()});
@@ -6456,21 +6535,24 @@ function gsGo(i){
 /* ============ запуск: кнопки шапки и инициализация ============ */
 $("#cloudBtn").onclick=()=>{location.hash="data";if(UI.tab==="data")render();setTimeout(()=>$("#cloudP")?.scrollIntoView({behavior:"smooth",block:"center"}),60)};
 $("#themeBtn").onclick=(e)=>{e.stopPropagation();toggleThemePicker()};
-$("#fabBtn").onclick=()=>openEdit(null,{status:UI.tab==="plan"?"planned":"watched",type:UI.tab==="series"?"Сериал":"Фильм"});
+$("#fabBtn").onclick=()=>openEdit(null,{status:UI.tab==="plan"?"planned":"watched",type:"Фильм"});
 $("#fileImp").onchange=e=>{const f=e.target.files[0];if(f)doImport(f);e.target.value=""};
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.target.matches("input,textarea,select")&&$("#q")){e.preventDefault();$("#q").focus()}});
 (async()=>{
   applyTheme();
-  const st=await IDB.get("db");
+  let st;
+  try{const rev=await IDB.read("db.rev");st=await IDB.read("db");TAB.rev=rev;if(st&&st.items)TAB.base=docsOf(st)}
+  catch(e){logErr("Чтение базы",e);
+    if(window.indexedDB){$("#view").innerHTML=`<div class="panel" style="max-width:560px;margin:40px auto"><h3>Не получилось прочитать оценки</h3><p>Браузер не отдал сохранённую базу. Сайт ничего не менял и не записывал. Обычно помогает перезагрузка страницы или перезапуск браузера.</p><button class="btn pri" onclick="location.reload()">Перезагрузить</button></div>`;return}}
   DB=normalize(st&&st.items?st:clone(SEED));
   let tmdbN=0;if(!DB.tmdbApplied){tmdbN=applyTmdb(DB);save()}
   if(!DB.worldApplied){applyWorld(DB);save()}
   if(!st)save();
   if(tmdbN)setTimeout(()=>toast(`Добавлены данные из TMDB: ${tmdbN} ${plural(tmdbN,"запись","записи","записей")}`),400);
+  const inv=parseInvite(location.href);
   let h=location.hash.slice(1);if(TABALIAS[h]){UI.sub=TABALIAS[h];h="analytics"}
   if(TABS.some(t=>t.id===h)&&!tabHidden(h))UI.tab=h;history.replaceState(null,"","#"+UI.tab);
   render(true);
-  const inv=parseInvite(location.href);
   if(inv){const u=new URL(location.href);u.searchParams.delete("db");u.searchParams.delete("room");history.replaceState(null,"",u.pathname+u.search+u.hash);
     if(!joinCloud(inv,true))cloudConnect()}
   else cloudConnect();
