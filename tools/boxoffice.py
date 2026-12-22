@@ -12,7 +12,7 @@ boxoffice.json в корне репозитория; сайт читает эт�
 Формат boxoffice.json (суммы в тысячах долларов, чтобы файл был меньше):
   {"v":1,"upd":"YYYY-MM-DD","films":{"rl…":{"t":название,"i":"tt…","o":"YYYY-MM-DD" (первый день),
    "d":[сборы по дням, начиная с первого; null — нет данных],"r":остаток после 150-го дня,
-   "w":макс. число кинотеатров,"b":бюджет,"dist":прокатчик,"ww":сборы во всём мире (0 — неизвестно),"last":последний день с данными}},
+   "w":макс. число кинотеатров,"b":бюджет,"dist":прокатчик,"ww":сборы во всём мире,"wx":1 — на странице их нет,"last":последний день с данными}},
    "skip":{"rl…":1}}  — релизы без дневных данных (старые/ограниченные), повторно не запрашиваются.
 
 Только стандартная библиотека Python. Запуск: python3 tools/boxoffice.py [--limit N] [--top N] [--from-year Y]
@@ -69,7 +69,7 @@ def parse_release(page):
     """Дневная таблица релиза → словарь фильма; None, если дневных данных нет."""
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
     title = re.sub(r"\s*\(\d{4}\)$", "", re.sub(r"\s+", " ", text(h1.group(1)))) if h1 else "?"
-    im = re.search(r"/title/(tt\d+)/\?ref_=bo_rl_ti", page) or re.search(r"/title/(tt\d+)", page)
+    im = re.search(r"/title/(tt\d+)/\?ref_=bo_rl_ti", page) or re.search(r"pro\.imdb\.com/title/(tt\d+)", page) or re.search(r"/title/(tt\d+)", page)
     days = {}
     widest = 0
     tbl = page.find("mojo-body-table")
@@ -81,8 +81,9 @@ def parse_release(page):
         if len(cells) < 6:
             continue
         g = money(cells[2])
-        th = text(cells[5]).replace(",", "")
-        if th.isdigit():
+        # колонок бывает 8 или 9 (без «%± LW» у новинок): кинотеатры — первое целое число после сборов, последняя колонка — номер дня
+        th = next((c for c in (text(x).replace(",", "") for x in cells[3:-1]) if c.isdigit()), "")
+        if th:
             widest = max(widest, int(th))
         if g is not None:
             days[dm.group(1)] = g
@@ -114,8 +115,16 @@ def parse_release(page):
         di = re.search(r"Distributor:(?:\s|&nbsp;|<[^>]*>)*([^<]{2,60})", page)
         if di and text(di.group(1)):
             film["dist"] = text(di.group(1))
-    ww = re.search(r"Worldwide(?:\s|&nbsp;|\([\d.]+%\)|<[^>]*>)*(\$[\d,]+)", page)
-    film["ww"] = round(money(ww.group(1)) / 1000) if ww else 0
+    if "b" not in film:
+        b = re.search(r"Budget:?(?:\s|&nbsp;|<[^>]*>)*(\$[\d,]+)", page)
+        if b:
+            film["b"] = round(money(b.group(1)) / 1000)
+    # «Worldwide» или «Worldwide (all releases)», если был повторный прокат
+    ww = re.search(r"Worldwide(?:\s|&nbsp;|\([^)<]*\)|<[^>]*>)*(\$[\d,]+)", page)
+    if ww:
+        film["ww"] = round(money(ww.group(1)) / 1000)
+    else:
+        film["wx"] = 1
     return film
 
 def main():
@@ -220,7 +229,7 @@ def main():
     # 4. старые записи, где не хватает номера IMDb или мировых сборов: дозаполняем порциями
     if left > 0:
         size = lambda rl: sum(v or 0 for v in F[rl]["d"])
-        gaps = sorted((rl for rl in F if "ww" not in F[rl]), key=lambda rl: (bool(F[rl].get("i")), -size(rl)))[:left]
+        gaps = sorted((rl for rl in F if not F[rl].get("ww") and not F[rl].get("wx")), key=lambda rl: (bool(F[rl].get("i")), -size(rl)))[:left]
         if gaps:
             log(f"Дозаполняю: {len(gaps)}")
             fetch_all(gaps)

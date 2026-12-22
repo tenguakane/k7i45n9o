@@ -238,7 +238,14 @@ function h53(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const 
   a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
   return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
 const lkey=e=>"l"+h53(e.t+"|"+e.id+"|"+e.s+"|"+e.r);
-const META_SKIP=new Set(["items","log"]);
+const META_SKIP=new Set(["items","log","quizLog"]);
+/* ответы викторины лежат в облаке отдельными документами по дням (z_20261222): после ответа уходит один день, а не весь журнал */
+const qzDay=t=>{const d=new Date(+t);return isNaN(d)?"0":d.toISOString().slice(0,10).replace(/-/g,"")};
+const qzOrd=(a,b)=>a.t-b.t||(a.id<b.id?-1:a.id>b.id?1:0);
+function qzDocs(db){const m={};for(const e of(db.quizLog||[]))if(e&&e.id)(m[qzDay(e.t)]=m[qzDay(e.t)]||[]).push(e);
+  const o={};for(const d in m)o["z_"+d]=sj({id:d,e:m[d].sort(qzOrd)});return o}
+/* из меты прежних версий: добавляем только те ответы, которых у нас нет */
+function qzImport(L){if(!Array.isArray(L)||!L.length)return;const h=new Set((DB.quizLog||[]).map(e=>e.id)),n=L.filter(e=>isObj(e)&&e.id&&!h.has(e.id));if(n.length)DB.quizLog=(DB.quizLog||[]).concat(n).sort(qzOrd)}
 let _pm=null;
 function posterSid(p){if(!p||typeof p!=="string"||!p.startsWith("data:"))return null;
   if(!_pm){_pm=new Map();for(const[k,d]of Object.entries(TMDB))if(d&&d.poster)_pm.set(d.poster,k)}return _pm.get(p)||null}
@@ -246,12 +253,12 @@ function itemOut(it){const o={...it};const s=posterSid(o.poster);if(s)o.poster="
 function itemIn(o){if(typeof o.poster==="string"&&o.poster.startsWith("@tmdb:")){const d=TMDB[o.poster.slice(6)];if(d&&d.poster)o.poster=d.poster}return o}
 const docOf=it=>"i_"+fbKey(it.id);
 function docsOf(db){const m={},meta={};for(const k in db)if(!META_SKIP.has(k))meta[k]=db[k];m.meta=sj(meta);
-  for(const it of db.items)m[docOf(it)]=sj(itemOut(it));return m}
+  for(const it of db.items)m[docOf(it)]=sj(itemOut(it));return Object.assign(m,qzDocs(db))}
 const localDocs=()=>docsOf(DB);
 /* битые и опасные документы из облака пропускаем, а не роняем на них всю синхронизацию */
 const BAD_ID=/[<>"'&`\s]/;
 function docOk(id,j){
-  try{const o=JSON.parse(j);if(!isObj(o))throw new Error("не объект");if(id!=="meta"&&(typeof o.id!=="string"||BAD_ID.test(o.id)||docOf(o)!==id))throw new Error("неверный id");return true}
+  try{const o=JSON.parse(j);if(!isObj(o))throw new Error("не объект");if(id.startsWith("z_")){if("z_"+o.id!==id||!Array.isArray(o.e)||!o.e.every(x=>isObj(x)&&x.id&&isNum(x.t)))throw new Error("неверный журнал викторины");return true}if(id!=="meta"&&(typeof o.id!=="string"||BAD_ID.test(o.id)||docOf(o)!==id))throw new Error("неверный id");return true}
   catch(e){if(!docOk.seen.has(id)){docOk.seen.add(id);logErr("Облако: запись "+String(id).slice(0,40)+" повреждена и пропущена",e)}return false}}
 docOk.seen=new Set();
 /* трёхстороннее слияние: b — общая основа, l — наше, r — пришедшее. Где поменял только один — берём его; конфликт поля — побеждает наше */
@@ -305,7 +312,8 @@ function onCloudEv(e,patch){
   cloudReconcile(all?null:ids,lg);
 }
 function applyDoc(id,j){
-  if(id==="meta"){if(j===undefined)return;const o=JSON.parse(j);for(const k of Object.keys(DB))if(!META_SKIP.has(k)&&!(k in o))delete DB[k];for(const k in o)if(!META_SKIP.has(k))DB[k]=o[k];return}
+  if(id.startsWith("z_")){const d=id.slice(2),e=j===undefined?[]:JSON.parse(j).e;DB.quizLog=(DB.quizLog||[]).filter(x=>qzDay(x.t)!==d).concat(e).sort(qzOrd);return}
+  if(id==="meta"){if(j===undefined)return;const o=JSON.parse(j);qzImport(o.quizLog);for(const k of Object.keys(DB))if(!META_SKIP.has(k)&&!(k in o))delete DB[k];for(const k in o)if(!META_SKIP.has(k))DB[k]=o[k];return}
   const idx=DB.items.findIndex(it=>docOf(it)===id);
   if(j===undefined){if(idx>=0)DB.items.splice(idx,1);return}
   const o=itemIn(JSON.parse(j));
@@ -318,6 +326,7 @@ function reconLog(replace){
   if(add)DB.log.sort((a,b)=>a.t<b.t?-1:1);return add;
 }
 function cloudReconcile(ids,lg){
+  {const r=SY.rm.d.meta;if(r&&typeof r.j==="string"&&r.j!==SY.base.meta&&r.j.includes('"quizLog"')&&docOk("meta",r.j))qzImport(JSON.parse(r.j).quizLog)}
   const L=localDocs(),R={},bad=new Set();for(const k in SY.rm.d){const r=SY.rm.d[k];if(!r||typeof r.j!=="string")continue;if(r.j===L[k]||r.j===SY.base[k]||docOk(k,r.j))R[k]=r;else bad.add(k)}
   const all=ids||new Set([...Object.keys(L),...Object.keys(R),...Object.keys(SY.base)]);
   let ch=0;const who=new Set(),names=[];
@@ -336,6 +345,7 @@ function cloudReconcile(ids,lg){
     else nj=sj(merge3(b!==undefined?JSON.parse(b):undefined,JSON.parse(l),JSON.parse(rj)));
     if(nj===undefined&&l===undefined){SY.base[id]=rj;continue}
     applyDoc(id,nj);if(rj===undefined)delete SY.base[id];else SY.base[id]=rj;ch++;
+    if(id.startsWith("z_"))continue;
     if(r&&r.by!==DEV){who.add(r.who||"");if(id!=="meta"){try{names.push(JSON.parse(rj).title)}catch(e){logErr("Облако: чтение названия",e,1)}}}
     else if(!r&&b!==undefined&&id!=="meta")who.add("");
   }
@@ -354,7 +364,7 @@ function cloudSnapshot(){
   if(fresh&&remote){ // первое подключение к существующей базе — берём облачную версию целиком
     IDB.set("db.beforeCloud",DB);
     const R={};for(const k in SY.rm.d){const r=SY.rm.d[k];if(r&&typeof r.j==="string"&&docOk(k,r.j))R[k]=r}
-    if(R.meta&&typeof R.meta.j==="string")applyDoc("meta",R.meta.j);
+    DB.quizLog=[];if(R.meta&&typeof R.meta.j==="string")applyDoc("meta",R.meta.j);
     DB.items=[];for(const k in R){if(k==="meta"||!R[k]||typeof R[k].j!=="string")continue;applyDoc(k,R[k].j)}
     for(const k in R)if(R[k]&&typeof R[k].j==="string")SY.base[k]=R[k].j;
     reconLog(true);DB=normalize(DB);
@@ -4038,9 +4048,55 @@ function vOscar(){
 }
 
 /* ============ VIEW: викторина ============ */
-const QZ_KINDS=[["poster","🖼 По постеру","Угадай фильм по постеру"],["frame","🎞 По кадру","Угадай проект по кадру"],["plot","📝 По описанию","Угадай по описанию сюжета"],["year","📅 Год выхода","В каком году вышел проект?"],["genre","🎭 Жанр","Какой жанр у этого проекта?"],["duel","⚖️ Кто оценил выше","Кто из вас поставил оценку выше?"],["cast","🎭 Кто снимался","Кто из актёров снимался в проекте?"],["role","🎤 Кого играл","Кого играл(а) актёр в проекте?"],["actorfilm","🎬 Где ещё снимался","В каком проекте снимался(ась) актёр?"],["actorbio","🎂 Год рождения","В каком году родился(ась) актёр?"],["common","🤝 Кто общий","Кто снимался сразу в двух ваших проектах?"],["odd","🧩 Кто лишний","В каком из проектов актёр не снимался?"],["favact","🌟 Любимый актёр","Вопросы про одного из любимых актёров"],["money","💰 Деньги","Бюджет и кассовые сборы"],["award","🏆 Оскар","Кто и что получил «Оскар»"]];
+const QZ_KINDS=[["poster","🖼 По постеру","Угадай фильм по постеру"],["frame","🎞 По кадру","Угадай проект по кадру"],["plot","📝 По описанию","Угадай по описанию сюжета"],["year","📅 Год выхода","В каком году вышел проект?"],["genre","🏷 Жанр","Какой жанр у этого проекта?"],["duel","⚖️ Кто оценил выше","Кто из вас поставил оценку выше?"],["cast","🎭 Кто снимался","Кто из актёров снимался в проекте?"],["role","🎤 Кого играл","Кого играл(а) актёр в проекте?"],["actorfilm","🎬 Где ещё снимался","В каком проекте снимался(ась) актёр?"],["actorbio","🎂 Год рождения","В каком году родился(ась) актёр?"],["common","🤝 Кто общий","Кто снимался сразу в двух ваших проектах?"],["odd","🧩 Кто лишний","В каком из проектов актёр не снимался?"],["favact","🌟 Любимый актёр","Вопросы про одного из любимых актёров"],["money","💰 Деньги","Бюджет и кассовые сборы"],["award","🏆 Оскар","Кто и что получил «Оскар»"]];
 const QZ_NEEDKEY=new Set(["frame","cast","role","actorfilm","actorbio","common","odd","favact","money","award"]);
-const QZ={state:"idle",q:null,res:[],used:new Set(),n:10,bd:{},kinds:[],err:""};
+/* особые режимы: блиц и «до ошибки» каждый проходит свой забег, «работа над ошибками» идёт по заранее собранному списку */
+const QZ_RUNS=[["blitz","⏱ Блиц","60 секунд на человека, ошибка отнимает 3 секунды",["poster","year","genre","duel"]],["surv","🔥 До первой ошибки","Вопросы любого типа, пока отвечаете верно",QZ_KINDS.map(k=>k[0]).filter(k=>k!=="favact")],["miss","🧩 Работа над ошибками","Только то, на чём вы ошиблись и ещё не исправились",[]]];
+const QZ_BLITZ=60000,QZ_HINTS=3,QZ_CUT=40,QZ_TIP=30;
+/* готовые режимы стартового экрана */
+const QZ_MODES=[["img","🖼 Картинки","Постер открывается постепенно, кадры из проектов",["poster","frame"]],["fact","📝 Сюжет и факты","Описание, год выхода, жанр",["plot","year","genre"]],["duel","⚖️ Чья оценка выше","Насколько вы знаете вкусы друг друга",["duel"]],["act","🎭 Актёры","Кто снимался, кого играл, кто лишний",["cast","role","actorfilm","actorbio","common","odd"]],["fav","🌟 Любимые актёры","Только про тех, кого вы отметили",["favact"]],["cash","💰 Деньги и «Оскар»","Бюджеты, сборы и награды",["money","award"]]];
+/* постер в вопросе размыт и проясняется каждые 3 секунды: чем раньше ответ, тем больше очков */
+const QZ_BLUR=[14,10,7.2,5.2,3.8],QZ_STEP=3000;
+const qzIsRun=()=>QZ.preset==="blitz"||QZ.preset==="surv";
+const qzMode=()=>QZ.preset?[...QZ_RUNS,...QZ_MODES].find(m=>m[0]===QZ.preset):null;
+const qzStage=()=>QZ.preset==="blitz"?3:Math.min(QZ_BLUR.length-1,Math.floor(QZ.el/QZ_STEP));
+/* время на ответ; на чтение описания даём на 10 секунд больше. 0 — без таймера */
+const qzLim=()=>{const t=UI.qzTimer===undefined?30:+UI.qzTimer||0;return QZ.preset==="blitz"||!t?0:(t+(QZ.q&&QZ.q.text?10:0))*1000};
+/* из чего складываются очки за верный ответ */
+function qzCalc(){
+  const q=QZ.q;if(!q)return{sum:0};const base=q.blur&&QZ.preset!=="blitz"?100-10*qzStage():100,cost=(QZ.cut?QZ_CUT:0)+(QZ.tip?QZ_TIP:0),lim=qzLim();
+  const speed=lim&&!q.blur?Math.round(Math.max(0,1-QZ.el/lim)*10)*5:0,run=qzRun(qzPlayer())+1,streak=run>2?Math.min(50,(run-2)*10):0;
+  return{sum:Math.max(20,base-cost)+speed+streak,speed,streak};
+}
+const qzPts=()=>qzCalc().sum;
+/* часы викторины: стоят, пока вкладка скрыта, открыто окно или грузится картинка */
+{let last=Date.now();setInterval(()=>{
+  const now=Date.now(),dt=Math.min(500,now-last);last=now;
+  if(UI.tab!=="quiz"||UI.qzSub==="stats"||QZ.state!=="q"||QZ.ans||document.hidden||document.querySelector("dialog[open]"))return;
+  if(QZ.preset==="blitz"){QZ.left-=dt;if(QZ.left<=0){qzTurnEnd();return}}
+  else if(QZ.q.img&&!QZ.ready){QZ.wait+=dt;if(QZ.wait<5000)return;QZ.ready=true}
+  QZ.el+=dt;const lim=qzLim();if(lim&&QZ.el>=lim){qzAnswer(-1);return}
+  qzLive()},200)}
+function qzLive(){
+  const b=document.querySelector(".qz-img.blur"),p=document.getElementById("qzPts"),t=document.querySelector(".qz-time");
+  if(b)b.style.setProperty("--bl",QZ_BLUR[qzStage()]);if(p)p.textContent=qzPts();
+  if(t){const[a,all]=qzClock();t.classList.toggle("low",a<=(all>30000?10000:5000));t.firstElementChild.style.transform=`scaleX(${Math.max(0,a/all).toFixed(3)})`;t.lastElementChild.textContent=Math.ceil(a/1000)}
+}
+/* сколько осталось и сколько было, мс */
+const qzClock=()=>QZ.preset==="blitz"?[Math.max(0,QZ.left),QZ_BLITZ]:[Math.max(0,qzLim()-QZ.el),qzLim()];
+/* неисправленные ошибки: последний ответ этого человека на этот вопрос был неверным */
+const QZ_FORCE=["poster","frame","plot","year","genre","duel","cast","role","actorfilm","actorbio"];
+function qzMistakes(n){
+  const m=new Map();for(const e of(DB.quizLog||[]).slice().sort((a,b)=>a.t-b.t))if(e.w===n)m.set(e.i+"|"+e.k,e);
+  return [...m.values()].filter(e=>{if(e.ok)return false;const it=itemById(e.i);return it&&it.status==="watched"}).reverse();
+}
+const qzPlayers=()=>DB.raters.includes(UI.qzWho)?[UI.qzWho]:DB.raters.slice();
+/* рекорд забега: считаем по журналу, поэтому он сам синхронизируется; skip — текущий забег */
+function qzRecord(n,m,skip){
+  const c={};for(const e of DB.quizLog||[])if(e.w===n&&e.m===m&&e.r&&e.r!==skip&&e.ok)c[e.r]=(c[e.r]||0)+1;
+  return Math.max(0,...Object.values(c));
+}
+const QZ={preset:null,el:0,left:0,wait:0,ready:false,tok:0,turn:[],pi:0,plan:[],runs:{},hints:{},cut:null,tip:false,force:null,state:"idle",q:null,res:[],used:new Set(),n:10,bd:{},kinds:[],err:""};
 const qzShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const qzPick=a=>a[Math.floor(Math.random()*a.length)];
 /* категории контента: какие типы записей в какую группу попадают */
@@ -4052,14 +4108,23 @@ const qzPool=()=>{const on=qzCatsOn();return qzAllWatched().filter(i=>on.has(qzC
 const qzHasImg=i=>typeof i.poster==="string"&&i.poster.length>8;
 function qzPlayer(){
   const R=DB.raters;
+  if(QZ.state!=="idle"&&qzIsRun()&&QZ.turn.length)return QZ.turn[Math.min(QZ.pi,QZ.turn.length-1)];
+  if(QZ.state!=="idle"&&QZ.preset==="miss"&&QZ.plan.length)return QZ.plan[Math.min(QZ.res.length,QZ.plan.length-1)].w;
   if(UI.qzWho&&UI.qzWho!=="turn"&&R.includes(UI.qzWho))return UI.qzWho;
   return R[QZ.res.length%R.length];
 }
 function qzKinds(){
+  const md=qzMode();
+  if(md)return md[3].filter(qzKindOk);
   if(UI.qzActor&&favFind(UI.qzActor)&&apiKey("tmdb"))return["favact"];   /* раунд про одного актёра */
   const on=Array.isArray(UI.qzTypes)?UI.qzTypes:QZ_KINDS.map(k=>k[0]);
-  return QZ_KINDS.map(k=>k[0]).filter(k=>on.includes(k)&&(!QZ_NEEDKEY.has(k)||apiKey("tmdb"))&&(k!=="duel"||DB.raters.length>=2)&&(k!=="favact"||favList().length>0));
+  return QZ_KINDS.map(k=>k[0]).filter(k=>on.includes(k)&&qzKindOk(k));
 }
+const qzKindOk=k=>(!QZ_NEEDKEY.has(k)||!!apiKey("tmdb"))&&(k!=="duel"||DB.raters.length>=2)&&(k!=="favact"||favList().length>0);
+/* близкие жанры не ставим в один вопрос: «Боевик» и «Экшен», «Комедия» и «Чёрная комедия» */
+const QZ_GSYN=[["боев","экше","экшн"],["коме","коми"],["анима","мульт"],["фанта","фэнте"],["ужас","хорро"],["детск","семей"],["крими","гангс","нуар"],["докум","биогр","истор"],["любов","роман","мелод"],["музык","мюзик"]];
+const qzGStems=g=>{const s=new Set();for(const w of String(g).toLowerCase().replace(/ё/g,"е").replace(/траги(?=ком)/,"").split(/[^а-яa-z]+/)){if(w.length<4)continue;const k=QZ_GSYN.findIndex(L=>L.some(x=>w.startsWith(x)));s.add(k<0?w.slice(0,5):"#"+k)}return s};
+const qzGNear=(a,b)=>{const B=qzGStems(b);return [...qzGStems(a)].some(x=>B.has(x))};
 /* варианты ответа: похожие по типу записи в приоритете */
 function qzOthers(it,pool,n){
   const used=new Set([normT(it.title)]),out=[];
@@ -4257,11 +4322,11 @@ async function qzFavAct(base,pool){
 }
 async function qzMakeOne(kind,pool){
   const R=DB.raters;
-  const fresh=a=>{const f=a.filter(i=>!QZ.used.has(i.id));return f.length?f:a};
+  const fresh=a=>{if(QZ.force)return a.filter(i=>i.id===QZ.force);const f=a.filter(i=>!QZ.used.has(i.id));return f.length?f:a};
   const base={kind,reveal:null};
   if(kind==="poster"){
     const c=fresh(pool.filter(qzHasImg));if(!c.length)return null;const it=qzPick(c),opts=qzTitleOpts(it,pool);if(!opts)return null;
-    return{...base,it,prompt:"Что это за проект?",img:it.poster,opts};
+    return{...base,it,prompt:"Что это за проект?",img:it.poster,blur:true,opts};
   }
   if(kind==="frame"){
     const c=fresh(pool.filter(i=>i.tmdb&&i.tmdb.id));
@@ -4282,7 +4347,7 @@ async function qzMakeOne(kind,pool){
   if(kind==="genre"){
     const all=[...new Set(pool.flatMap(i=>i.genres||[]))];
     const c=fresh(pool.filter(i=>(i.genres||[]).length));if(!c.length)return null;const it=qzPick(c);
-    const right=qzPick(it.genres),wrong=qzShuf(all.filter(g=>!it.genres.includes(g))).slice(0,3);
+    const right=qzPick(it.genres),wrong=qzShuf(all.filter(g=>!it.genres.some(x=>x===g||qzGNear(x,g)))).slice(0,3);
     if(wrong.length<3)return null;
     return{...base,it,prompt:`Какой жанр есть у «${it.title}»?`,img:qzHasImg(it)?it.poster:null,small:true,opts:qzShuf([right,...wrong]).map(g=>({label:g,ok:g===right}))};
   }
@@ -4365,38 +4430,80 @@ async function qzMakeOne(kind,pool){
   return null;
 }
 async function qzNextQ(){
-  const pool=qzPool(),kinds=qzKinds();
-  QZ.state="loading";qzPaint();
+  const tok=++QZ.tok;QZ.state="loading";QZ.ans=null;qzPaint();
   let q=null;
-  for(let t=0;t<12&&!q;t++)q=await qzMakeOne(qzPick(kinds),pool);
-  if(!q)for(const k of kinds){q=await qzMakeOne(k,pool);if(q)break}
-  if(!q){QZ.state="idle";QZ.err="Не получилось составить вопрос — отметьте больше типов вопросов или оцените больше проектов.";qzPaint();return}
-  QZ.used.add(q.it.id);QZ.q=q;QZ.state="q";QZ.ans=null;qzPaint();
+  if(QZ.preset==="miss"){
+    const pool=qzAllWatched();
+    while(!q&&QZ.res.length<QZ.plan.length){
+      const e=QZ.plan[QZ.res.length],ks=[...(QZ_FORCE.includes(e.k)&&qzKindOk(e.k)?[e.k]:[]),...qzShuf(["poster","plot","year","genre"])];
+      QZ.force=e.i;try{for(const k of ks){q=await qzMakeOne(k,pool);if(q)break}}finally{QZ.force=null}
+      if(tok!==QZ.tok)return;
+      if(!q){QZ.plan.splice(QZ.res.length,1);QZ.n=QZ.plan.length}   /* про этот проект вопрос больше не составить */
+    }
+    if(!q){QZ.state=QZ.res.length?"done":"idle";if(!QZ.res.length){QZ.err="Не получилось составить вопросы по старым ошибкам.";QZ.preset=null}qzPaint();return}
+  }else{
+    const pool=qzPool(),kinds=qzKinds();
+    for(let t=0;t<12&&!q;t++){q=await qzMakeOne(qzPick(kinds),pool);if(tok!==QZ.tok)return}
+    if(!q)for(const k of kinds){q=await qzMakeOne(k,pool);if(tok!==QZ.tok)return;if(q)break}
+    if(!q){QZ.state="idle";QZ.preset=null;QZ.err="Не получилось составить вопрос — отметьте больше типов вопросов или оцените больше проектов.";qzPaint();return}
+  }
+  QZ.used.add(q.it.id);Object.assign(QZ,{q,state:"q",ans:null,el:0,wait:0,ready:!q.img,cut:null,tip:false});qzPaint();
 }
 function qzStart(){
-  const kinds=qzKinds();
-  if(!kinds.length){toast("Отметьте хотя бы один тип вопросов");return}
-  if(qzPool().length<6){toast("В выбранных категориях нужно хотя бы 6 просмотренных проектов");return}
-  Object.assign(QZ,{state:"loading",q:null,ans:null,res:[],used:new Set(),n:+UI.qzLen||10,err:""});
+  const kinds=qzKinds(),W=qzPlayers();
+  if(QZ.preset!=="miss"){
+    if(!kinds.length){toast("Отметьте хотя бы один тип вопросов");return}
+    if(qzPool().length<6){toast("В выбранных категориях нужно хотя бы 6 просмотренных проектов");return}
+  }
+  let n=+UI.qzLen||10,plan=[];
+  if(QZ.preset==="miss"){
+    const M=W.map(w=>qzMistakes(w));for(let k=0;plan.length<n&&M.some(l=>k<l.length);k++)M.forEach((l,i)=>{if(k<l.length&&plan.length<n)plan.push({w:W[i],i:l[k].i,k:l[k].k})});
+    if(!plan.length){toast("Ошибок нет — разбирать нечего");QZ.preset=null;QZ.state="idle";qzPaint();return}n=plan.length}
+  scrollTo(0,0);Object.assign(QZ,{state:"loading",q:null,ans:null,res:[],used:new Set(),n,plan,err:"",hints:{},turn:qzIsRun()?W:[],pi:0,runs:{}});
+  if(qzIsRun()){QZ.tok++;QZ.state="pass";qzPaint();return}
   qzNextQ();
 }
+/* начать забег текущего игрока */
+function qzGo(){QZ.left=QZ_BLITZ;QZ.used=new Set();QZ.runs[qzPlayer()]="r"+Date.now().toString(36);qzNextQ()}
+/* забег закончен: ход следующему или итоги */
+function qzTurnEnd(){
+  QZ.tok++;QZ.ans=null;if(QZ.pi+1<QZ.turn.length){QZ.pi++;QZ.state="pass"}else QZ.state="done";qzPaint();
+}
+const qzHintsLeft=()=>QZ.preset==="blitz"?0:QZ_HINTS-(QZ.hints[qzPlayer()]||0);
+/* подсказки: убрать два неверных варианта или сказать год и жанры; каждая уменьшает очки за вопрос */
+const qzCanCut=()=>!QZ.cut&&QZ.q.opts.length===4;
+const qzCanTip=()=>!QZ.tip&&["poster","frame","plot"].includes(QZ.q.kind)&&!!(QZ.q.it.year||(QZ.q.it.genres||[]).length);
+function qzHint(k){
+  if(QZ.state!=="q"||QZ.ans||qzHintsLeft()<1)return;
+  if(k==="cut"){if(!qzCanCut())return;QZ.cut=qzShuf(QZ.q.opts.map((o,i)=>o.ok?-1:i).filter(i=>i>=0)).slice(0,2)}
+  else{if(!qzCanTip())return;QZ.tip=true}
+  const w=qzPlayer();QZ.hints[w]=(QZ.hints[w]||0)+1;qzPaint();
+}
+/* i = -1 — время вышло */
 function qzAnswer(i){
   if(QZ.state!=="q"||QZ.ans)return;
-  const q=QZ.q,o=q.opts[i];if(!o)return;
-  const who=qzPlayer(),ok=!!o.ok;
-  QZ.ans={i,ok,who};QZ.res.push({who,ok,kind:q.kind,id:q.it.id,n:q.it.title});
+  const q=QZ.q,o=i<0?{ok:false,label:"время вышло"}:q.opts[i];if(!o||QZ.cut&&QZ.cut.includes(i))return;
+  const who=qzPlayer(),ok=!!o.ok,c=qzCalc(),pts=ok?c.sum:0,run=qzIsRun()?QZ.runs[who]:"";
+  QZ.ans={i,ok,who,pts,late:i<0,add:ok?[c.streak?`серия +${c.streak}`:"",c.speed?`скорость +${c.speed}`:""].filter(Boolean).join(", "):""};
+  QZ.res.push({who,ok,pts,kind:q.kind,id:q.it.id,n:q.it.title,p:q.prompt,right:(q.opts.find(x=>x.ok)||{}).label,mine:o.label});
+  if(QZ.preset==="blitz"&&!ok)QZ.left-=3000;
   DB.quizLog=Array.isArray(DB.quizLog)?DB.quizLog:[];
-  DB.quizLog.push({id:"q"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),w:who,k:q.kind,i:q.it.id,n:q.it.title,ok:ok?1:0,g:(q.it.genres||[]).slice(0,3),ty:q.it.type});
-  if(DB.quizLog.length>1200)DB.quizLog=DB.quizLog.slice(-1200);
+  DB.quizLog.push({id:"q"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),w:who,k:q.kind,i:q.it.id,n:q.it.title,ok:ok?1:0,p:pts,g:(q.it.genres||[]).slice(0,3),ty:q.it.type,...(run?{m:QZ.preset,r:run}:{})});
+  if(DB.quizLog.length>6000)DB.quizLog=DB.quizLog.slice(-6000);
   save();qzPaint();
+  if(QZ.preset==="blitz"){const t=QZ.tok;setTimeout(()=>{if(QZ.tok===t&&QZ.state==="q"&&QZ.ans)QZ.left>0?qzNext():qzTurnEnd()},ok?450:1000)}
 }
 function qzNext(){
-  if(QZ.res.length>=QZ.n){QZ.state="done";qzPaint();return}
+  if(QZ.preset==="surv"&&QZ.ans&&!QZ.ans.ok){qzTurnEnd();return}
+  if(!qzIsRun()&&QZ.res.length>=QZ.n){QZ.state="done";qzPaint();return}
   qzNextQ();
 }
-const qzScore=()=>DB.raters.map(n=>{const r=QZ.res.filter(x=>x.who===n);return{n,ok:r.filter(x=>x.ok).length,all:r.length}});
+const qzScore=()=>DB.raters.map(n=>{const r=QZ.res.filter(x=>x.who===n);return{n,ok:r.filter(x=>x.ok).length,all:r.length,pts:r.reduce((a,x)=>a+(x.pts||0),0)}});
+/* серия верных ответов подряд */
+const qzRun=n=>{let c=0;for(const x of QZ.res.filter(x=>x.who===n).reverse()){if(!x.ok)break;c++}return c};
 function qzHTML(){
-  if(QZ.state==="loading")return `<div class="qz"><div class="qz-load"><i class="spin"></i> Готовлю вопрос…</div></div>`;
+  if(QZ.state==="loading")return `<div class="qz-play">${qzHeadHTML()}<div class="qz-load"><i class="spin"></i> Готовлю вопрос…</div></div>`;
+  if(QZ.state==="pass")return qzPassHTML();
   if(QZ.state==="q")return qzQuestionHTML();
   if(QZ.state==="done")return qzDoneHTML();
   return qzIdleHTML();
@@ -4412,20 +4519,37 @@ function qzActorPickHTML(hasKey){
   const cur=UI.qzActor&&favFind(UI.qzActor)?String(UI.qzActor):"";
   return `<div class="flt" style="margin-top:14px"><label>Тема раунда</label><div class="chips" data-ui="qzActor"><button class="chip ${cur?"":"on"}" data-v="">🎲 Всё подряд</button>${F.map(f=>`<button class="chip fav ${cur===String(f.id)?"on":""}" data-v="${f.id}" title="Весь раунд — про ${esc(f.n)}">${f.p?`<img src="${tmdbImg(f.p,"w92")}" alt="">`:""}${esc(f.n)}</button>`).join("")}</div>${cur?`<p class="dim" style="font-size:12.5px;margin:6px 0 0">Раунд только про этого актёра: где снимался, кого играл, год рождения. Выбранные ниже типы вопросов не учитываются.</p>`:""}</div>`;
 }
+/* постеры для шапки: выбираем один раз за визит */
+function qzFan(){
+  if(!QZ.fan||!QZ.fan.every(id=>itemById(id)))QZ.fan=qzShuf(qzAllWatched().filter(qzHasImg)).slice(0,5).map(i=>i.id);
+  return QZ.fan.map(id=>`<img src="${esc(itemById(id).poster)}" alt="" onerror="this.remove()">`).join("");
+}
+/* точность по режиму: «Дима 70% · Женя 60%» */
+function qzModeAcc(kinds){
+  const K=new Set(kinds),r=DB.raters.map(n=>{const L=(DB.quizLog||[]).filter(e=>e.w===n&&K.has(e.k));return L.length>=3?`${esc(n)} ${pc(L.filter(e=>e.ok).length,L.length)}%`:""}).filter(Boolean);
+  return r.join(" · ");
+}
 function qzIdleHTML(){
-  const pool=qzPool(),R=DB.raters,on=new Set(qzKinds()),hasKey=!!apiKey("tmdb"),log=DB.quizLog||[];
-  const need=pool.length<6,allN=qzAllWatched().length;
-  return `<div class="qz-home"><div class="panel qz-set">
+  const pool=qzPool(),R=DB.raters,on=new Set(qzKinds()),hasKey=!!apiKey("tmdb"),need=pool.length<6,cur=UI.qzActor&&favFind(UI.qzActor);
+  const own=on.size<QZ_KINDS.filter(k=>qzKindOk(k[0])).length;
+  const W=qzPlayers(),runs=QZ_RUNS.map(([id,n,d,ks])=>{
+    const cnt=id==="miss"?W.map(w=>[w,qzMistakes(w).length]).filter(x=>x[1]):W.map(w=>[w,qzRecord(w,id)]).filter(x=>x[1]),ok=id==="miss"?cnt.length>0:!need&&ks.some(qzKindOk);
+    return `<button type="button" class="qz-mode run" data-qzstart="${id}" ${ok?"":"disabled"}><b>${n}</b><span>${d}</span><small>${cnt.length?(id==="miss"?"Осталось: ":"Рекорд: ")+cnt.map(([w,c])=>`${esc(w)} ${c}`).join(" · "):id==="miss"?"ошибок нет":"рекорда ещё нет"}</small></button>`}).join("");
+  const modes=QZ_MODES.filter(m=>m[0]!=="duel"||R.length>1).filter(m=>m[0]!=="fav"||favList().length).map(([id,n,d,ks])=>{const ok=ks.some(qzKindOk),a=ok?qzModeAcc(ks):"";return `<button type="button" class="qz-mode" data-qzstart="${id}" ${ok&&!need?"":"disabled"}><b>${n}</b><span>${d}</span><small>${ok?a||"ещё не играли":"нужен ключ TMDB"}</small></button>`}).join("");
+  return `<div class="qz-home"><div class="qz-l">
     ${QZ.err?`<p class="rnote">⚠ ${esc(QZ.err)}</p>`:""}
-    <p class="muted" style="margin:0 0 14px">Вопросы строятся по вашим просмотренным проектам (${pool.length}${pool.length!==allN?` из ${allN}`:""}). Играйте вдвоём по очереди или каждый за себя — результаты копятся в статистике.</p>
-    <div class="flt"><label>Кто играет</label><div class="chips" data-ui="qzWho">${chipHTML("turn","🔁 По очереди",(UI.qzWho||"turn")==="turn")}${R.map(n=>chipHTML(n,esc(n),UI.qzWho===n)).join("")}</div></div>
-    ${qzActorPickHTML(hasKey)}
-    <div class="flt" style="margin-top:14px"><label>Что спрашивать</label><div class="chips">${qzCatChips()}</div></div>
-    <div class="flt" style="margin-top:14px"><label>Типы вопросов</label><div class="chips">${QZ_KINDS.map(([k,n])=>{const dis=(QZ_NEEDKEY.has(k)&&!hasKey)||(k==="duel"&&R.length<2);return `<button class="chip ${on.has(k)?"on":""}" data-qzt="${k}" ${dis?`disabled title="${QZ_NEEDKEY.has(k)?"нужен ключ TMDB":"нужны два оценщика"}"`:""}>${n}</button>`}).join("")}</div></div>
-    <div class="flt" style="margin-top:14px"><label>Вопросов в раунде</label>${segHTML("qzLen",[["5","5"],["10","10"],["20","20"]],String(UI.qzLen||"10"))}</div>
-    <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-qzstart ${need?"disabled":""} style="padding:10px 26px;font-size:16px">▶ Начать</button>${need?`<span class="dim">Нужно хотя бы 6 просмотренных проектов</span>`:log.length?`<span class="dim">Всего ответов в статистике: ${log.length}</span>`:""}</div>
+    <section class="qz-hero"><div class="qz-fan" aria-hidden="true">${qzFan()}</div><div class="qz-hb"><h2>${cur?`Раунд про актёра: ${esc(cur.n)}`:own?"Ваш набор вопросов":"Всё подряд"}</h2><p>${need?"Отметьте хотя бы 6 просмотренных проектов":`Вопросы по ${pool.length} просмотренным ${plural(pool.length,"проекту","проектам","проектам")}`}</p>
+      <div class="qz-set2"><div><label>Кто играет</label>${segHTML("qzWho",[["turn","По очереди"],...R.map(n=>[n,esc(n)])],R.includes(UI.qzWho)?UI.qzWho:"turn")}</div><div><label>Вопросов</label>${segHTML("qzLen",[["5","5"],["10","10"],["20","20"]],String(UI.qzLen||"10"))}</div><div><label>Время на ответ</label>${segHTML("qzTimer",[["0","Нет"],["30","30 с"],["15","15 с"]],String(UI.qzTimer===undefined?30:UI.qzTimer))}</div></div>
+      <button class="btn pri qz-go" data-qzstart="own" ${need?"disabled":""}>▶ Играть</button></div></section>
+    <h3 class="qz-hd">Особые режимы</h3><div class="qz-modes runs">${runs}</div>
+    <h3 class="qz-hd">Раунд на одну тему</h3><div class="qz-modes">${modes}</div>
+    <details class="panel qz-more" data-qzmore ${UI.qzOpen?"open":""}><summary><b>Настроить свой набор</b><span>${cur?`только ${esc(cur.n)}`:`${on.size} ${plural(on.size,"тип","типа","типов")} вопросов · ${pool.length} ${plural(pool.length,"проект","проекта","проектов")}`}</span></summary>
+      ${qzActorPickHTML(hasKey)}
+      <div class="flt" style="margin-top:14px"><label>Что спрашивать</label><div class="chips">${qzCatChips()}</div></div>
+      <div class="flt" style="margin-top:14px"><label>Типы вопросов</label><div class="chips">${QZ_KINDS.map(([k,n])=>`<button class="chip ${on.has(k)?"on":""}" data-qzt="${k}" ${qzKindOk(k)?"":`disabled title="${QZ_NEEDKEY.has(k)&&!hasKey?"нужен ключ TMDB":k==="duel"?"нужны два оценщика":"сначала отметьте любимых актёров"}"`}>${n}</button>`).join("")}</div></div></details>
   </div>${qzSideHTML()}</div>`;
 }
+document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.qzmore!==undefined&&!!UI.qzOpen!==e.target.open){UI.qzOpen=e.target.open;saveUI()}},true);
 /* игра — ответы подряд без перерыва больше 20 минут */
 function qzGames(){
   const L=(DB.quizLog||[]).slice().sort((a,b)=>a.t-b.t),G=[];
@@ -4435,43 +4559,63 @@ function qzGames(){
 }
 /* правая колонка на компьютере: счёт, последние игры и ошибки */
 function qzSideHTML(){
-  if(wPhone.matches)return"";
   const L=DB.quizLog||[],R=DB.raters;
-  if(!L.length)return `<aside class="qz-side"><div class="panel"><h3>Счёт</h3><p class="dim" style="margin:6px 0 0">После первой игры здесь появятся счёт, последние игры и вопросы, на которых вы ошиблись.</p></div></aside>`;
+  if(!L.length)return wPhone.matches?"":`<aside class="qz-side"><div class="panel"><h3>Счёт</h3><p class="dim" style="margin:6px 0 0">После первой игры здесь появятся счёт, последние игры и вопросы, на которых вы ошиблись.</p></div></aside>`;
   const S=qzStatsData(),pr=R.map(n=>S[n].all?S[n].ok/S[n].all:-1),mx=Math.max(...pr),lead=pr.filter(x=>x===mx).length===1?pr.indexOf(mx):-1;
-  const miss=[],seen=new Set();for(const e of L.slice().sort((a,b)=>b.t-a.t)){if(e.ok||seen.has(e.i))continue;seen.add(e.i);miss.push(e);if(miss.length===5)break}
+  const miss=R.flatMap(n=>qzMistakes(n)).sort((a,b)=>b.t-a.t).slice(0,5);
   return `<aside class="qz-side">
-    <div class="panel"><h3>Счёт</h3><div class="qs-row">${R.map((n,i)=>{const s=S[n],p=s.all?pc(s.ok,s.all):0;return `<div class="qs-p"><span class="c${i}">${esc(n)}${i===lead&&R.length>1?` <small>впереди</small>`:""}</span><b>${s.all?p+"%":"—"}</b><div class="qbar c${i}"><i style="width:${p}%"></i></div><small class="dim">${s.ok} из ${s.all} · лучшая серия ${s.best}</small></div>`}).join("")}</div></div>
+    <div class="panel"><h3>Счёт</h3><div class="qs-row">${R.map((n,i)=>{const s=S[n],p=s.all?pc(s.ok,s.all):0;return `<div class="qs-p"><span class="c${i}">${esc(n)}${i===lead&&R.length>1?` <small>впереди</small>`:""}</span><b>${s.all?p+"%":"—"}</b><div class="qbar c${i}"><i style="width:${p}%"></i></div><small class="dim">${s.ok} из ${s.all} · лучшая серия ${s.best}</small></div>`}).join("")}</div></div>${wPhone.matches?"</aside>":`
     <div class="panel"><h3>Последние игры</h3><div class="qs-g">${qzGames().slice(0,5).map(g=>`<div><span class="dim">${esc(new Date(g.t0).toLocaleDateString("ru-RU",{day:"numeric",month:"short"}).replace(".",""))}</span><span>${g.all} ${plural(g.all,"вопрос","вопроса","вопросов")}</span><span>${R.filter(n=>g.by[n]).map(n=>`${esc(n)} <b>${g.by[n].ok}/${g.by[n].all}</b>`).join(" · ")}</span></div>`).join("")}</div></div>
-    ${miss.length?`<div class="panel"><h3>Где ошибались</h3><div class="qs-m">${miss.map(e=>{const it=itemById(e.i),k=(QZ_KINDS.find(k=>k[0]===e.k)||[])[1]||"";return `<div${it?` data-open="${esc(it.id)}"`:""}><b>${esc(e.n)}</b><small class="dim">${esc(e.w)}${k?" · "+k:""}</small></div>`}).join("")}</div></div>`:""}
-  </aside>`;
+    ${miss.length?`<div class="panel"><h3>Неисправленные ошибки</h3><div class="qs-m">${miss.map(e=>{const it=itemById(e.i),k=(QZ_KINDS.find(k=>k[0]===e.k)||[])[1]||"";return `<div${it?` data-open="${esc(it.id)}"`:""}><b>${esc(e.n)}</b><small class="dim">${esc(e.w)}${k?" · "+k:""}</small></div>`}).join("")}</div></div>`:""}
+  </aside>`}`;
 }
-function qzScoreStrip(){
-  return `<div class="qz-sc">${qzScore().map(s=>`<span class="${QZ.ans&&QZ.ans.who===s.n?"hot":""}"><b>${esc(s.n)}</b> ${s.ok}/${s.all}</span>`).join("")}</div>`;
+/* шапка игры: чей ход, очки, ход раунда */
+function qzHeadHTML(){
+  const R=DB.raters,sc=qzScore(),rm=qzIsRun(),two=qzPlayers().length>1,who=QZ.ans?QZ.ans.who:qzPlayer(),cur=QZ.res.length-(QZ.ans?1:0);
+  return `<header class="qz-h"><div class="qz-ps">${sc.filter(s=>two||s.n===who).map(s=>{const i=R.indexOf(s.n),st=qzRun(s.n);return `<div class="qz-p c${i}${s.n===who?" on":""}"${s.n===who?' aria-current="true"':""}><i>${esc(s.n.slice(0,1))}</i><span><b>${esc(s.n)}</b><small>${st>1&&!rm?`серия ${st}`:s.n===who?(QZ.ans?"ответ":QZ.state==="pass"?"готовится":rm?"играет":"ходит"):rm?(s.all?"закончил ход":"ждёт"):`${s.ok} из ${s.all}`}</small></span><em>${rm?s.ok:s.pts}</em></div>`}).join("")}</div>
+    <button class="btn icon ghost" data-qzend title="Закончить раунд" aria-label="Закончить раунд">✕</button></header>
+    ${rm?"":`<div class="qz-segs" role="img" aria-label="Вопрос ${Math.min(cur+1,QZ.n)} из ${QZ.n}">${Array.from({length:QZ.n},(_,k)=>{const x=QZ.res[k];return `<i class="${x?(x.ok?"ok":"bad"):k===cur?"cur":""}"></i>`}).join("")}</div>`}${qzTimeHTML()}`;
+}
+function qzTimeHTML(){
+  if(QZ.state!=="q")return"";const[a,all]=qzClock();if(!all)return"";
+  return `<div class="qz-time${a<=(all>30000?10000:5000)?" low":""}" role="timer" aria-label="Осталось секунд"><i style="transform:scaleX(${(a/all).toFixed(3)})"></i><b>${Math.ceil(a/1000)}</b></div>`;
+}
+/* экран перед забегом */
+function qzPassHTML(){
+  const w=qzPlayer(),m=qzMode(),rec=qzRecord(w,m[0]),prev=QZ.pi?qzScore().find(s=>s.n===QZ.turn[QZ.pi-1]):null,bl=m[0]==="blitz";
+  return `<div class="qz-play noimg">${qzHeadHTML()}<div class="qz-pass"><p>${m[1]}</p><h2>${QZ.turn.length>1?(QZ.pi?"Теперь ":"Начинает ")+esc(w):esc(w)+", готовы?"}</h2>
+    <p>${bl?"60 секунд. Ошибка отнимает 3 секунды, следующий вопрос появляется сам.":"Играете до первой ошибки. Есть три подсказки на весь забег."}</p>
+    <p class="dim">${[prev?`${esc(prev.n)}: ${prev.ok} верно`:"",rec?`рекорд — ${rec}`:""].filter(Boolean).join(" · ")}</p>
+    <button class="btn pri qz-go" data-qzgo>▶ Поехали</button></div></div>`;
 }
 function qzQuestionHTML(){
-  const q=QZ.q,a=QZ.ans,i=QZ.res.length-(a?1:0),who=a?a.who:qzPlayer();
+  const q=QZ.q,a=QZ.ans,it=q.it,i=QZ.res.length-(a?1:0);
   const kindName=(QZ_KINDS.find(k=>k[0]===q.kind)||[])[1]||"";
-  const imgBox=q.img?`<div class="qz-img${q.wide?" wide":""}${q.small?" small":""}"><img src="${esc(q.img)}" alt="" onerror="this.parentNode.classList.add('bad')"></div>`:"";
-  const it=q.it;
-  const reveal=a?`<div class="qz-rev ${a.ok?"ok":"bad"}"><div class="qz-rp">${(q.revImg||it.poster)?`<img src="${esc(q.revImg||it.poster)}" alt="">`:""}</div><div><b>${a.ok?"✓ Верно!":"✗ Не угадали"}</b><div>${q.revTitle?esc(q.revTitle):`«${esc(it.title)}» · ${it.year||"—"} · ${esc(it.type)}`}</div>${q.duel?`<div class="dim">${DB.raters.map(n=>esc(n)+" — "+f1(itemScore(it,n))).join(" · ")}</div>`:`<div class="dim">${esc(q.revSub!==undefined?q.revSub:(it.genres||[]).join(", "))}</div>`}</div></div>
-      <div style="display:flex;gap:10px;margin-top:14px"><button class="btn pri" data-qznext>${QZ.res.length>=QZ.n?"Итоги →":"Дальше →"} <small class="dim">Enter</small></button></div>`:"";
-  return `<div class="qz">
-    <div class="qz-top"><span class="qz-kind">${kindName}</span><span>Вопрос <b>${i+1}</b> из ${QZ.n}</span><span class="qz-who">Отвечает: <b>${esc(who)}</b></span>${qzScoreStrip()}<div class="sp"></div><button class="btn sm ghost" data-qzend>Закончить раунд</button></div>
-    <div class="qz-prog"><i style="width:${(QZ.res.length/QZ.n*100).toFixed(1)}%"></i></div>
-    <div class="qz-body${q.wide?" wide":""}">${imgBox}
-      <div class="qz-main"><h2>${esc(q.prompt)}</h2>${q.text?`<blockquote class="qz-text">${esc(q.text)}</blockquote>`:""}
-        <div class="qz-opts">${q.opts.map((o,k)=>{const cls=!a?"":o.ok?" right":k===a.i?" wrong":" dim";return `<button class="qzo${cls}" data-qzopt="${k}" ${a?"disabled":""}><kbd>${k+1}</kbd><span>${esc(o.label)}</span></button>`}).join("")}</div>
-        ${reveal}</div></div></div>`;
+  /* фон не должен подсказывать: пока нет ответа, берём только то, что уже есть в вопросе */
+  const bg=q.wide||q.blur?q.img:a||q.prompt.includes(it.title)?it.poster:"";
+  const blur=q.blur&&!a;
+  const img=q.img?`<div class="qz-fig"><div class="qz-img${blur?" blur":q.blur?" opened":""}"${blur?` style="--bl:${QZ_BLUR[qzStage()]}"`:""}><img src="${esc(q.img)}" alt="" onload="QZ.ready=true;this.parentNode.style.aspectRatio=Math.max(.6,Math.min(1.9,this.naturalWidth/this.naturalHeight))" onerror="this.closest('.qz-fig').classList.add('bad')"></div></div>`:"";
+  const sub=q.duel?DB.raters.map(n=>esc(n)+" — "+f1(itemScore(it,n))).join(" · "):esc(q.revSub!==undefined?q.revSub:[it.year,(it.genres||[]).slice(0,3).join(", ")].filter(Boolean).join(" · "));
+  const thumb=q.revImg||(q.img===it.poster?"":it.poster);
+  const foot=a?`<div class="qz-rev ${a.ok?"ok":"bad"}" role="status">${thumb?`<img src="${esc(thumb)}" alt="" onerror="this.remove()">`:""}<div><b>${a.ok?`Верно, +${a.pts}`:a.late?"Время вышло":"Не угадали"}</b>${a.add?`<em class="qz-keys">${a.add}</em>`:""}<span>${q.revTitle?esc(q.revTitle):`«${esc(it.title)}»`}</span><small>${sub}</small></div></div>
+      ${QZ.preset==="blitz"?"":`<button class="btn pri" data-qznext>${QZ.preset==="surv"?(a.ok?"Дальше":"Закончить"):QZ.res.length>=QZ.n?"Итоги":"Дальше"} →</button>`}`
+    :`<div class="qz-hints">${qzHintsLeft()>0?`${qzCanCut()?`<button type="button" class="btn sm" data-qzhint="cut" title="Убрать два неверных варианта">Убрать два <small>−${QZ_CUT}</small></button>`:""}${qzCanTip()?`<button type="button" class="btn sm" data-qzhint="tip" title="Показать год и жанры">Подсказка <small>−${QZ_TIP}</small></button>`:""}${qzCanCut()||qzCanTip()?`<span class="dim qz-keys">осталось ${qzHintsLeft()}</span>`:""}`:""}</div>
+      <p class="dim">${QZ.preset==="blitz"?`<span class="qz-keys">Клавиши 1–${q.opts.length}</span>`:`<span class="qz-keys">Верный ответ: </span>+<b id="qzPts">${qzPts()}</b>`}</p>`;
+  return `<div class="qz-play${q.wide?" wide":""}${q.img?"":" noimg"}">${bg?`<img class="qz-bg" src="${esc(bg)}" alt="" onerror="this.remove()">`:""}
+    ${qzHeadHTML()}
+    <div class="qz-st">${img}<div class="qz-main"><div class="qz-kind">${kindName}<span>${qzIsRun()?`вопрос ${QZ.res.filter(x=>x.who===qzPlayer()).length+(a?0:1)}`:`${i+1} из ${QZ.n}`}</span></div><h2>${esc(q.prompt)}</h2>${QZ.tip?`<p class="qz-tip">${esc([it.year,(it.genres||[]).slice(0,3).join(", ")].filter(Boolean).join(" · "))}</p>`:""}${q.text?`<blockquote class="qz-text">${esc(q.text)}</blockquote>`:""}
+      <div class="qz-opts">${q.opts.map((o,k)=>{const cut=QZ.cut&&QZ.cut.includes(k),cls=!a?(cut?" cut":""):o.ok?" right":k===a.i?" wrong":" dim";return `<button class="qzo${cls}" data-qzopt="${k}" ${a||cut?"disabled":""}><kbd>${k+1}</kbd><span>${esc(o.label)}</span></button>`}).join("")}</div></div></div>
+    <footer class="qz-f">${foot}</footer></div>`;
 }
 function qzDoneHTML(){
-  const sc=qzScore().filter(s=>s.all),top=Math.max(0,...sc.map(s=>s.ok)),win=sc.filter(s=>s.ok===top);
-  const miss=QZ.res.filter(x=>!x.ok),total=QZ.res.length;
-  return `<div class="panel qz-done"><h2>Раунд окончен</h2>
-    <div class="qz-res">${sc.map(s=>`<div class="qz-rc ${sc.length>1&&win.length===1&&win[0].n===s.n?"win":""}"><b>${esc(s.n)}</b><span class="big">${s.ok}<small>/${s.all}</small></span><div class="qbar"><i style="width:${s.all?s.ok/s.all*100:0}%"></i></div></div>`).join("")}</div>
-    <p class="muted" style="text-align:center;margin:10px 0 0">${sc.length>1?(win.length===1?`🏆 Победил ${esc(win[0].n)}!`:"🤝 Ничья!"):""} Всего верных ответов: ${QZ.res.filter(x=>x.ok).length} из ${total}.</p>
-    ${miss.length?`<p class="muted" style="margin:16px 0 6px">Где ошиблись:</p><div class="chips">${miss.map(m=>`<span class="tag">${esc(m.n)} · ${esc(m.who)}</span>`).join("")}</div>`:""}
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;justify-content:center"><button class="btn pri" data-qzstart>↻ Сыграть ещё</button><button class="btn" data-qzend>Настройки</button><button class="btn ghost" data-ui-go="stats">📊 Статистика</button></div></div>`;
+  const sc=qzScore().filter(s=>s.all),rm=qzIsRun(),val=s=>rm?s.ok:s.pts,top=Math.max(0,...sc.map(val)),win=sc.filter(s=>val(s)===top),R=DB.raters;
+  const miss=QZ.res.filter(x=>!x.ok),total=QZ.res.length,okN=total-miss.length,best=n=>{let c=0,b=0;for(const x of QZ.res)if(x.who===n){c=x.ok?c+1:0;b=Math.max(b,c)}return b};
+  const verdict=sc.length>1?(win.length===1?`🏆 Победа: ${esc(win[0].n)}`:"Ничья"):okN===total?"🏆 Без единой ошибки":rm?`${okN} ${plural(okN,"верный ответ","верных ответа","верных ответов")}`:`${okN} из ${total}`;
+  const md=qzMode(),isRec=s=>rm&&s.ok>0&&s.ok>qzRecord(s.n,QZ.preset,QZ.runs[s.n]);
+  return `<div class="qz-fin"><section class="qz-hero fin" id="qzShot"><div class="qz-hb"><p>${md?md[1]+" · ":""}${total} ${plural(total,"вопрос","вопроса","вопросов")}, верно ${okN}</p><h2>${verdict}</h2>
+    <div class="qz-res">${sc.map(s=>`<div class="qz-rc c${R.indexOf(s.n)}${sc.length>1&&win.length===1&&win[0]===s?" win":""}"><span>${esc(s.n)}</span><b>${val(s)}</b><small>${rm?plural(s.ok,"верный","верных","верных"):plural(s.pts,"очко","очка","очков")}</small><div class="qbar"><i style="width:${s.all?s.ok/s.all*100:0}%"></i></div><small>${rm?`${isRec(s)?"новый рекорд!":`рекорд ${qzRecord(s.n,QZ.preset)}`} · ${s.pts} ${plural(s.pts,"очко","очка","очков")}`:`${s.ok} из ${s.all} верно · лучшая серия ${best(s.n)}`}</small></div>`).join("")}</div></div></section>
+    <div class="qz-act"><button class="btn pri" data-qzstart>↻ Сыграть ещё</button><button class="btn" data-qzend>Другой режим</button><button class="btn" data-ui-go="stats">📊 Статистика</button><button class="btn icon" data-shot="#qzShot" data-shot-title="Викторина" title="Скопировать картинкой" aria-label="Скопировать картинкой"><i class="ico ico-cam"></i></button></div>
+    ${miss.length?`<h3 class="qz-hd">Разбор ошибок <small class="dim">${miss.length}</small></h3><div class="qz-miss">${miss.map(m=>{const it=itemById(m.id);return `<div${it?` data-open="${esc(it.id)}"`:""}><div class="mini">${it?posterHTML(it,false):""}</div><div><small>${esc(m.p)}</small><b>${esc(m.right)}</b><span>${esc(m.who)}: <s>${esc(m.mine)}</s></span></div></div>`}).join("")}</div>`:""}</div>`;
 }
 function qzPaint(){const el=document.getElementById("qzBox");if(el)el.innerHTML=qzHTML()}
 
@@ -4516,7 +4660,7 @@ function qzStatsHTML(){
   const L=DB.quizLog||[],R=DB.raters;
   if(!L.length)return `<div class="empty">Статистика появится после первого раунда. Сыграйте — и здесь будет видно, кто лучше знает фильмы, жанры и проекты.</div>`;
   const S=qzStatsData();
-  const kpi=`<div class="qz-kpis">${R.map((n,i)=>{const s=S[n];return `<div class="panel qk"><h3 class="c${i}">${esc(n)}</h3><div class="big">${s.all?pc(s.ok,s.all)+"%":"—"}</div><div class="dim">${s.ok} верно из ${s.all}</div><div class="qbar c${i}"><i style="width:${s.all?pc(s.ok,s.all):0}%"></i></div><div class="dim" style="margin-top:8px">Лучшая серия: <b>${s.best}</b> подряд</div></div>`}).join("")}</div>`;
+  const kpi=`<div class="qz-kpis">${R.map((n,i)=>{const s=S[n];return `<div class="panel qk"><h3 class="c${i}">${esc(n)}</h3><div class="big">${s.all?pc(s.ok,s.all)+"%":"—"}</div><div class="dim">${s.ok} верно из ${s.all}</div><div class="qbar c${i}"><i style="width:${s.all?pc(s.ok,s.all):0}%"></i></div><div class="dim" style="margin-top:8px">Лучшая серия: <b>${s.best}</b> подряд</div>${[["surv","До первой ошибки"],["blitz","Блиц"]].map(([m,t])=>[t,qzRecord(n,m)]).filter(x=>x[1]).map(([t,v])=>`<div class="dim">${t}: рекорд <b>${v}</b></div>`).join("")}</div>`}).join("")}</div>`;
   const kinds=QZ_KINDS.filter(k=>R.some(n=>S[n].kind[k[0]]));
   const kindT=`<div class="panel"><h3>По типам вопросов</h3><div class="tbl-wrap"><table class="t qz-t"><thead><tr><th>Тип</th>${R.map(n=>`<th>${esc(n)}</th>`).join("")}</tr></thead><tbody>${kinds.map(k=>`<tr><td>${k[1]}</td>${R.map((n,i)=>qzCell(S[n].kind[k[0]],i)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
   const catAgg=(n,k)=>Object.entries(S[n].type).reduce((a,[ty,o])=>{if(qzCatOf(ty)===k){a.all+=o.all;a.ok+=o.ok}return a},{all:0,ok:0});
@@ -4548,20 +4692,23 @@ document.addEventListener("keydown",e=>{
   if(UI.tab!=="quiz"||UI.qzSub==="stats"||e.ctrlKey||e.metaKey||e.altKey)return;
   if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||"")))return;
   if(document.querySelector("dialog[open]"))return;
+  if(QZ.state==="pass"&&e.key==="Enter"){qzGo();e.preventDefault();return}
   if(QZ.state==="q"&&!QZ.ans&&/^[1-6]$/.test(e.key)){qzAnswer(+e.key-1);e.preventDefault()}
-  else if(QZ.state==="q"&&QZ.ans&&(e.key==="Enter"||e.key==="ArrowRight")){qzNext();e.preventDefault()}
+  else if(QZ.state==="q"&&QZ.ans&&QZ.preset!=="blitz"&&(e.key==="Enter"||e.key==="ArrowRight")){qzNext();e.preventDefault()}
 });
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-qzstart],[data-qzopt],[data-qznext],[data-qzt],[data-qzc],[data-qzend],[data-qzreset],[data-ui-go]");
+  const t=e.target.closest("[data-qzgo],[data-qzhint],[data-qzstart],[data-qzopt],[data-qznext],[data-qzt],[data-qzc],[data-qzend],[data-qzreset],[data-ui-go]");
   if(!t)return;
   e.stopPropagation();e.preventDefault();
   const d=t.dataset;
-  if(d.qzstart!==undefined){qzStart();return}
+  if(d.qzstart!==undefined){if(d.qzstart==="own")QZ.preset=null;else if(d.qzstart)QZ.preset=d.qzstart;qzStart();return}
+  if(d.qzgo!==undefined){qzGo();return}
+  if(d.qzhint){qzHint(d.qzhint);return}
   if(d.qzopt!==undefined){qzAnswer(+d.qzopt);return}
   if(d.qznext!==undefined){qzNext();return}
   if(d.qzc){const cur=qzCatsOn();if(d.qzc==="*"){QZ_CATS.forEach(c=>{if(qzAllWatched().some(i=>qzCatOf(i.type)===c[0]))cur.add(c[0])})}else if(cur.has(d.qzc)){if(cur.size>1)cur.delete(d.qzc)}else cur.add(d.qzc);UI.qzCats=[...cur];saveUI();render();return}
   if(d.qzt){const cur=new Set(Array.isArray(UI.qzTypes)?UI.qzTypes:QZ_KINDS.map(k=>k[0]));if(cur.has(d.qzt))cur.delete(d.qzt);else cur.add(d.qzt);UI.qzTypes=[...cur];saveUI();render();return}
-  if(d.qzend!==undefined){if(QZ.state==="q"&&QZ.res.length)QZ.state="done";else QZ.state="idle";qzPaint();return}
+  if(d.qzend!==undefined){QZ.tok++;if(["q","pass","loading"].includes(QZ.state)&&QZ.res.length)QZ.state="done";else{QZ.state="idle";QZ.preset=null}scrollTo(0,0);qzPaint();return}
   if(d.qzreset!==undefined){if(confirm("Удалить всю статистику викторины (у обоих)?")){DB.quizLog=[];save();render()}return}
   if(d.uiGo){UI.qzSub="stats";saveUI();render()}
 },true);
