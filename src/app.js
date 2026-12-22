@@ -840,18 +840,29 @@ function wViewBtns(){return `<button class="hide-sc-btn${UI.hideScores?" on":""}
       ${UI.view!=="list"?`<button class="hide-sc-btn${UI.reorder?" on":""}" id="reorderBtn" title="${UI.reorder?"Готово":"Переставить карточки"}" aria-label="${UI.reorder?"Готово":"Переставить карточки"}"><i class="ico ico-move"></i></button>`:""}`}
 const wModeSeg=()=>segHTML("mode",[["whole","Сериалы целиком"],["seasons","По сезонам"]],UI.mode);
 const wViewSeg=()=>segHTML("view",[["cards","Карточки","С постерами"],["posters","Постеры","Только постеры"],["list","Список","Таблица"]],UI.view);
+/* сводка по тому, что сейчас показано */
+function wStatText(st){
+  const mins=st.list.filter(e=>e.season==null).reduce((s,e)=>s+watchedMinutes(e.it),0);
+  return `средняя <b>${f2(avg(st.list.map(st.sc).filter(isNum)))}</b> ${DB.raters.map(n=>`· ${esc(n)} <b>${f2(avg(st.list.map(e=>e.per[n])))}</b>`).join(" ")}${mins?` · ≈ ${hoursStr(mins)}`:""}`;
+}
 function wHeaderHTML(st){
-  return `<div class="ptitle"><div><h1>Просмотрено</h1><p>${st.all.length} ${plural(st.all.length,"запись","записи","записей")} · оценки ${DB.raters.map(esc).join(" и ")}</p></div>
-    ${wPhone.matches?"":`<div class="row">${wModeSeg()}${wViewSeg()}${wViewBtns()}</div>`}</div>`;
+  const n=st.all.length,rec=plural(n,"запись","записи","записей");
+  if(wPhone.matches)return `<div class="ptitle"><div><h1>Просмотрено</h1><p>${n} ${rec} · оценки ${DB.raters.map(esc).join(" и ")}</p></div></div>`;
+  return `<div class="ptitle whead"><div><h1>Просмотрено</h1><p class="wsum">${st.list.length===n?`<b>${n}</b> ${rec}`:`Показано <b>${st.list.length}</b> из ${n}`} · ${wStatText(st)}</p></div>
+    <div class="row">${wModeSeg()}${wViewSeg()}${wViewBtns()}<button class="btn pri" id="wAdd">＋ Добавить</button></div></div>`;
+}
+function wTypeChips(st){
+  const tp={};st.all.forEach(e=>tp[e.it.type]=(tp[e.it.type]||0)+1);
+  return `<div class="chips" data-ui="type">${chipHTML("all","Все",UI.type==="all",st.all.length)}${DB.types.filter(t=>tp[t]).map(t=>chipHTML(t,esc(t),UI.type===t,tp[t])).join("")}</div>`;
 }
 function wFiltersHTML(st){
   if(UI.aw)finKick("awards");
-  const sc=st.sc,typesPresent={};st.all.forEach(e=>typesPresent[e.it.type]=(typesPresent[e.it.type]||0)+1);
+  const sc=st.sc;
   const genres=[...new Set(DB.items.flatMap(i=>i.genres))].sort(cmpRu);
   const bc={};BUCKETS.forEach(b=>bc[b.k]=st.all.filter(e=>{if(UI.type!=="all"&&e.it.type!==UI.type)return false;if(!comicsMatch(e,UI.comics))return false;const v=sc(e);return isNum(v)&&b.f(v)}).length);
-  UI.bucket=null;const n=wActiveFilters(),tags=allTags();
+  UI.bucket=null;const tags=allTags();
   return `<div class="panel fpanel ${UI.fopen?"open":""}" id="fPanel">
-    ${fltHTML("Тип контента",`<div class="chips" data-ui="type">${chipHTML("all","Все",UI.type==="all",st.all.length)}${DB.types.filter(t=>typesPresent[t]).map(t=>chipHTML(t,esc(t),UI.type===t,typesPresent[t])).join("")}</div>`)}
+    ${wPhone.matches?fltHTML("Тип контента",wTypeChips(st)):""}
     ${fltHTML("Кинокомиксы",selectHTML("comics",[["all","Все"],["any","Только кинокомиксы"],["marvel","Marvel (все)"],["MCU","Marvel · MCU"],["CLASSIC","Marvel · Классика"],["XMEN","Marvel · Люди Икс"],["DC","DC"],["none","Без кинокомиксов"]],UI.comics))}
     ${DB.raters.length>1?fltHTML("Кто смотрел",segHTML("wby",[["all","Все"],["tog","Вместе"],...DB.raters.map(r=>["o:"+r,"Только "+esc(r)])],UI.wby||"all")):""}
     ${fltHTML("Чей топ",segHTML("rater",[["all","Общий"],...DB.raters.map(r=>[r,esc(r)])],UI.rater))}
@@ -860,19 +871,19 @@ function wFiltersHTML(st){
     ${fltHTML("Оскар",selectHTML("aw",[["","Любые"],["win","Лауреаты (есть Оскар)"],["nom","Номинанты (в т.ч. лауреаты)"],["none","Без Оскара"]],UI.aw||""))}
     ${UI.aw?finBannerHTML("awards"):""}
     ${tags.length?fltHTML("Тег",selectHTML("tag",[["","Любой"],...tags.map(([t,c])=>[t,`#${esc(t)} (${c})`])],UI.tag)):""}
+    ${wPhone.matches?"":fltHTML("Группировка",selectHTML("group",GROUPS,UI.group||"none"))}
+    ${wPhone.matches||UI.view==="list"?"":fltHTML("Размер карточек",gridSizerHTML())}
   </div>`;
 }
 function wToolbarHTML(st){
   finKick(UI.sort);
-  const scores=st.list.map(st.sc).filter(isNum),mins=st.list.filter(e=>e.season==null).reduce((s,e)=>s+watchedMinutes(e.it),0);
-  const rAvg=n=>avg(st.list.map(e=>e.per[n]));
   const sortOpts=[["order","По порядку просмотра"],["score",st.rater?"По оценке: "+esc(st.rater):"По итоговой оценке"],["title","По названию"],["year","По году выхода"],["mcu","Хронология Marvel"],["diff","По расхождению оценок"],["world","Мы выше мира ↔ ниже"],["budget","💰 По бюджету"],["revenue","💵 По кассовым сборам"],["awards","🏆 По наградам (Оскар)"]];
   const search=`<div class="search"><input class="inp" id="q" placeholder="Поиск по названию" value="${esc(UI.q)}"></div>`,
     sort=`${selectHTML("sort",sortOpts,UI.sort)}
     <button class="btn icon" id="dirBtn" title="Направление сортировки" aria-label="Направление сортировки">${UI.dir>0?"↑":"↓"}</button>`,
     group=selectHTML("group",GROUPS,UI.group||"none"),
     shot=`<button class="btn sm" data-shot="#wlist" data-shot-title="Просмотрено${st.rater?" · топ "+esc(st.rater):""}${UI.type!=="all"?" · "+esc(UI.type):""}${UI.tag?" · #"+esc(UI.tag):""}" title="Скопировать список картинкой"><i class="ico ico-cam"></i> Картинкой</button>`,
-    stat=`<span class="muted" style="font-size:13.5px">Показано <b>${st.list.length}</b> · средняя <b>${f2(avg(scores))}</b> ${DB.raters.map(n=>`· ${esc(n)} <b>${f2(rAvg(n))}</b>`).join(" ")}${mins?` · ≈ ${hoursStr(mins)}`:""}</span>`;
+    stat=`<span class="muted" style="font-size:13.5px">Показано <b>${st.list.length}</b> · ${wStatText(st)}</span>`;
   if(wPhone.matches){const n=wActiveFilters();
     return `<div class="wbar">${search}<button class="btn wb${UI.fopen?" on":""}" id="fBtn" aria-expanded="${!!UI.fopen}" aria-controls="fPanel">Фильтры${n?` <span class="nb">${n}</span>`:""}</button><button class="btn wb${UI.vopen?" on":""}" id="vBtn" aria-expanded="${!!UI.vopen}" aria-controls="vPanel">Вид</button></div>
     ${UI.fopen?wFiltersHTML(st):""}
@@ -884,15 +895,16 @@ function wToolbarHTML(st){
       ${UI.view!=="list"?fltHTML("Размер карточек",gridSizerHTML()):""}
       <div class="row wtools">${wViewBtns()}${shot}</div></div>`:""}
     <div class="wstat">${stat}${wHasFilters()?`<button class="btn ghost sm" id="resetF">✕ Сбросить фильтры</button>`:""}</div>`}
-  return `<div class="toolbar">
+  const n=wActiveFilters()-(UI.type!=="all"?1:0)+(UI.tag?1:0)+(UI.group&&UI.group!=="none"?1:0);
+  return `<div class="toolbar wtb">
     ${search}
+    <button class="btn${UI.fopen?" on":""}" id="fBtn" aria-expanded="${!!UI.fopen}" aria-controls="fPanel" title="Фильтры, группировка и размер карточек">Фильтры${n?` <span class="nb">${n}</span>`:""}</button>
+    ${wTypeChips(st)}
+    ${wHasFilters()?`<button class="btn icon ghost" id="resetF" title="Сбросить фильтры" aria-label="Сбросить фильтры">✕</button>`:""}
     ${sort}
-    ${group}
-    ${wHasFilters()?`<button class="btn ghost sm" id="resetF">✕ Сбросить фильтры</button>`:""}
-    <div class="sp"></div>
-    ${shot}
-    ${stat}
-  </div>`;
+    ${shot.replace("btn sm","btn icon").replace("</i> Картинкой","</i>").replace('title="','aria-label="Скопировать список картинкой" title="')}
+  </div>
+  ${UI.fopen?wFiltersHTML(st):""}`;
 }
 function vWatched(){
   const st=watchedState();
@@ -902,10 +914,8 @@ function vWatched(){
   else body=groupedHTML(st);
   return `${wHeaderHTML(st)}
   ${UI.reorder?`<div class="reorder-bar"><span>Перетащите карточку на новое место${matchMedia("(pointer:coarse)").matches?", взявшись за значок ⠿":""}. Порядок сохраняется сразу после отпускания.</span><button class="btn sm pri" id="reorderDone">Готово</button></div>`:`${contHTML()}`}
-  ${wPhone.matches?"":wFiltersHTML(st)}
   ${wToolbarHTML(st)}
   ${finBannerHTML(UI.sort)}
-  ${UI.view!=="list"&&!wPhone.matches?gridSizerHTML():""}
   <div id="wlist">${body}</div>`;
 }
 
@@ -4690,6 +4700,7 @@ function bindView(){
   $$("[data-uis]",v).forEach(s=>s.addEventListener("change",()=>{const k=s.dataset.uis;if(k==="sort"||k==="group")UI.reorder=false;if(k==="sort"){UI.dir=(s.value==="title"||s.value==="mcu"||s.value==="year")?1:-1}setUI(k,s.value)}));
   const q=$("#q",v);if(q){q.addEventListener("input",()=>{UI.q=q.value;saveUI();clearTimeout(q.t);q.t=setTimeout(()=>{render();const n=$("#q");n.focus();n.setSelectionRange(n.value.length,n.value.length)},180)})}
   $("#fBtn",v)?.addEventListener("click",()=>setUI("fopen",!UI.fopen));
+  $("#wAdd",v)?.addEventListener("click",()=>openEdit(null,{status:"watched",type:"Фильм"}));
   $("#vBtn",v)?.addEventListener("click",()=>setUI("vopen",!UI.vopen));
   $("#dirBtn",v)?.addEventListener("click",()=>setUI("dir",-UI.dir));
   $("#hideScBtn",v)?.addEventListener("click",()=>{UI.hideScores=!UI.hideScores;saveUI();render()});
@@ -6535,6 +6546,10 @@ function gsGo(i){
 /* ============ запуск: кнопки шапки и инициализация ============ */
 $("#cloudBtn").onclick=()=>{location.hash="data";if(UI.tab==="data")render();setTimeout(()=>$("#cloudP")?.scrollIntoView({behavior:"smooth",block:"center"}),60)};
 $("#themeBtn").onclick=(e)=>{e.stopPropagation();toggleThemePicker()};
+/* боковое меню на широком экране: с подписями или только значки (запоминается на этом устройстве) */
+function sbApply(){const w=UI.sbWide!==false;document.body.classList.toggle("sb-wide",w);const b=$("#sbToggle");
+  if(b){const t=w?"Свернуть меню":"Закрепить меню";b.title=t;b.setAttribute("aria-label",t);b.setAttribute("aria-expanded",w);$(".sb-ln",b).textContent=w?"Свернуть":"Закрепить"}}
+$("#sbToggle").onclick=()=>{UI.sbWide=UI.sbWide===false;saveUI();sbApply()};sbApply();
 $("#fabBtn").onclick=()=>openEdit(null,{status:UI.tab==="plan"?"planned":"watched",type:"Фильм"});
 $("#fileImp").onchange=e=>{const f=e.target.files[0];if(f)doImport(f);e.target.value=""};
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.target.matches("input,textarea,select")&&$("#q")){e.preventDefault();$("#q").focus()}});
