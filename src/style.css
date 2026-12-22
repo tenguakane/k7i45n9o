@@ -298,7 +298,7 @@ table.t .num{color:var(--tx3);font-variant-numeric:tabular-nums;width:40px}
 .cphase .st{display:flex;gap:16px;margin-left:auto;font-size:13px;color:var(--tx2);align-items:center;flex-wrap:wrap}
 .cphase .st b{color:var(--tx)}
 .cphase .pbar{width:120px}
-.crow{display:grid;grid-template-columns:44px minmax(0,1fr) 54px 124px 124px 132px;gap:10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.crow{display:grid;grid-template-columns:26px 36px minmax(0,1fr) auto auto auto auto;gap:12px;align-items:center;padding:7px 14px;border-bottom:1px solid var(--line);font-size:14px}
 .crow:last-child{border-bottom:0}
 .crow:hover{background:var(--card2)}
 .crow .n{color:var(--tx3);font-weight:800;font-variant-numeric:tabular-nums}
@@ -627,9 +627,7 @@ dialog.gs[open]{animation:gsIn .15s ease-out both}
   .ser{grid-template-columns:70px 1fr;gap:12px;padding:12px}
   .det{grid-template-columns:1fr}
   .det .poster{max-width:200px}
-  .crow{grid-template-columns:34px 1fr auto;gap:6px 10px}
   .crow .yr,.crow .rs{display:none}
-  .crow .acts{grid-column:2/4;justify-content:flex-start}
   .form .f,.form .f.s2,.form .f.s1,.form .f.s4{grid-column:span 6}
   .form .f.xw{grid-column:span 3}
   .pedit{grid-template-columns:100px 1fr}
@@ -1079,7 +1077,8 @@ html.fox-off .fox-bubble,html.fox-off .fox-spark{display:none!important}
 .rl-go{font-size:16px;padding:10px 26px}
 @media(max-width:560px){.rl-win{grid-template-columns:100px 1fr;gap:12px}.rl-cell{width:96px}}
 /* ===== Лисий год ===== */
-.wr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.wr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px}
+.wr-grid>*{min-width:0}
 .wr-grid .panel:first-child{grid-column:1/-1}
 .wr-svg{width:100%;height:auto;display:block}
 .wr-bar{fill:color-mix(in srgb,var(--acc) 55%,var(--card2));transition:fill .2s}
@@ -1159,7 +1158,7 @@ dialog.wr.hold .wr-bars i.cur b{animation-play-state:paused!important}
 .wr-end{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .wr-slide .btn{border-color:rgba(255,255,255,.4);background:rgba(0,0,0,.25);color:#fff}
 .wr-slide .btn.pri{background:#fff;color:#111;border-color:#fff}
-@media(max-width:560px){dialog.wr{height:calc(100vh - 8px);border-radius:16px}.wr-grid{grid-template-columns:1fr}}
+@media(max-width:560px){dialog.wr{height:calc(100vh - 8px);border-radius:16px}.wr-grid{grid-template-columns:minmax(0,1fr)}}
 /* ===== география ===== */
 .geo-svg{width:100%;height:auto;display:block}
 .geo-svg .gt{cursor:pointer}
@@ -1506,7 +1505,7 @@ table.t tbody tr:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .kpis{gap:12px}
 .kpi{border-radius:var(--r);padding:16px 18px 15px;background:var(--card-g);border-color:color-mix(in srgb,var(--tx) 8%,transparent)}
 .kpi span{font-size:12.5px;color:var(--tx3);font-weight:600}
-.kpi b{font-family:var(--dfont);font-weight:500;font-size:27px;letter-spacing:-.04em;margin-top:6px;line-height:1.15}
+.kpi b{font-family:var(--hfont);font-weight:600;font-size:28px;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:6px;line-height:1.15}
 .kpi em{display:block;margin-top:2px;font-size:12.5px;color:var(--tx3)}
 .sgrid{gap:16px}
 .sbox{border-radius:20px;padding:18px 20px 20px;background:var(--card-g);border-color:color-mix(in srgb,var(--tx) 8%,transparent)}
@@ -1514,12 +1513,12 @@ table.t tbody tr:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .hb{grid-template-columns:112px 1fr 48px;margin:9px 0}
 .hb .tr{height:10px;border-radius:10px;background:color-mix(in srgb,var(--tx) 7%,transparent)}
 .hb .tr i{border-radius:10px}
-.hb b{font-family:var(--dfont);font-weight:500;font-size:12.5px;letter-spacing:-.02em}
+.hb b{font-family:var(--hfont);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
 .lst .r{border-radius:12px;padding:7px 8px}
 .lst .r:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
 .thero{border-radius:24px;padding:28px;border-color:color-mix(in srgb,var(--tx) 8%,transparent)}
-.th-avg{font-family:var(--dfont);font-weight:500;font-size:34px;letter-spacing:-.045em}
-.th-ring b{font-family:var(--dfont);font-weight:500;letter-spacing:-.04em;font-size:26px}
+.th-avg{font-family:var(--hfont);font-weight:600;font-size:36px;letter-spacing:-.03em}
+.th-ring b{font-family:var(--hfont);font-weight:600;letter-spacing:-.03em;font-size:26px}
 
 .uni button{border-radius:14px}
 
@@ -2033,7 +2032,69 @@ dialog.pbg .df{background:color-mix(in srgb,var(--pcol) 12%,var(--bg2))}
 body.has-undo .toast{bottom:88px}
 @media (max-width:820px){.undo{bottom:84px;width:max-content}body.has-undo .toast{bottom:148px}.undo .btn{min-height:40px}}
 
+.card .m1{flex-wrap:nowrap;gap:4px;color:var(--tx2)}
+.card .m1 .ty{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .m1 .yr{flex:none}.card .m1 .ty+.yr::before{content:"· "}
+.card .m1 .tag.ext,.card .m1 .finv{margin-left:auto}
+.card .m1 .tag.ext{flex:none;padding:0;border:0;background:none;font-size:12px;font-weight:650;color:color-mix(in srgb,#e0b13a 78%,var(--tx))}
+.card .m1 .finv{flex:none;white-space:nowrap}
+:root[data-theme="light"] .card .m1 .tag.ext{color:#7a5a00}
+.card .poster .now{position:absolute;right:10px;top:10px;z-index:1;padding:3px 8px;border-radius:8px;font-size:11.5px;font-weight:700;background:rgba(10,13,15,.72);color:#7fe0d0}
+.pfpanel .gridbar{margin:0}
+.dgrid>.panel{margin:0!important}
+.dgrid>.panel:has(>.tbl-wrap),.dgrid>.panel:has(#alAll){grid-column:1/-1}
+@media (max-width:820px){.plbar{gap:8px}.plbar .chips{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.plbar .chips::-webkit-scrollbar{display:none}.plbar .chips .chip{flex:none}}
+.sbox table.t th,.sbox table.t td{padding-left:8px;padding-right:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.anv>.ptitle:first-child{align-items:center;margin-bottom:14px}.anv>.ptitle:first-child p{margin:0}
+/* кинокомиксы: маленький постер и галочка вместо надписи */
+.cpv{width:36px;height:52px;border-radius:7px;overflow:hidden;background:var(--card2);display:block}
+.cpv[data-open]{cursor:pointer}
+.cpv img,.cpv .ph{width:100%;height:100%;object-fit:cover;display:block}
+.cpv .ph{display:grid;place-items:center}.cpv .ini{font-size:13px}
+.crow:not(.w) .cpv{opacity:.5;filter:saturate(.5)}
+.crow .ttl{line-height:1.3;overflow-wrap:anywhere}
+.stt.w.ok{width:26px;height:26px;padding:0;justify-content:center;border-radius:50%}
+@media (min-width:1200px){
+  .crows{display:grid;grid-template-columns:1fr 1fr}
+  .crows .crow:nth-child(odd){border-right:1px solid var(--line)}
+  .crows .crow:nth-last-child(2):nth-child(odd){border-bottom:0}
+}
 .card .solo{font-size:12px;line-height:1.3;color:var(--tx2);font-weight:600}
+/* яркой остаётся одна главная кнопка экрана, остальные — спокойные */
+.cact .btn.pri,.dgrid .btn.pri,.pgbox .btn.pri{background:color-mix(in srgb,var(--acc) 15%,transparent);border-color:color-mix(in srgb,var(--acc) 45%,transparent);color:var(--tx);box-shadow:none}
+.cact .btn.pri:hover,.dgrid .btn.pri:hover,.pgbox .btn.pri:hover{background:color-mix(in srgb,var(--acc) 28%,transparent);border-color:var(--acc);filter:none}
+/* быстрые кнопки на постере: только там, где есть мышь */
+.qa{display:none}
+@media (hover:hover) and (min-width:821px){
+  #wlist .card{container-type:inline-size}
+  .card .qa{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;position:absolute;left:10px;bottom:10px;z-index:2;opacity:0;transform:translateY(6px);transition:opacity .16s,transform .16s;pointer-events:none}
+  .card:hover .qa{opacity:1;transform:none;pointer-events:auto}
+  .qa button{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 9px;border:0;border-radius:10px;background:rgba(10,13,15,.86);color:#fff;font:600 12.5px/1 var(--font);cursor:pointer}
+  .qa button:hover{background:var(--acc);color:var(--accTx)}
+  @container (max-width:150px){#wlist .m1 .ty{display:none}#wlist .m1 .ty+.yr::before{content:none}}
+  @container (max-width:172px){.qa button{font-size:0;gap:0}.qa .ico{font-size:14px}}
+  .grid.reorder .qa{display:none}
+}
+@media (prefers-reduced-motion:reduce){.card .qa{transition:none;transform:none}}
+/* широкое окно проекта на больших экранах: мировые оценки, премии и актёры — справа */
+@media (min-width:1300px){
+  #dlg:has(.det){max-width:min(1220px,calc(100vw - 80px))}
+  .det:has(.dside)>div:last-child{display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:repeat(14,auto) 1fr;gap:0 30px}
+  .det>div:last-child>*{grid-column:1;min-width:0}
+  .det>div:last-child>.dside{grid-column:2;grid-row:1/16;padding-left:28px;border-left:1px solid color-mix(in srgb,var(--tx) 9%,transparent)}
+  .dside>:first-child{margin-top:0}
+  /* актёры — компактным списком: фото, имя, роль */
+  .dside div:has(>.actw){display:flex;flex-direction:column;gap:4px}
+  .dside .actw{width:auto}
+  .dside .actc{display:grid;grid-template-columns:40px minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:11px;row-gap:1px;min-height:60px;padding:4px 44px 4px 4px;border-color:transparent;background:none;border-radius:12px}
+  .dside .actc:hover{background:color-mix(in srgb,var(--tx) 6%,transparent)}
+  .dside .actc .ap{grid-row:1/5;width:40px;height:52px;aspect-ratio:auto;border-radius:8px;align-self:center}
+  .dside .actc .ap i{font-size:14px}
+  .dside .actc b{padding:0;font-size:13.5px;-webkit-line-clamp:1}.dside .actc small{padding:0;font-size:12px;-webkit-line-clamp:1}
+  .dside .actc b,.dside .actc small,.dside .actc .akn{grid-column:2;margin:0}
+  .dside .actw>:not(.actc){top:50%!important;right:8px!important;bottom:auto!important;transform:translateY(-50%)}
+}
 /* ============ компьютер: главный экран ============ */
 #view .gintro .panel+.panel{margin-top:0}
 .catbar select{padding-right:34px}
@@ -2042,13 +2103,13 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
 #sbToggle{display:none}
 @media (min-width:821px){
   /* добавить можно кнопкой в шапке «Просмотрено» и «Планов»; плюс поверх контента не нужен */
-  body:is([data-tab=watched],[data-tab=plan],[data-tab=box],[data-tab=quiz],[data-tab=analytics],[data-tab=guide],[data-tab=data],[data-tab=actors],[data-tab=catalog]) .fab{display:none}
+  .fab{display:none}
   .whead{margin-bottom:16px}
   .whead .row{gap:8px}.whead .btn.pri{height:40px}
   .wsum b{color:var(--tx);font-weight:650}
   .wtb{gap:8px;padding:8px;border:1px solid color-mix(in srgb,var(--tx) 9%,transparent);border-radius:18px;background:color-mix(in srgb,var(--card) 45%,transparent);margin-bottom:14px}
   .wtb .search{flex:1 1 150px;min-width:150px;max-width:230px}
-  .wtb select{margin-left:auto}
+  .wtb select.inp{margin-left:auto;padding-right:34px}
   .wtb .inp{height:40px;padding-top:0;padding-bottom:0;font-size:14px}
   .wtb .btn{height:40px}.wtb .btn.icon{width:40px}
   .wtb .btn.on{border-color:var(--acc)}
@@ -2102,8 +2163,8 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
 .gs-x{display:none}
 @media (max-width:820px){
   .cphase .hd{gap:8px 12px;flex-wrap:wrap}.cphase .st{margin-left:0;width:100%;gap:6px 12px}
-  .crow{grid-template-columns:28px minmax(0,1fr) auto;padding:10px 12px}.crow .ttl{padding:8px 0}
-  .crow.w{grid-template-columns:28px minmax(0,1fr) auto auto;padding:4px 6px 4px 12px}.crow.w .acts{grid-column:auto}
+  .crow{grid-template-columns:22px 36px minmax(0,1fr) auto auto;gap:6px 10px;padding:8px 12px}
+  .crow:not(.w) .acts{grid-column:3/-1;justify-content:flex-start}
   /* размытие фона — самое дорогое для слабого телефона: заменяем плотным цветом */
   .sb-actions,.sidebar .tabsw,dialog,dialog::backdrop,.theme-picker,.drag-h,.rpct,.pb span,.cr,.fox-bubble,.card .rk,.card .sct .sc.big{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .sb-actions{background:var(--bg)!important;padding:calc(6px + env(safe-area-inset-top,0px)) 14px 4px}
@@ -2117,7 +2178,7 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
   /* нижнее меню помещается целиком */
   .sidebar nav.tabs{padding-left:2px;padding-right:2px}
   .sidebar nav.tabs a{flex:1 1 0;min-width:0;padding:7px 0;min-height:48px;overflow:visible}
-  body:not([data-tab=watched]):not([data-tab=plan]):not([data-tab=comics]) .fab{display:none}
+  body:not([data-tab=watched]):not([data-tab=plan]) .fab{display:none}
   /* поля 16px — иначе iPhone приближает страницу при вводе */
   .inp,.fpanel .inp,#vPanel .inp,.search input,.gs-in input,dialog input:not([type=range]):not([type=checkbox]),dialog select,dialog textarea{font-size:16px!important}
   .fpanel .inp{height:42px}

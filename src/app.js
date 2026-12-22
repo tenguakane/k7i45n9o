@@ -713,7 +713,7 @@ function mcuNum(e){const c=e.comics.find(c=>c.franchise==="MCU");return c?c.num:
 function renderTabs(){
   const nav=$("#tabs"),x=nav.scrollLeft;
   const vis=TABS.filter(t=>!tabHidden(t.id)),moreOn=vis.some(t=>t.more&&UI.tab===t.id);
-  nav.innerHTML=vis.map(t=>`<a href="#${t.id}" class="${UI.tab===t.id?"on":""}${t.more?" mo":""}" draggable="false"><span class="ic"><i class="ico ico-${t.id}"></i></span><span class="ln">${t.n}</span><span class="sn">${t.s}</span>${t.id==="data"&&errUnseen()?`<span class="nb err" title="Были сбои — откройте журнал ошибок на вкладке «Данные»">!</span>`:""}${t.id==="plan"&&DB&&contList().length?`<span class="nb" title="Продолжить просмотр">${contList().length}</span>`:""}</a>`).join("")+`<a href="#more" class="moreb${moreOn?" on":""}" id="moreBtn" draggable="false" aria-haspopup="true" aria-expanded="false"><span class="ic"><i class="ico ico-more"></i></span><span class="ln">Ещё</span><span class="sn">Ещё</span></a>`;
+  nav.innerHTML=vis.map(t=>`<a href="#${t.id}" class="${UI.tab===t.id?"on":""}${t.more?" mo":""}" draggable="false"><span class="ic"><i class="ico ico-${t.id}"></i></span><span class="ln">${t.n}</span><span class="sn">${t.s}</span>${t.id==="data"&&errUnseen()?`<span class="nb err" title="Были сбои — откройте журнал ошибок на вкладке «Данные»">!</span>`:""}${t.id==="watched"&&DB&&contList().length?`<span class="nb" title="Продолжить просмотр">${contList().length}</span>`:""}</a>`).join("")+`<a href="#more" class="moreb${moreOn?" on":""}" id="moreBtn" draggable="false" aria-haspopup="true" aria-expanded="false"><span class="ic"><i class="ico ico-more"></i></span><span class="ln">Ещё</span><span class="sn">Ещё</span></a>`;
   nav.scrollLeft=x;tabsArrows();
   if(renderTabs.last!==UI.tab){renderTabs.last=UI.tab;const a=$("a.on",nav);if(a){const l=a.offsetLeft-nav.offsetLeft,r=l+a.offsetWidth;if(l<nav.scrollLeft+30||r>nav.scrollLeft+nav.clientWidth-30)nav.scrollTo({left:l-nav.clientWidth/2+a.offsetWidth/2,behavior:"smooth"})}}
 }
@@ -730,10 +730,12 @@ function tabsArrows(){const n=$("#tabs"),w=$("#tabsW");if(!n||!w)return;const ma
   window.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>5){drag.moved=true;n.classList.add("drag")}if(drag.moved)n.scrollLeft=drag.s-dx});
   window.addEventListener("pointerup",()=>{if(!drag)return;const m=drag.moved;drag=null;n.classList.remove("drag");if(m){const block=e=>{e.preventDefault();e.stopPropagation()};n.addEventListener("click",block,{capture:true,once:true});setTimeout(()=>n.removeEventListener("click",block,{capture:true}),50)}});
 })();
+let dataKeep=false;   /* раздел «Данных» уже выбран кнопкой или ссылкой */
 function route(){let h=location.hash.slice(1);
   if(h.startsWith("join?")){const inv=parseInvite(location.href);history.replaceState(null,"","#"+UI.tab);if(!DB)return;if(!inv)toast("Ссылка-приглашение повреждена");else if(joinCloud(inv,true))render();return}
   if(TABALIAS[h]){UI.sub=TABALIAS[h];h="analytics"}
   if(TABS.some(t=>t.id===h)&&!tabHidden(h))UI.tab=h;
+  if(UI.tab==="data"&&errUnseen()&&!dataKeep)UI.dataSub="copies";dataKeep=false;   /* были сбои — открываем журнал */
   if(location.hash.slice(1)!==UI.tab)history.replaceState(null,"","#"+UI.tab);
   saveUI();render(true)}
 window.addEventListener("hashchange",route);
@@ -833,7 +835,7 @@ function chipHTML(v,label,on,count){return `<button class="chip ${on?"on":""}" d
 function fltHTML(label,inner,style){return `<div class="flt"${style?` style="${style}"`:""}><label>${label}</label>${inner}</div>`}
 
 const wPhone=matchMedia("(max-width:820px)");
-wPhone.addEventListener("change",()=>{if(DB&&UI.tab==="watched")render()});
+wPhone.addEventListener("change",()=>{if(DB&&(UI.tab==="watched"||UI.tab==="plan"))render()});
 /* кнопки шапки списка: на компьютере стоят в заголовке, на телефоне — в панели «Вид» */
 function wViewBtns(){return `<button class="hide-sc-btn${UI.hideScores?" on":""}" id="hideScBtn" title="${UI.hideScores?"Показать оценки":"Скрыть оценки"}" aria-label="${UI.hideScores?"Показать оценки":"Скрыть оценки"}"><i class="ico ico-${UI.hideScores?"eyeoff":"eye"}"></i></button>
       ${UI.view==="cards"?`<button class="hide-sc-btn show-m${UI.compact?" on":""}" id="compactBtn" title="${UI.compact?"Обычные карточки":"Компактные карточки"}" aria-label="${UI.compact?"Обычные карточки":"Компактные карточки"}"><i class="ico ico-rows"></i></button>`:""}
@@ -957,11 +959,11 @@ function entryKey(e){return e.it.id+(e.season!=null?":"+e.season:"")}
 function cardHTML(e,i,rk,sc,reorder){
   const it=e.it,r=rk.get(e);
   return `<div class="card${it.poster?" sk":""}" ${reorder?`data-id="${esc(it.id)}"`:`data-open="${entryKey(e)}"`}>
-      <div class="poster">${posterHTML(it)}${r?`<span class="rk">#${r}</span>`:""}<span class="sct">${scBadge(sc(e),"big")}</span>${reorder?`<span class="drag-h" aria-hidden="true">⠿</span>`:""}</div>
+      <div class="poster">${posterHTML(it)}${r?`<span class="rk">#${r}</span>`:""}<span class="sct">${scBadge(sc(e),"big")}</span>${it.status==="watching"&&e.season==null?`<span class="now">Смотрим</span>`:""}${reorder||wPhone.matches?"":`<span class="qa" data-noshot aria-hidden="true"><button type="button" tabindex="-1" data-rate="${it.id}" data-season="${e.season==null?"whole":e.season}" title="Оценить"><i class="ico ico-x-star"></i>Оценить</button><button type="button" tabindex="-1" data-edit="${it.id}" title="Изменить"><i class="ico ico-edit"></i></button></span>`}${reorder?`<span class="drag-h" aria-hidden="true">⠿</span>`:""}</div>
       <div class="body">
         <div class="t">${esc(e.title)}</div>
-        <div class="m"><span class="tag">${esc(it.type)}</span>${it.status==="watching"&&e.season==null?`<span class="stt c" style="padding:1px 7px">Смотрим</span>`:""}${it.year?`<span>${it.year}</span>`:""}${e.sub?`<span>${e.sub}</span>`:""}${extChip(it)}${finChip(e)}</div>
-        ${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}${tagChips(it)}
+        <div class="m m1"><span class="ty">${esc(it.type)}</span>${it.year?`<span class="yr">${it.year}</span>`:""}${finChip(e)||extChip(it)}</div>
+        ${tagChips(it)}
         ${isSolo(e.it)?`<div class="solo"><span class="sv1" title="Остальные это не смотрели — можно посмотреть вместе">👤 только ${esc(soloTxt(e.it))}</span></div>`:""}
       </div>
     </div>`;
@@ -2200,7 +2202,7 @@ function planCard(it,U){
   return `<div class="card${upc?" upc":""}" data-open="${it.id}">
      <div class="poster">${posterHTML(it)}<div class="pb">${upc?`<span class="up">🚧 Скоро</span>`:""}</div></div>
      <div class="body"><div class="t">${esc(it.title)}</div>
-       <div class="m"><span class="tag">${esc(it.type)}</span>${it.year?`<span>${it.year}</span>`:""}</div>
+       <div class="m m1"><span class="ty">${esc(it.type)}</span>${it.year?`<span class="yr">${it.year}</span>`:""}${extChip(it)}</div>
        ${upc?`<div class="rel">${esc(relLabel(it))}</div>`:""}
        ${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}
        ${!upc&&durLine(it)?`<div class="gen">⏱ ${esc(durLine(it))}</div>`:""}
@@ -2250,7 +2252,7 @@ function vPlan(){
   const uniNames=[...U.groups].filter(([n,a])=>a.some(i=>i.status==="planned")).map(([n])=>n).sort(cmpRu);
   if(UI.planUni&&!uniNames.includes(UI.planUni))UI.planUni="";
   const uni=UI.planView==="uni";
-  const nAct=(UI.planSeen!=="all"?1:0)+(UI.planUni?1:0)+(uni?1:0)+((UI.planSort||"added")!=="added"?1:0)+(UI.planAw?1:0)+(UI.planGenre?1:0)+(UI.planDur&&UI.planDur!=="all"?1:0);
+  const nAct=(UI.planSeen!=="all"?1:0)+(UI.planUni?1:0)+(uni?1:0)+(wPhone.matches&&(UI.planSort||"added")!=="added"?1:0)+(UI.planAw?1:0)+(UI.planGenre?1:0)+(UI.planDur&&UI.planDur!=="all"?1:0);
   if(UI.planUni&&!uni)list=list.filter(i=>U.of.get(i.id)===UI.planUni);
   if(UI.planGenre)list=list.filter(i=>(i.genres||[]).includes(UI.planGenre));
   const DURB=[["a","до 90 мин",m=>m<=90],["b","90–120",m=>m>90&&m<=120],["c","120–150",m=>m>120&&m<=150],["d","от 150 мин",m=>m>150]];
@@ -2265,17 +2267,19 @@ function vPlan(){
   const rel=list.filter(i=>!isUpcoming(i));
   const tot=rel.reduce((s,i)=>s+(totalMinutes(i)||0),0);
   const body=uni?planUniHTML(U,list):
-    (rel.length||up.length?gridSizerHTML():"")+(rel.length?`<div class="grid plan">${rel.map(it=>planCard(it,U)).join("")}</div>`:(up.length?"":`<div class="empty">${all.length?"По этим фильтрам ничего нет.":"План пуст. Добавьте что-нибудь посмотреть — или загляните в «Каталог»!"}</div>`))+
+    (rel.length?`<div class="grid plan">${rel.map(it=>planCard(it,U)).join("")}</div>`:(up.length?"":`<div class="empty">${all.length?"По этим фильтрам ничего нет.":"План пуст. Добавьте что-нибудь посмотреть — или загляните в «Каталог»!"}</div>`))+
     (up.length?`<h3 class="plsoon">🚧 Ещё не вышли <span class="nb">${up.length}</span></h3><div class="grid plan">${up.map(it=>planCard(it,U)).join("")}</div>`:"");
+  const sortSel=`<select class="inp" aria-label="Сортировка" data-uis="planSort">${[["added","По дате добавления"],["title","По названию"],["dur","По длительности"],["year","По году"],["budget","💰 По бюджету"],["revenue","💵 По сборам"],["awards","🏆 По наградам (Оскар)"]].map(([k,n])=>`<option value="${k}" ${UI.planSort===k?"selected":""}>${n}</option>`).join("")}</select>`;
   return `<div class="ptitle"><div><h1>Планы</h1><p>${rel.length} можно смотреть${up.length?` · ${up.length} ещё не вышли`:""}${tot?` · суммарно ≈ ${hoursStr(tot)}`:""}</p></div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-rl="open" title="Выбрать, что смотреть сегодня">🎰 Рулетка</button><button class="btn pri" id="addPlan">＋ В планы</button></div></div>
   ${planSwitch()}
-  ${contHTML()}
-  <div class="toolbar plbar">
+  <div class="toolbar plbar wtb">
+    <div data-ui="planFiltOpen" style="display:contents"><button class="btn pfbtn ${nAct?"on":""}" data-v="${UI.planFiltOpen?"":"1"}" aria-expanded="${UI.planFiltOpen?"true":"false"}">Фильтры${nAct?` <span class="nb">${nAct}</span>`:""}</button></div>
     <div class="chips" data-ui="planType"><button class="chip ${UI.planType==="all"?"on":""}" data-v="all">Все</button>${Object.keys(tp).map(t=>`<button class="chip ${UI.planType===t?"on":""}" data-v="${esc(t)}">${esc(t)} <small>${tp[t]}</small></button>`).join("")}</div>
     <div class="sp"></div>
-    <div data-ui="planFiltOpen" style="display:contents"><button class="btn sm pfbtn ${nAct?"on":""}" data-v="${UI.planFiltOpen?"":"1"}" aria-expanded="${UI.planFiltOpen?"true":"false"}">⚙ Фильтры${nAct?` <span class="nb">${nAct}</span>`:""}</button></div>
-    <button class="btn sm" data-shot="#plist" data-shot-title="Планы" title="Скопировать планы картинкой"><i class="ico ico-cam"></i></button>
+    ${uni||wPhone.matches?"":sortSel}
+    <button class="btn icon" data-shot="#plist" data-shot-title="Планы" title="Скопировать планы картинкой" aria-label="Скопировать планы картинкой"><i class="ico ico-cam"></i></button>
   </div>
+  ${uni||wPhone.matches?"":finBannerHTML(UI.planSort)}
   ${UI.planFiltOpen?`<div class="toolbar pfpanel">
     <div class="seg" data-ui="planView"><button data-v="list" class="${uni?"":"on"}">Список</button><button data-v="uni" class="${uni?"on":""}">🌐 Вселенные</button></div>
     <div class="chips" data-ui="planSeen"><button class="chip ${UI.planSeen==="all"?"on":""}" data-v="all">Любые</button><button class="chip ${UI.planSeen==="new"?"on":""}" data-v="new">Новое для обоих <small>${all.length-nSeen}</small></button><button class="chip ${UI.planSeen==="seen"?"on":""}" data-v="seen">👁 Пересмотр <small>${nSeen}</small></button></div>
@@ -2285,7 +2289,8 @@ function vPlan(){
     <div class="sp"></div>
     ${uniNames.length?`<select class="inp" data-uis="planUni" title="Фильтр по вселенной или серии"><option value="">Все вселенные и серии</option>${uniNames.map(n=>`<option value="${esc(n)}" ${UI.planUni===n?"selected":""}>${esc(n)}</option>`).join("")}</select>`:""}
     ${selectHTML("planAw",[["","Оскар: любые"],["win","Лауреаты Оскара"],["nom","Номинанты Оскара"],["none","Без Оскара"]],UI.planAw||"")}${UI.planAw?finBannerHTML("awards"):""}
-    ${uni?"":`<select class="inp" data-uis="planSort">${[["added","По дате добавления"],["title","По названию"],["dur","По длительности"],["year","По году"],["budget","💰 По бюджету"],["revenue","💵 По сборам"],["awards","🏆 По наградам (Оскар)"]].map(([k,n])=>`<option value="${k}" ${UI.planSort===k?"selected":""}>${n}</option>`).join("")}</select>${finBannerHTML(UI.planSort)}`}
+    ${uni||!wPhone.matches?"":sortSel+finBannerHTML(UI.planSort)}
+    ${uni?"":gridSizerHTML()}
   </div>`:""}
   <div id="plist">${body}</div>`;
 }
@@ -2364,7 +2369,9 @@ function vSplit(){
 const SUBTABS=[["stats","📊 Статистика"],["taste","🤝 Вкусы"],["world","🌍 Мы и мир"],["wrapped","🦊 Лисий год"],["geo","🗺 География"],["actors","🎭 Актёры"],["oscar","🏆 Оскар"],["split","👥 Вместе и порознь"]];
 function vAnalytics(){
   const sub=SUBTABS.some(s=>s[0]===UI.sub)?UI.sub:"stats";
-  return `<div class="subnav"><div class="seg lg" data-ui="sub" role="tablist">${SUBTABS.map(([k,n])=>`<button role="tab" data-v="${k}" class="${sub===k?"on":""}" aria-selected="${sub===k}">${n}</button>`).join("")}</div></div>`+({stats:vStats,taste:vTaste,world:vWorld,wrapped:vWrapped,geo:vGeo,actors:vActors,oscar:vOscar,split:vSplit}[sub])();
+  const body=({stats:vStats,taste:vTaste,world:vWorld,wrapped:vWrapped,geo:vGeo,actors:vActors,oscar:vOscar,split:vSplit}[sub])();
+  /* название раздела видно на вкладке, поэтому внутри оставляем его только для программ чтения с экрана */
+  return `<div class="ptitle"><div><h1>Аналитика</h1><p>Статистика, вкусы и сравнения по вашим оценкам</p></div></div>`+`<div class="subnav"><div class="seg lg" data-ui="sub" role="tablist">${SUBTABS.map(([k,n])=>`<button role="tab" data-v="${k}" class="${sub===k?"on":""}" aria-selected="${sub===k}">${n}</button>`).join("")}</div></div>`+`<div class="anv">${body.replace(/<h1>([\s\S]*?)<\/h1>/,'<h2 class="vh">$1</h2>')}</div>`;
 }
 function tabsPanel(){
   return `<div class="panel" id="tabsP"><h3>Вкладки</h3><p>Какие вкладки показывать в меню (на этом устройстве). Скрытое можно вернуть здесь в любой момент.</p>
@@ -4343,14 +4350,15 @@ function vComics(){
       <div class="st"><span>${ww.length}/${s.rows.length}</span><div class="prog pbar"><i style="width:${pct}%;background:${s.c}"></i></div><span><b>${pct}%</b></span>
         <span>Сред ${scBadge(avg(ww.map(x=>x.score)),"sm")}</span>${DB.raters.map(n=>`<span>${esc(n)} ${scBadge(avg(ww.map(x=>x.per[n])),"sm")}</span>`).join("")}
         <button class="btn sm ghost" data-shot=".cphase" data-noshot title="Копировать картинкой"><i class="ico ico-cam"></i></button><button class="btn sm ghost" data-cadd="${s.fr}" data-phase="${s.phase?s.phase.id:""}" data-noshot>＋</button></div></div>
-      ${[...s.rows].sort(ord).map(c=>{const x=catStatus(c);return `<div class="crow ${x.st==="w"?"w":""}">
-        <span class="n">${c.franchise==="MCU"?c.num:c.num}</span>
+      <div class="crows">${[...s.rows].sort(ord).map(c=>{const x=catStatus(c);return `<div class="crow ${x.st==="w"?"w":""}">
+        <span class="n">${c.num}</span>
+        <span class="cpv" aria-hidden="true" ${x.it?`data-open="${x.it.id}${c.link.season!=null&&x.st==="w"?":"+c.link.season:""}"`:""}>${posterHTML(x.it||{title:c.title},false)}</span>
         <span class="ttl" ${x.it?`data-open="${x.it.id}${c.link.season!=null&&x.st==="w"?":"+c.link.season:""}"`:`data-cedit="${c.id}"`}>${esc(c.title)}${c.link?.season!=null?` <span class="dim">· ${c.link.season} сезон</span>`:""}</span>
         <span class="yr">${c.year||""}</span>
-        <span>${x.st==="w"?`<span class="stt w">✓ Просмотрено</span>`:x.st==="p"?`<span class="stt p">В планах</span>`:x.st==="q"?`<span class="stt q">🤝 На согласовании</span>`:x.st==="c"?`<span class="stt c">Смотрим</span>`:`<span class="stt n">Не отмечено</span>`}${x.it&&x.st!=="w"&&seenList(x.it).length?` <span class="stt s" title="Уже видел(а)">👁 ${esc(seenList(x.it).join(", "))}</span>`:""}</span>
+        <span>${x.st==="w"?`<span class="stt w ok" role="img" title="Просмотрено" aria-label="Просмотрено">✓</span>`:x.st==="p"?`<span class="stt p">В планах</span>`:x.st==="q"?`<span class="stt q">🤝 На согласовании</span>`:x.st==="c"?`<span class="stt c">Смотрим</span>`:`<span class="stt n">Не отмечено</span>`}${x.it&&x.st!=="w"&&seenList(x.it).length?` <span class="stt s" title="Уже видел(а)">👁 ${esc(seenList(x.it).join(", "))}</span>`:""}</span>
         <span class="rs">${x.st==="w"?scBadge(x.score,"sm")+DB.raters.map(n=>`<span title="${esc(n)}">${scBadge(x.per[n],"sm")}</span>`).join(""):""}</span>
         <span class="acts">${x.st==="n"?`<button class="btn sm" data-cplan="${c.id}">В планы</button><button class="btn sm" data-ccprop="${c.id}" title="Сначала согласовать: смотрела ли Женя" aria-label="На согласование">🤝</button>`:""}${x.st==="q"?`<button class="btn sm" data-toplan="${x.it.id}" title="В планы">В планы</button>`:""}${x.st==="p"||x.st==="q"?`<button class="btn sm pri" data-finish="${x.it.id}" ${c.link.season!=null?`data-fseason="${c.link.season}"`:""}>✓</button>`:""}<button class="btn sm ghost" data-cedit="${c.id}" title="Изменить / связать" aria-label="Изменить / связать"><i class="ico ico-edit"></i></button></span>
-      </div>`}).join("")||`<div class="crow"><span></span><span class="dim">Пусто</span></div>`}</div>`}).join("")}`;
+      </div>`}).join("")||`<p class="dim" style="padding:10px 16px;margin:0">Пусто</p>`}</div></div>`}).join("")}`;
 }
 
 /* ============ VIEW: stats ============ */
@@ -4635,31 +4643,36 @@ function guideBind(v){
     if(el){if(el.tagName==="DETAILS")el.open=true;setTimeout(()=>{el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)},120)}}
 }
 /* ============ VIEW: data ============ */
+const DATASUB=[["cloud","Облако"],["look","Внешний вид"],["lists","Оценщики и теги"],["copies","Копии и журнал"],["keys","Ключи и сервисы"]];
+/* ссылки «ключ TMDB во вкладке „Данные“» ведут сразу в раздел с ключами */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href="#data"]');if(!a||a.closest("#tabs,.morepop"))return;UI.dataSub="keys";saveUI();if(UI.tab==="data")render(true);else dataKeep=true},true);
 function vData(){
   const n=DB.items.length,ph=DB.items.filter(i=>i.poster).length;
   const size=new Blob([JSON.stringify(DB)]).size;
-  return `<div class="ptitle"><div><h1>Данные</h1><p>${CLOUD&&CLOUD.room?"Данные хранятся в браузере и синхронизируются через облако.":"«Лисьи оценки» хранят всё локально в этом браузере (IndexedDB). Подключите облако, чтобы оценивать вдвоём."} Резервные копии — через экспорт.</p></div></div>
-  <div class="kpis"><div class="kpi"><span>Записей</span><b>${n}</b></div><div class="kpi"><span>С фото</span><b>${ph}</b></div><div class="kpi"><span>Каталог комиксов</span><b>${DB.catalog.length}</b></div><div class="kpi"><span>Размер данных</span><b>${(size/1024/1024).toFixed(size>1048576?1:2)} МБ</b></div></div>
-  <div class="dgrid">
-    ${cloudPanel()}
-    ${errPanel()}
-    ${pwaPanel()}
+  const P={
+   cloud:()=>`${cloudPanel()}`,
+   look:()=>`${lookPanel()}
     ${tabsPanel()}
-    ${lookPanel()}
-    ${backupPanel()}
-    <div class="panel"><h3>Экспорт JSON</h3><p>Скачать все данные: записи, оценки, сезоны, планы и каталог кинокомиксов.</p>
-      <div class="row"><button class="btn pri" id="expFull">⬇ Экспорт с фото</button><button class="btn" id="expLite">⬇ Без фото</button></div></div>
-    <div class="panel"><h3>Импорт JSON</h3><p>Загрузить ранее выгруженный файл. «Заменить» — полностью заменяет данные; «Объединить» — добавляет новые записи и обновляет совпадающие (по id или названию).</p>
-      <div class="row"><button class="btn" id="impReplace">⬆ Заменить</button><button class="btn" id="impMerge">⬆ Объединить</button></div></div>
-    <div class="panel"><h3>Оценщики</h3><p>Переименование сохраняет все оценки.</p>
+    ${pwaPanel()}`,
+   lists:()=>`<div class="panel"><h3>Оценщики</h3><p>Переименование сохраняет все оценки.</p>
       <div class="ed-list" id="ratersEd">${DB.raters.map((r,i)=>`<div class="row"><input class="inp" value="${esc(r)}" data-ri="${i}"></div>`).join("")}</div>
       <div class="row"><button class="btn sm" id="saveRaters">Сохранить</button><button class="btn sm ghost" id="addRater">＋ Оценщик</button></div></div>
     <div class="panel"><h3>Типы контента</h3><p>Список типов для фильтров и формы. Через запятую.</p>
       <textarea class="inp" id="typesEd" rows="3" style="width:100%">${esc(DB.types.join(", "))}</textarea>
       <div class="row" style="margin-top:8px"><button class="btn sm" id="saveTypes">Сохранить</button></div></div>
     <div class="panel"><h3>Теги</h3><p>Нажмите на тег, чтобы переименовать или удалить его во всех записях.</p>
-      <div class="chips">${allTags().map(([t,n])=>`<button class="chip" data-tagren="${esc(t)}">#${esc(t)} <small>${n}</small></button>`).join("")||`<span class="dim">Тегов пока нет</span>`}</div></div>
-    <div class="panel"><h3>🔎 Автозаполнение из TMDB</h3><p>С ключом TMDB при добавлении достаточно начать вводить название: появятся варианты, а постер, год, жанры, описание, длительность, сезоны и серии заполнятся сами. С ключом OMDb (панель «Мировые оценки») подтянутся ещё IMDb, Rotten Tomatoes и Metacritic, для аниме — MyAnimeList.</p>
+      <div class="chips">${allTags().map(([t,n])=>`<button class="chip" data-tagren="${esc(t)}">#${esc(t)} <small>${n}</small></button>`).join("")||`<span class="dim">Тегов пока нет</span>`}</div></div>`,
+   copies:()=>`${backupPanel()}
+    <div class="panel"><h3>Экспорт JSON</h3><p>Скачать все данные: записи, оценки, сезоны, планы и каталог кинокомиксов.</p>
+      <div class="row"><button class="btn pri" id="expFull">⬇ Экспорт с фото</button><button class="btn" id="expLite">⬇ Без фото</button></div></div>
+    <div class="panel"><h3>Импорт JSON</h3><p>Загрузить ранее выгруженный файл. «Заменить» — полностью заменяет данные; «Объединить» — добавляет новые записи и обновляет совпадающие (по id или названию).</p>
+      <div class="row"><button class="btn" id="impReplace">⬆ Заменить</button><button class="btn" id="impMerge">⬆ Объединить</button></div></div>
+    ${errPanel()}
+    <div class="panel"><h3>🕓 Время оценок</h3><p>С этой версии каждая новая или изменённая оценка запоминает дату и время, а ещё попадает в журнал — из него строится «Хронология оценок» в статистике.</p>
+      <p class="dim" style="margin:0">В журнале: <b style="color:var(--tx)">${DB.log.length}</b> ${plural(DB.log.length,"событие","события","событий")}${DB.log.length?` · последнее ${fmtAt(DB.log[DB.log.length-1].t)}`:""}</p></div>
+    <div class="panel"><h3>Сброс</h3><p>Вернуть исходные данные из Excel-таблицы. Текущие данные будут потеряны (сначала сделайте экспорт).</p>
+      <button class="btn danger" id="resetAll">↺ Сбросить к исходным</button></div>`,
+   keys:()=>`<div class="panel"><h3>🔎 Автозаполнение из TMDB</h3><p>С ключом TMDB при добавлении достаточно начать вводить название: появятся варианты, а постер, год, жанры, описание, длительность, сезоны и серии заполнятся сами. С ключом OMDb (панель «Мировые оценки») подтянутся ещё IMDb, Rotten Tomatoes и Metacritic, для аниме — MyAnimeList.</p>
       <div class="row"><input class="inp" id="tmdbKey" placeholder="Ключ TMDB (API Key)" value="${esc(apiKey("tmdb"))}" style="flex:1;min-width:160px" autocomplete="off"><button class="btn pri" id="tmdbKeySave">${apiKey("tmdb")?"Проверить":"Сохранить"}</button></div>
       <details class="cdet" style="margin-top:10px"><summary>Как получить ключ (бесплатно, ≈3 минуты)</summary><ol>
         <li>Зарегистрируйтесь на <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a> и подтвердите почту.</li>
@@ -4673,12 +4686,12 @@ function vData(){
       <div class="row" style="margin-bottom:8px"><input class="inp" id="omdbKey" placeholder="Ключ OMDb" value="${esc(apiKey("omdb"))}" style="flex:1;min-width:140px"><button class="btn pri" id="omdbGo">↻ IMDb · RT · MC</button></div>
       <div class="row"><button class="btn" id="malGo" title="Без ключа, через Jikan API">↻ MyAnimeList для аниме</button><button class="btn ghost" id="worldAgain">Вернуть встроенные в пустые поля</button></div></div>
     ${finPanelHTML()}
-    ${alPanelHTML()}
-    <div class="panel"><h3>🕓 Время оценок</h3><p>С этой версии каждая новая или изменённая оценка запоминает дату и время, а ещё попадает в журнал — из него строится «Хронология оценок» в статистике.</p>
-      <p class="dim" style="margin:0">В журнале: <b style="color:var(--tx)">${DB.log.length}</b> ${plural(DB.log.length,"событие","события","событий")}${DB.log.length?` · последнее ${fmtAt(DB.log[DB.log.length-1].t)}`:""}</p></div>
-    <div class="panel"><h3>Сброс</h3><p>Вернуть исходные данные из Excel-таблицы. Текущие данные будут потеряны (сначала сделайте экспорт).</p>
-      <button class="btn danger" id="resetAll">↺ Сбросить к исходным</button></div>
-  </div>`;
+    ${alPanelHTML()}`};
+  const sub=P[UI.dataSub]?UI.dataSub:"cloud";
+  return `<div class="ptitle"><div><h1>Данные</h1><p>${CLOUD&&CLOUD.room?"Данные хранятся в браузере и синхронизируются через облако.":"«Лисьи оценки» хранят всё локально в этом браузере (IndexedDB). Подключите облако, чтобы оценивать вдвоём."} Резервные копии — через экспорт.</p></div></div>
+  <div class="subnav"><div class="seg lg" data-ui="dataSub" role="tablist">${DATASUB.map(([k,n])=>`<button role="tab" data-v="${k}" class="${sub===k?"on":""}" aria-selected="${sub===k}">${n}${k==="copies"&&errUnseen()?` <span class="nb err">!</span>`:""}</button>`).join("")}</div></div>
+  ${sub==="copies"?`<div class="kpis"><div class="kpi"><span>Записей</span><b>${n}</b></div><div class="kpi"><span>С фото</span><b>${ph}</b></div><div class="kpi"><span>Каталог комиксов</span><b>${DB.catalog.length}</b></div><div class="kpi"><span>Размер данных</span><b>${(size/1024/1024).toFixed(size>1048576?1:2)} МБ</b></div></div>`:""}
+  <div class="dgrid">${P[sub]()}</div>`;
 }
 function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function doExport(withPhotos){
@@ -4859,9 +4872,11 @@ function openDetail(id,season){
       </tbody></table></div>${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>R[n]&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
       ${it.synopsis?`<p class="syn">${esc(it.synopsis)}</p>`:`<p class="syn dim">Синопсис не добавлен.</p>`}
       ${it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">Сезон досмотрен</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:""}
+      <div class="dside">
       ${!sObj?worldBlock(it,tot):""}
       ${!sObj?finBoxHTML(it):""}
       ${!sObj?trlBoxHTML(it):""}${castBoxHTML()}
+      </div>
       ${ser&&!sObj?segTable(it):""}
       ${ser&&!sObj?alBlockHTML(it):""}
     </div></div></div>
@@ -6561,7 +6576,7 @@ function gsGo(i){
 })();
 
 /* ============ запуск: кнопки шапки и инициализация ============ */
-$("#cloudBtn").onclick=()=>{location.hash="data";if(UI.tab==="data")render();setTimeout(()=>$("#cloudP")?.scrollIntoView({behavior:"smooth",block:"center"}),60)};
+$("#cloudBtn").onclick=()=>{UI.dataSub="cloud";saveUI();if(UI.tab==="data")render();else{dataKeep=true;location.hash="data"}setTimeout(()=>$("#cloudP")?.scrollIntoView({behavior:"smooth",block:"center"}),60)};
 $("#themeBtn").onclick=(e)=>{e.stopPropagation();toggleThemePicker()};
 /* боковое меню на широком экране: с подписями или только значки (запоминается на этом устройстве) */
 function sbApply(){const w=UI.sbWide!==false;document.body.classList.toggle("sb-wide",w);const b=$("#sbToggle");
