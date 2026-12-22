@@ -229,8 +229,6 @@ select.inp{cursor:pointer;appearance:none;-webkit-appearance:none;background-ima
 .card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .card .t{font-weight:700;line-height:1.25;font-size:14.5px}
 .card .m{font-size:12.5px;color:var(--tx3);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.card .pr{display:flex;gap:8px;margin-top:auto;padding-top:6px;font-size:12px;color:var(--tx2);align-items:center;flex-wrap:wrap}
-.card .pr span{display:inline-flex;gap:4px;align-items:center}
 .tag{display:inline-block;padding:1px 8px;border-radius:5px;background:var(--card2-g);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--tx2);transition:all .15s}
 .tag.acc{background:color-mix(in srgb,var(--acc2) 16%,transparent);border-color:color-mix(in srgb,var(--acc2) 35%,transparent);color:var(--tx)}
 .tag.am{background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:color-mix(in srgb,var(--acc) 35%,transparent);color:var(--tx)}
@@ -244,7 +242,6 @@ select.inp{cursor:pointer;appearance:none;-webkit-appearance:none;background-ima
 .grid.posters-only .card .poster{border-radius:10px}
 /* hide scores mode */
 .grid.hide-scores .card .sct{display:none}
-.grid.hide-scores .card .pr{display:none}
 table.t.hide-scores .cv{visibility:hidden}
 table.t.hide-scores .sc{visibility:hidden}
 .hide-sc-btn{font-size:17px;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;color:var(--tx2);transition:all .2s}
@@ -606,7 +603,6 @@ dialog.gs[open]{animation:gsIn .15s ease-out both}
   .grid.compact .card .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .grid.compact .card .gen{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .grid.compact .card .tags{display:none}
-  .grid.compact .card .pr{padding-top:2px}
   .grp-h small{font-size:11.5px}
   .sidebar{position:fixed;top:auto;left:0;right:0;bottom:0;width:100%!important;height:auto;flex-direction:row;border-right:0;border-top:1px solid color-mix(in srgb,var(--acc) 10%,var(--line));border-radius:0;z-index:30;transition:none;box-shadow:0 -4px 24px rgba(0,0,0,.35)}
   .sidebar:hover{width:100%!important}
@@ -742,7 +738,6 @@ dialog.gs[open]{animation:gsIn .15s ease-out both}
 /* fixes */
 table.t td.c .sc,.ctbl td .sc,.rtbl td.av .sc{margin:0 auto}
 .kpi b .sc,.th-ring b{vertical-align:middle}
-.card .pr span{line-height:1}
 .ctbl td{text-align:center}
 .rres .sc,.cphase .st .sc{vertical-align:middle}
 /* world */
@@ -891,7 +886,7 @@ table.t td.c .sc,.ctbl td .sc,.rtbl td.av .sc{margin:0 auto}
 .plan .card .act{min-width:0}
 .plan .card .act .btn{min-width:0;white-space:nowrap}
 .plan .card .act .btn.pri{padding:5px 8px}
-.plan .card .act .btn.icon,.plan .card .act .btn[data-start]{flex:0 0 30px;width:30px;padding:0}
+.plan .card .act .btn.icon{flex:0 0 30px;width:30px;padding:0}
 .plan .card .seenrow{margin-top:auto;padding-top:6px}
 .plan .card .seenrow+.act{margin-top:0}
 .gridbar{display:flex;justify-content:flex-end;margin:0 0 10px}
@@ -1499,17 +1494,6 @@ h1,h2,h3{letter-spacing:-.015em}
 .card .sct .sc.big{backdrop-filter:blur(2px)}
 
 /* дуэль: две половинки — первый и второй оценщик */
-.card .pr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin-top:auto;padding-top:10px;font-size:12px}
-.card .pr>span{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:6px 9px;
-  background:color-mix(in srgb,var(--tx) 5.5%,transparent);color:var(--tx2);font-weight:600}
-.card .pr>span:first-child{border-radius:11px 4px 4px 11px;box-shadow:inset 3px 0 0 var(--acc)}
-.card .pr>span:nth-child(2){border-radius:4px 11px 11px 4px;box-shadow:inset -3px 0 0 var(--acc2)}
-.card .pr>span:only-child{border-radius:11px}
-.card .pr>span:nth-child(n+3){box-shadow:inset 0 -2px 0 var(--tx3)}
-.card .pr>span:last-child:not(:first-child):not(:nth-child(2)){border-radius:4px 11px 11px 4px}
-.card .pr .sc{background:none!important;box-shadow:none;height:auto;min-width:0;padding:0;font-size:13.5px;color:var(--c,var(--tx))}
-.card .pr .sc.na{color:var(--tx3);border:0;background:none!important}
-:root[data-theme="light"] .card .pr .sc{color:color-mix(in srgb,var(--c,var(--tx)) 62%,#000)}
 
 /* режимы сетки */
 .grid.posters-only{gap:14px}
@@ -1676,7 +1660,7 @@ dialog::backdrop{background:rgba(5,8,10,.66);backdrop-filter:blur(6px) saturate(
 .erri .et{color:var(--tx3)}
 .erri .em{grid-column:1/-1;color:var(--tx2);overflow-wrap:anywhere}
 .soonbar{margin-bottom:8px}
-.soonbar .chip[disabled]{opacity:.45;pointer-events:none}
+.catcats .chip[disabled]{opacity:.45;pointer-events:none}
 [role="button"][tabindex="0"]:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:12px}
 .card .poster[role="button"]:focus-visible{outline-offset:-2px}
 
@@ -2066,6 +2050,7 @@ dialog.pbg .df{background:color-mix(in srgb,var(--pcol) 12%,var(--bg2))}
 body.has-undo .toast{bottom:88px}
 @media (max-width:820px){.undo{bottom:84px;width:max-content}body.has-undo .toast{bottom:148px}.undo .btn{min-height:40px}}
 
+.card .solo{font-size:12px;line-height:1.3;color:var(--tx2);font-weight:600}
 /* ============ компьютер: главный экран ============ */
 #view .gintro .panel+.panel{margin-top:0}
 .catbar select{padding-right:34px}
@@ -2074,7 +2059,7 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
 #sbToggle{display:none}
 @media (min-width:821px){
   /* добавить можно кнопкой в шапке «Просмотрено» и «Планов»; плюс поверх контента не нужен */
-  body:is([data-tab=watched],[data-tab=plan],[data-tab=box],[data-tab=quiz],[data-tab=analytics],[data-tab=guide],[data-tab=data],[data-tab=actors]) .fab{display:none}
+  body:is([data-tab=watched],[data-tab=plan],[data-tab=box],[data-tab=quiz],[data-tab=analytics],[data-tab=guide],[data-tab=data],[data-tab=actors],[data-tab=catalog]) .fab{display:none}
   .whead{margin-bottom:16px}
   .whead .row{gap:8px}.whead .btn.pri{height:40px}
   .wsum b{color:var(--tx);font-weight:650}
@@ -2088,6 +2073,32 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
   .fpanel .gridbar{margin:0;height:32px;align-items:center}
   .card .gen{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* ============ компьютер: карточка, планы, викторина, каталог ============ */
+.plan .card .act .btn.qt{flex:1 1 0;min-width:0;padding:5px 6px;gap:5px;background:color-mix(in srgb,var(--acc) 13%,transparent);border-color:color-mix(in srgb,var(--acc) 42%,transparent);color:var(--tx)}
+.plan .card .act .btn.qt:hover{background:color-mix(in srgb,var(--acc) 26%,transparent);border-color:var(--acc)}
+.qz-set .flt .seg{align-self:flex-start}
+.cat-sep{width:1px;align-self:stretch;margin:5px 4px;background:var(--line2);flex:none}
+@media (max-width:820px){.catcats #catSoon{order:-2}.cat-sep{order:-1}}
+@media (min-width:821px){
+  .dscore{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin:2px 0 16px;padding:12px 16px;border:1px solid color-mix(in srgb,var(--tx) 9%,transparent);border-radius:16px;background:color-mix(in srgb,var(--bg) 28%,transparent)}
+  .dscore .scores,.dscore .ctbl{margin:0;width:auto}
+  #dlg .det .seenrow{margin:0 0 12px}
+  .qz-home{display:grid;grid-template-columns:minmax(0,760px);gap:18px;align-items:start}
+  .qz-side{display:grid;gap:14px}
+  .qz-side .panel{margin:0!important;padding:16px 18px}
+  .qz-side h3{font-size:15px;margin-bottom:10px}
+  .qs-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px}
+  .qs-p{display:flex;flex-direction:column;gap:5px}
+  .qs-p>b{font-size:30px;line-height:1.1;font-weight:650;letter-spacing:-.02em}
+  .qs-p .qbar{width:100%}
+  .qs-p span small{color:var(--tx3);font-weight:500;margin-left:4px}
+  .qs-g>div{display:grid;grid-template-columns:auto auto 1fr;gap:12px;padding:8px 0;font-size:13.5px;border-top:1px solid var(--line)}
+  .qs-g>div:first-child{border-top:0}.qs-g>div>:last-child{text-align:right}
+  .qs-m>div{display:flex;justify-content:space-between;gap:12px;padding:7px 8px;margin:0 -8px;border-radius:10px;font-size:13.5px}
+  .qs-m>div[data-open]{cursor:pointer}.qs-m>div[data-open]:hover{background:color-mix(in srgb,var(--tx) 6%,transparent)}
+  .qs-m b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qs-m small{flex:none}
+}
+@media (min-width:1200px){.qz-home{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);max-width:1360px}.qz-set{max-width:none}}
 @media (min-width:821px) and (max-width:1399px){.wtb .chip small{display:none}}
 @media (min-width:1200px){
   .whead{flex-wrap:nowrap}.whead>div:first-child{flex:1 1 0;min-width:0}.whead .row{flex:none;flex-wrap:nowrap}
@@ -2158,8 +2169,9 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
   .det>div:first-child .btn{font-size:12px;padding:4px 6px;white-space:normal;line-height:1.2}
   .det>div:last-child{display:contents}
   .det>div:last-child>*{grid-column:1/-1;order:3;min-width:0}
-  .det>div:last-child>.ctbl{order:2;justify-self:start;margin-bottom:14px}
-  .det>div:last-child>:is(.dtitle,.meta,.chips,p.muted,.scores){grid-column:2;order:1}
+  .det>div:last-child>.dscore{display:contents}
+  .det .dscore>.ctbl{grid-column:1/-1;order:2;justify-self:start;margin-bottom:14px}
+  .det>div:last-child>:is(.dtitle,.meta,.chips,p.muted),.det .dscore>.scores{grid-column:2;order:1}
   .det .dtitle{font-size:21px}
   .det .scores{gap:10px 14px}
   #dlg .df #dDel{padding-left:4px;padding-right:4px}
@@ -3312,7 +3324,7 @@ function render(top){
 function setUI(k,v){UI[k]=v;saveUI();render()}
 /* ряды с горизонтальной прокруткой на телефоне: выбранный пункт всегда виден */
 function hscrollFix(v){if(!wPhone.matches)return;
-  for(const r of $$(".subnav .seg,.plsw .seg,.catcats",v)){const a=$(".on",r);if(a&&r.scrollWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-r.offsetLeft-(r.clientWidth-a.offsetWidth)/2}}
+  for(const r of $$(".subnav .seg,.plsw .seg,.catcats",v)){const a=$(".on",r);if(a&&r.scrollWidth>r.clientWidth&&a.offsetLeft-r.offsetLeft+a.offsetWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-r.offsetLeft-(r.clientWidth-a.offsetWidth)/2}}
 
 /* ---- клавиатура: всё, что открывается по клику, берёт фокус и открывается Enter / пробелом ---- */
 const A11Y_SEL='[data-open]:not(a):not(button):not(input):not(select),.cp[data-cprev],[data-ucopen]:not(a):not(button)';
@@ -3519,7 +3531,7 @@ function cardHTML(e,i,rk,sc,reorder){
         <div class="t">${esc(e.title)}</div>
         <div class="m"><span class="tag">${esc(it.type)}</span>${it.status==="watching"&&e.season==null?`<span class="stt c" style="padding:1px 7px">Смотрим</span>`:""}${it.year?`<span>${it.year}</span>`:""}${e.sub?`<span>${e.sub}</span>`:""}${extChip(it)}${finChip(e)}</div>
         ${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}${tagChips(it)}
-        <div class="pr">${DB.raters.map(n=>`<span>${esc(n)} ${isSolo(e.it)&&!watchedByHas(e.it,n)?`<span class="dim" title="Не смотрел(а)">—</span>`:scBadge(e.per[n],"sm")}</span>`).join("")}${isSolo(e.it)?` <span class="sv1" title="Остальные это не смотрели — можно посмотреть вместе">👤 только ${esc(soloTxt(e.it))}</span>`:""}</div>
+        ${isSolo(e.it)?`<div class="solo"><span class="sv1" title="Остальные это не смотрели — можно посмотреть вместе">👤 только ${esc(soloTxt(e.it))}</span></div>`:""}
       </div>
     </div>`;
 }
@@ -4762,7 +4774,7 @@ function planCard(it,U){
        ${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}
        ${!upc&&durLine(it)?`<div class="gen">⏱ ${esc(durLine(it))}</div>`:""}
        ${seenRow(it,true)}
-       <div class="act">${upc?`<button class="btn sm" data-relnow="${it.id}" title="Уже вышло — перенести в основной список">Уже вышло</button>`:`${it.kind==="series"?`<button class="btn sm" data-start="${it.id}" title="Начать смотреть" aria-label="Начать смотреть" style="flex:0 0 30px;height:30px;padding:0;justify-content:center"><i class="ico ico-play"></i></button>`:""}<button class="btn sm pri" data-finish="${it.id}" title="Отметить просмотренным">✓<span class="lbl"> Просмотрено</span></button>`}<button class="btn sm icon" data-edit="${it.id}" title="Изменить" aria-label="Изменить" style="flex:0 0 30px;height:30px"><i class="ico ico-edit"></i></button></div>
+       <div class="act">${upc?`<button class="btn sm" data-relnow="${it.id}" title="Уже вышло — перенести в основной список">Уже вышло</button>`:`${it.kind==="series"?`<button class="btn sm qt" data-start="${it.id}" title="Начать смотреть"><i class="ico ico-play"></i> Начать</button><button class="btn sm icon" data-finish="${it.id}" title="Отметить просмотренным" aria-label="Отметить просмотренным" style="flex:0 0 30px;height:30px"><i class="ico ico-check"></i></button>`:`<button class="btn sm qt" data-finish="${it.id}" title="Отметить просмотренным">Просмотрено</button>`}`}<button class="btn sm icon" data-edit="${it.id}" title="Изменить" aria-label="Изменить" style="flex:0 0 30px;height:30px"><i class="ico ico-edit"></i></button></div>
      </div></div>`;
 }
 function ucPoster(i){return i.poster?`<img src="${esc(i.poster)}" alt="" loading="lazy" onerror="this.remove()">`:posterHTML(i,false)}
@@ -5119,13 +5131,10 @@ function vCatalog(){
   ${sim?`<div class="simbar"><span>≈ Похожие на <b>${esc(UI.catSim.title)}</b></span><button class="btn sm" data-csimx>✕ Вернуться к каталогу</button></div>`:""}
   ${favBarHTML()}${actBarHTML()}
   ${actor?"":recoHTML()}
-  ${actor?"":`<div class="chips catcats" data-ui="catCat">${CAT_CATS.map(c=>`<button class="chip ${UI.catCat===c.k?"on":""}" data-v="${c.k}">${c.n}</button>`).join("")}</div>`}
-  <div class="toolbar catbar soonbar">
-    <button class="chip ${UI.catSort==="soon"||UI.catSort==="soonpop"?"on":""}" id="catSoon" ${(UI.catQ||"").trim()||sim||actor?"disabled":""} title="Фильмы и сериалы, которые ещё не вышли">📅 Скоро выйдут</button>
-    ${(UI.catSort==="soon"||UI.catSort==="soonpop")&&!(UI.catQ||"").trim()&&!sim&&!actor?`<div class="seg" data-ui="catSort"><button data-v="soon" class="${UI.catSort==="soon"?"on":""}">По дате</button><button data-v="soonpop" class="${UI.catSort==="soonpop"?"on":""}">По популярности</button></div><span class="dim" style="font-size:12.5px">только с постером · ближайшие сверху, если «по дате»</span>`:""}
-  </div>
+  ${actor?"":`<div class="chips catcats" data-ui="catCat">${CAT_CATS.map(c=>`<button class="chip ${UI.catCat===c.k?"on":""}" data-v="${c.k}">${c.n}</button>`).join("")}<i class="cat-sep"></i><button class="chip ${UI.catSort==="soon"||UI.catSort==="soonpop"?"on":""}" id="catSoon" ${(UI.catQ||"").trim()||sim||actor?"disabled":""} title="Фильмы и сериалы, которые ещё не вышли">📅 Скоро выйдут</button></div>`}
+  ${(UI.catSort==="soon"||UI.catSort==="soonpop")&&!(UI.catQ||"").trim()&&!sim&&!actor?`<div class="toolbar catbar soonbar"><div class="seg" data-ui="catSort"><button data-v="soon" class="${UI.catSort==="soon"?"on":""}">По дате</button><button data-v="soonpop" class="${UI.catSort==="soonpop"?"on":""}">По популярности</button></div><span class="dim" style="font-size:12.5px">только с постером · ближайшие сверху, если «по дате»</span></div>`:""}
   <div class="toolbar catbar">
-    <input class="inp" id="catQ" type="search" placeholder="🔎 Найти любой фильм или сериал (по всему TMDB)…" value="${esc(UI.catQ||"")}" style="min-width:220px;flex:1 1 220px;max-width:360px" autocomplete="off">
+    <input class="inp" id="catQ" type="search" placeholder="🔎 Фильм или сериал в TMDB…" value="${esc(UI.catQ||"")}" style="min-width:220px;flex:1 1 220px;max-width:360px" autocomplete="off">
     <select class="inp" data-uis="catSort" ${(UI.catQ||"").trim()||sim||actor?"disabled":""}>${CAT_SORTS.map(([k,n])=>`<option value="${k}" ${UI.catSort===k?"selected":""}>${n}</option>`).join("")}</select>
     <select class="inp" data-uis="catGenre" ${(UI.catQ||"").trim()||sim||actor?"disabled":""}><option value="">Все жанры</option>${gl.map(([id,n])=>`<option value="${id}" ${String(UI.catGenre)===String(id)?"selected":""}>${n}</option>`).join("")}</select>
     <select class="inp" data-uis="catYear" ${(UI.catQ||"").trim()||sim||actor?"disabled":""}><option value="">Любой год</option>${years.map(y=>`<option value="${y}" ${String(UI.catYear)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
@@ -6715,7 +6724,7 @@ function qzActorPickHTML(hasKey){
 function qzIdleHTML(){
   const pool=qzPool(),R=DB.raters,on=new Set(qzKinds()),hasKey=!!apiKey("tmdb"),log=DB.quizLog||[];
   const need=pool.length<6,allN=qzAllWatched().length;
-  return `<div class="panel qz-set">
+  return `<div class="qz-home"><div class="panel qz-set">
     ${QZ.err?`<p class="rnote">⚠ ${esc(QZ.err)}</p>`:""}
     <p class="muted" style="margin:0 0 14px">Вопросы строятся по вашим просмотренным проектам (${pool.length}${pool.length!==allN?` из ${allN}`:""}). Играйте вдвоём по очереди или каждый за себя — результаты копятся в статистике.</p>
     <div class="flt"><label>Кто играет</label><div class="chips" data-ui="qzWho">${chipHTML("turn","🔁 По очереди",(UI.qzWho||"turn")==="turn")}${R.map(n=>chipHTML(n,esc(n),UI.qzWho===n)).join("")}</div></div>
@@ -6724,7 +6733,27 @@ function qzIdleHTML(){
     <div class="flt" style="margin-top:14px"><label>Типы вопросов</label><div class="chips">${QZ_KINDS.map(([k,n])=>{const dis=(QZ_NEEDKEY.has(k)&&!hasKey)||(k==="duel"&&R.length<2);return `<button class="chip ${on.has(k)?"on":""}" data-qzt="${k}" ${dis?`disabled title="${QZ_NEEDKEY.has(k)?"нужен ключ TMDB":"нужны два оценщика"}"`:""}>${n}</button>`}).join("")}</div></div>
     <div class="flt" style="margin-top:14px"><label>Вопросов в раунде</label>${segHTML("qzLen",[["5","5"],["10","10"],["20","20"]],String(UI.qzLen||"10"))}</div>
     <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-qzstart ${need?"disabled":""} style="padding:10px 26px;font-size:16px">▶ Начать</button>${need?`<span class="dim">Нужно хотя бы 6 просмотренных проектов</span>`:log.length?`<span class="dim">Всего ответов в статистике: ${log.length}</span>`:""}</div>
-  </div>`;
+  </div>${qzSideHTML()}</div>`;
+}
+/* игра — ответы подряд без перерыва больше 20 минут */
+function qzGames(){
+  const L=(DB.quizLog||[]).slice().sort((a,b)=>a.t-b.t),G=[];
+  for(const e of L){let g=G[G.length-1];if(!g||e.t-g.t1>12e5)G.push(g={t0:e.t,t1:e.t,all:0,by:{}});
+    g.t1=e.t;g.all++;const o=g.by[e.w]||(g.by[e.w]={all:0,ok:0});o.all++;o.ok+=e.ok?1:0}
+  return G.reverse();
+}
+/* правая колонка на компьютере: счёт, последние игры и ошибки */
+function qzSideHTML(){
+  if(wPhone.matches)return"";
+  const L=DB.quizLog||[],R=DB.raters;
+  if(!L.length)return `<aside class="qz-side"><div class="panel"><h3>Счёт</h3><p class="dim" style="margin:6px 0 0">После первой игры здесь появятся счёт, последние игры и вопросы, на которых вы ошиблись.</p></div></aside>`;
+  const S=qzStatsData(),pr=R.map(n=>S[n].all?S[n].ok/S[n].all:-1),mx=Math.max(...pr),lead=pr.filter(x=>x===mx).length===1?pr.indexOf(mx):-1;
+  const miss=[],seen=new Set();for(const e of L.slice().sort((a,b)=>b.t-a.t)){if(e.ok||seen.has(e.i))continue;seen.add(e.i);miss.push(e);if(miss.length===5)break}
+  return `<aside class="qz-side">
+    <div class="panel"><h3>Счёт</h3><div class="qs-row">${R.map((n,i)=>{const s=S[n],p=s.all?pc(s.ok,s.all):0;return `<div class="qs-p"><span class="c${i}">${esc(n)}${i===lead&&R.length>1?` <small>впереди</small>`:""}</span><b>${s.all?p+"%":"—"}</b><div class="qbar c${i}"><i style="width:${p}%"></i></div><small class="dim">${s.ok} из ${s.all} · лучшая серия ${s.best}</small></div>`}).join("")}</div></div>
+    <div class="panel"><h3>Последние игры</h3><div class="qs-g">${qzGames().slice(0,5).map(g=>`<div><span class="dim">${esc(new Date(g.t0).toLocaleDateString("ru-RU",{day:"numeric",month:"short"}).replace(".",""))}</span><span>${g.all} ${plural(g.all,"вопрос","вопроса","вопросов")}</span><span>${R.filter(n=>g.by[n]).map(n=>`${esc(n)} <b>${g.by[n].ok}/${g.by[n].all}</b>`).join(" · ")}</span></div>`).join("")}</div></div>
+    ${miss.length?`<div class="panel"><h3>Где ошибались</h3><div class="qs-m">${miss.map(e=>{const it=itemById(e.i),k=(QZ_KINDS.find(k=>k[0]===e.k)||[])[1]||"";return `<div${it?` data-open="${esc(it.id)}"`:""}><b>${esc(e.n)}</b><small class="dim">${esc(e.w)}${k?" · "+k:""}</small></div>`}).join("")}</div></div>`:""}
+  </aside>`;
 }
 function qzScoreStrip(){
   return `<div class="qz-sc">${qzScore().map(s=>`<span class="${QZ.ans&&QZ.ans.who===s.n?"hot":""}"><b>${esc(s.n)}</b> ${s.ok}/${s.all}</span>`).join("")}</div>`;
@@ -7393,12 +7422,12 @@ function openDetail(id,season){
       ${it.genres.length?`<div class="chips" style="margin-bottom:12px">${it.genres.map(g=>`<span class="tag am">${esc(g)}</span>`).join("")}</div>`:""}
       ${(it.tags||[]).length?`<div class="chips" style="margin-bottom:12px">${it.tags.map(t=>`<button class="chip" data-gotag="${esc(t)}" style="padding:3px 10px;font-size:12px">#${esc(t)}</button>`).join("")}</div>`:""}
       ${durLine(it)?`<p class="muted" style="margin:0 0 12px">⏱ ${esc(durLine(it))}${it.tmdb?`<span data-noshot> · <a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></span>`:""}</p>`:it.tmdb?`<p class="muted" style="margin:0 0 12px" data-noshot><a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></p>`:""}
-      ${it.synopsis?`<p class="syn">${esc(it.synopsis)}</p>`:`<p class="syn dim">Синопсис не добавлен.</p>`}
-      ${it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">Сезон досмотрен</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:""}
-      ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="scores"><div>Итог ${scBadge(tot,"big")}</div>${DB.raters.map((n,ri)=>`<div class="who w${ri%2}">${esc(n)} ${isSolo(it)&&!watchedByHas(it,n)?`<span class="dim" style="font-size:13px">не смотрел(а)</span>`:scBadge(per(n),"big")}</div>`).join("")}</div>
+      ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="dscore"><div class="scores"><div>Итог ${scBadge(tot,"big")}</div>${DB.raters.map((n,ri)=>`<div class="who w${ri%2}">${esc(n)} ${isSolo(it)&&!watchedByHas(it,n)?`<span class="dim" style="font-size:13px">не смотрел(а)</span>`:scBadge(per(n),"big")}</div>`).join("")}</div>
       <table class="ctbl"><thead><tr><th></th>${CATS.map(c=>`<th title="${c.n}">${c.s}</th>`).join("")}</tr></thead><tbody>
         ${DB.raters.map(n=>`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>catCell(n,c.k)).join("")}</tr>`).join("")}
-      </tbody></table>${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>R[n]&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
+      </tbody></table></div>${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>R[n]&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
+      ${it.synopsis?`<p class="syn">${esc(it.synopsis)}</p>`:`<p class="syn dim">Синопсис не добавлен.</p>`}
+      ${it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">Сезон досмотрен</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:""}
       ${!sObj?worldBlock(it,tot):""}
       ${!sObj?finBoxHTML(it):""}
       ${!sObj?trlBoxHTML(it):""}${castBoxHTML()}

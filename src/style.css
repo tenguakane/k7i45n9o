@@ -212,8 +212,6 @@ select.inp{cursor:pointer;appearance:none;-webkit-appearance:none;background-ima
 .card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .card .t{font-weight:700;line-height:1.25;font-size:14.5px}
 .card .m{font-size:12.5px;color:var(--tx3);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.card .pr{display:flex;gap:8px;margin-top:auto;padding-top:6px;font-size:12px;color:var(--tx2);align-items:center;flex-wrap:wrap}
-.card .pr span{display:inline-flex;gap:4px;align-items:center}
 .tag{display:inline-block;padding:1px 8px;border-radius:5px;background:var(--card2-g);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--tx2);transition:all .15s}
 .tag.acc{background:color-mix(in srgb,var(--acc2) 16%,transparent);border-color:color-mix(in srgb,var(--acc2) 35%,transparent);color:var(--tx)}
 .tag.am{background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:color-mix(in srgb,var(--acc) 35%,transparent);color:var(--tx)}
@@ -227,7 +225,6 @@ select.inp{cursor:pointer;appearance:none;-webkit-appearance:none;background-ima
 .grid.posters-only .card .poster{border-radius:10px}
 /* hide scores mode */
 .grid.hide-scores .card .sct{display:none}
-.grid.hide-scores .card .pr{display:none}
 table.t.hide-scores .cv{visibility:hidden}
 table.t.hide-scores .sc{visibility:hidden}
 .hide-sc-btn{font-size:17px;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;color:var(--tx2);transition:all .2s}
@@ -589,7 +586,6 @@ dialog.gs[open]{animation:gsIn .15s ease-out both}
   .grid.compact .card .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .grid.compact .card .gen{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .grid.compact .card .tags{display:none}
-  .grid.compact .card .pr{padding-top:2px}
   .grp-h small{font-size:11.5px}
   .sidebar{position:fixed;top:auto;left:0;right:0;bottom:0;width:100%!important;height:auto;flex-direction:row;border-right:0;border-top:1px solid color-mix(in srgb,var(--acc) 10%,var(--line));border-radius:0;z-index:30;transition:none;box-shadow:0 -4px 24px rgba(0,0,0,.35)}
   .sidebar:hover{width:100%!important}
@@ -725,7 +721,6 @@ dialog.gs[open]{animation:gsIn .15s ease-out both}
 /* fixes */
 table.t td.c .sc,.ctbl td .sc,.rtbl td.av .sc{margin:0 auto}
 .kpi b .sc,.th-ring b{vertical-align:middle}
-.card .pr span{line-height:1}
 .ctbl td{text-align:center}
 .rres .sc,.cphase .st .sc{vertical-align:middle}
 /* world */
@@ -874,7 +869,7 @@ table.t td.c .sc,.ctbl td .sc,.rtbl td.av .sc{margin:0 auto}
 .plan .card .act{min-width:0}
 .plan .card .act .btn{min-width:0;white-space:nowrap}
 .plan .card .act .btn.pri{padding:5px 8px}
-.plan .card .act .btn.icon,.plan .card .act .btn[data-start]{flex:0 0 30px;width:30px;padding:0}
+.plan .card .act .btn.icon{flex:0 0 30px;width:30px;padding:0}
 .plan .card .seenrow{margin-top:auto;padding-top:6px}
 .plan .card .seenrow+.act{margin-top:0}
 .gridbar{display:flex;justify-content:flex-end;margin:0 0 10px}
@@ -1482,17 +1477,6 @@ h1,h2,h3{letter-spacing:-.015em}
 .card .sct .sc.big{backdrop-filter:blur(2px)}
 
 /* дуэль: две половинки — первый и второй оценщик */
-.card .pr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin-top:auto;padding-top:10px;font-size:12px}
-.card .pr>span{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:6px 9px;
-  background:color-mix(in srgb,var(--tx) 5.5%,transparent);color:var(--tx2);font-weight:600}
-.card .pr>span:first-child{border-radius:11px 4px 4px 11px;box-shadow:inset 3px 0 0 var(--acc)}
-.card .pr>span:nth-child(2){border-radius:4px 11px 11px 4px;box-shadow:inset -3px 0 0 var(--acc2)}
-.card .pr>span:only-child{border-radius:11px}
-.card .pr>span:nth-child(n+3){box-shadow:inset 0 -2px 0 var(--tx3)}
-.card .pr>span:last-child:not(:first-child):not(:nth-child(2)){border-radius:4px 11px 11px 4px}
-.card .pr .sc{background:none!important;box-shadow:none;height:auto;min-width:0;padding:0;font-size:13.5px;color:var(--c,var(--tx))}
-.card .pr .sc.na{color:var(--tx3);border:0;background:none!important}
-:root[data-theme="light"] .card .pr .sc{color:color-mix(in srgb,var(--c,var(--tx)) 62%,#000)}
 
 /* режимы сетки */
 .grid.posters-only{gap:14px}
@@ -1659,7 +1643,7 @@ dialog::backdrop{background:rgba(5,8,10,.66);backdrop-filter:blur(6px) saturate(
 .erri .et{color:var(--tx3)}
 .erri .em{grid-column:1/-1;color:var(--tx2);overflow-wrap:anywhere}
 .soonbar{margin-bottom:8px}
-.soonbar .chip[disabled]{opacity:.45;pointer-events:none}
+.catcats .chip[disabled]{opacity:.45;pointer-events:none}
 [role="button"][tabindex="0"]:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:12px}
 .card .poster[role="button"]:focus-visible{outline-offset:-2px}
 
@@ -2049,6 +2033,7 @@ dialog.pbg .df{background:color-mix(in srgb,var(--pcol) 12%,var(--bg2))}
 body.has-undo .toast{bottom:88px}
 @media (max-width:820px){.undo{bottom:84px;width:max-content}body.has-undo .toast{bottom:148px}.undo .btn{min-height:40px}}
 
+.card .solo{font-size:12px;line-height:1.3;color:var(--tx2);font-weight:600}
 /* ============ компьютер: главный экран ============ */
 #view .gintro .panel+.panel{margin-top:0}
 .catbar select{padding-right:34px}
@@ -2057,7 +2042,7 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
 #sbToggle{display:none}
 @media (min-width:821px){
   /* добавить можно кнопкой в шапке «Просмотрено» и «Планов»; плюс поверх контента не нужен */
-  body:is([data-tab=watched],[data-tab=plan],[data-tab=box],[data-tab=quiz],[data-tab=analytics],[data-tab=guide],[data-tab=data],[data-tab=actors]) .fab{display:none}
+  body:is([data-tab=watched],[data-tab=plan],[data-tab=box],[data-tab=quiz],[data-tab=analytics],[data-tab=guide],[data-tab=data],[data-tab=actors],[data-tab=catalog]) .fab{display:none}
   .whead{margin-bottom:16px}
   .whead .row{gap:8px}.whead .btn.pri{height:40px}
   .wsum b{color:var(--tx);font-weight:650}
@@ -2071,6 +2056,32 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
   .fpanel .gridbar{margin:0;height:32px;align-items:center}
   .card .gen{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* ============ компьютер: карточка, планы, викторина, каталог ============ */
+.plan .card .act .btn.qt{flex:1 1 0;min-width:0;padding:5px 6px;gap:5px;background:color-mix(in srgb,var(--acc) 13%,transparent);border-color:color-mix(in srgb,var(--acc) 42%,transparent);color:var(--tx)}
+.plan .card .act .btn.qt:hover{background:color-mix(in srgb,var(--acc) 26%,transparent);border-color:var(--acc)}
+.qz-set .flt .seg{align-self:flex-start}
+.cat-sep{width:1px;align-self:stretch;margin:5px 4px;background:var(--line2);flex:none}
+@media (max-width:820px){.catcats #catSoon{order:-2}.cat-sep{order:-1}}
+@media (min-width:821px){
+  .dscore{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin:2px 0 16px;padding:12px 16px;border:1px solid color-mix(in srgb,var(--tx) 9%,transparent);border-radius:16px;background:color-mix(in srgb,var(--bg) 28%,transparent)}
+  .dscore .scores,.dscore .ctbl{margin:0;width:auto}
+  #dlg .det .seenrow{margin:0 0 12px}
+  .qz-home{display:grid;grid-template-columns:minmax(0,760px);gap:18px;align-items:start}
+  .qz-side{display:grid;gap:14px}
+  .qz-side .panel{margin:0!important;padding:16px 18px}
+  .qz-side h3{font-size:15px;margin-bottom:10px}
+  .qs-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px}
+  .qs-p{display:flex;flex-direction:column;gap:5px}
+  .qs-p>b{font-size:30px;line-height:1.1;font-weight:650;letter-spacing:-.02em}
+  .qs-p .qbar{width:100%}
+  .qs-p span small{color:var(--tx3);font-weight:500;margin-left:4px}
+  .qs-g>div{display:grid;grid-template-columns:auto auto 1fr;gap:12px;padding:8px 0;font-size:13.5px;border-top:1px solid var(--line)}
+  .qs-g>div:first-child{border-top:0}.qs-g>div>:last-child{text-align:right}
+  .qs-m>div{display:flex;justify-content:space-between;gap:12px;padding:7px 8px;margin:0 -8px;border-radius:10px;font-size:13.5px}
+  .qs-m>div[data-open]{cursor:pointer}.qs-m>div[data-open]:hover{background:color-mix(in srgb,var(--tx) 6%,transparent)}
+  .qs-m b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qs-m small{flex:none}
+}
+@media (min-width:1200px){.qz-home{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);max-width:1360px}.qz-set{max-width:none}}
 @media (min-width:821px) and (max-width:1399px){.wtb .chip small{display:none}}
 @media (min-width:1200px){
   .whead{flex-wrap:nowrap}.whead>div:first-child{flex:1 1 0;min-width:0}.whead .row{flex:none;flex-wrap:nowrap}
@@ -2141,8 +2152,9 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
   .det>div:first-child .btn{font-size:12px;padding:4px 6px;white-space:normal;line-height:1.2}
   .det>div:last-child{display:contents}
   .det>div:last-child>*{grid-column:1/-1;order:3;min-width:0}
-  .det>div:last-child>.ctbl{order:2;justify-self:start;margin-bottom:14px}
-  .det>div:last-child>:is(.dtitle,.meta,.chips,p.muted,.scores){grid-column:2;order:1}
+  .det>div:last-child>.dscore{display:contents}
+  .det .dscore>.ctbl{grid-column:1/-1;order:2;justify-self:start;margin-bottom:14px}
+  .det>div:last-child>:is(.dtitle,.meta,.chips,p.muted),.det .dscore>.scores{grid-column:2;order:1}
   .det .dtitle{font-size:21px}
   .det .scores{gap:10px 14px}
   #dlg .df #dDel{padding-left:4px;padding-right:4px}

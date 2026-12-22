@@ -755,7 +755,7 @@ function render(top){
 function setUI(k,v){UI[k]=v;saveUI();render()}
 /* ряды с горизонтальной прокруткой на телефоне: выбранный пункт всегда виден */
 function hscrollFix(v){if(!wPhone.matches)return;
-  for(const r of $$(".subnav .seg,.plsw .seg,.catcats",v)){const a=$(".on",r);if(a&&r.scrollWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-r.offsetLeft-(r.clientWidth-a.offsetWidth)/2}}
+  for(const r of $$(".subnav .seg,.plsw .seg,.catcats",v)){const a=$(".on",r);if(a&&r.scrollWidth>r.clientWidth&&a.offsetLeft-r.offsetLeft+a.offsetWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-r.offsetLeft-(r.clientWidth-a.offsetWidth)/2}}
 
 /* ---- клавиатура: всё, что открывается по клику, берёт фокус и открывается Enter / пробелом ---- */
 const A11Y_SEL='[data-open]:not(a):not(button):not(input):not(select),.cp[data-cprev],[data-ucopen]:not(a):not(button)';
@@ -962,7 +962,7 @@ function cardHTML(e,i,rk,sc,reorder){
         <div class="t">${esc(e.title)}</div>
         <div class="m"><span class="tag">${esc(it.type)}</span>${it.status==="watching"&&e.season==null?`<span class="stt c" style="padding:1px 7px">Смотрим</span>`:""}${it.year?`<span>${it.year}</span>`:""}${e.sub?`<span>${e.sub}</span>`:""}${extChip(it)}${finChip(e)}</div>
         ${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}${tagChips(it)}
-        <div class="pr">${DB.raters.map(n=>`<span>${esc(n)} ${isSolo(e.it)&&!watchedByHas(e.it,n)?`<span class="dim" title="Не смотрел(а)">—</span>`:scBadge(e.per[n],"sm")}</span>`).join("")}${isSolo(e.it)?` <span class="sv1" title="Остальные это не смотрели — можно посмотреть вместе">👤 только ${esc(soloTxt(e.it))}</span>`:""}</div>
+        ${isSolo(e.it)?`<div class="solo"><span class="sv1" title="Остальные это не смотрели — можно посмотреть вместе">👤 только ${esc(soloTxt(e.it))}</span></div>`:""}
       </div>
     </div>`;
 }
@@ -2205,7 +2205,7 @@ function planCard(it,U){
        ${it.genres.length?`<div class="gen">${it.genres.map(esc).join(", ")}</div>`:""}
        ${!upc&&durLine(it)?`<div class="gen">⏱ ${esc(durLine(it))}</div>`:""}
        ${seenRow(it,true)}
-       <div class="act">${upc?`<button class="btn sm" data-relnow="${it.id}" title="Уже вышло — перенести в основной список">Уже вышло</button>`:`${it.kind==="series"?`<button class="btn sm" data-start="${it.id}" title="Начать смотреть" aria-label="Начать смотреть" style="flex:0 0 30px;height:30px;padding:0;justify-content:center"><i class="ico ico-play"></i></button>`:""}<button class="btn sm pri" data-finish="${it.id}" title="Отметить просмотренным">✓<span class="lbl"> Просмотрено</span></button>`}<button class="btn sm icon" data-edit="${it.id}" title="Изменить" aria-label="Изменить" style="flex:0 0 30px;height:30px"><i class="ico ico-edit"></i></button></div>
+       <div class="act">${upc?`<button class="btn sm" data-relnow="${it.id}" title="Уже вышло — перенести в основной список">Уже вышло</button>`:`${it.kind==="series"?`<button class="btn sm qt" data-start="${it.id}" title="Начать смотреть"><i class="ico ico-play"></i> Начать</button><button class="btn sm icon" data-finish="${it.id}" title="Отметить просмотренным" aria-label="Отметить просмотренным" style="flex:0 0 30px;height:30px"><i class="ico ico-check"></i></button>`:`<button class="btn sm qt" data-finish="${it.id}" title="Отметить просмотренным">Просмотрено</button>`}`}<button class="btn sm icon" data-edit="${it.id}" title="Изменить" aria-label="Изменить" style="flex:0 0 30px;height:30px"><i class="ico ico-edit"></i></button></div>
      </div></div>`;
 }
 function ucPoster(i){return i.poster?`<img src="${esc(i.poster)}" alt="" loading="lazy" onerror="this.remove()">`:posterHTML(i,false)}
@@ -2562,13 +2562,10 @@ function vCatalog(){
   ${sim?`<div class="simbar"><span>≈ Похожие на <b>${esc(UI.catSim.title)}</b></span><button class="btn sm" data-csimx>✕ Вернуться к каталогу</button></div>`:""}
   ${favBarHTML()}${actBarHTML()}
   ${actor?"":recoHTML()}
-  ${actor?"":`<div class="chips catcats" data-ui="catCat">${CAT_CATS.map(c=>`<button class="chip ${UI.catCat===c.k?"on":""}" data-v="${c.k}">${c.n}</button>`).join("")}</div>`}
-  <div class="toolbar catbar soonbar">
-    <button class="chip ${UI.catSort==="soon"||UI.catSort==="soonpop"?"on":""}" id="catSoon" ${(UI.catQ||"").trim()||sim||actor?"disabled":""} title="Фильмы и сериалы, которые ещё не вышли">📅 Скоро выйдут</button>
-    ${(UI.catSort==="soon"||UI.catSort==="soonpop")&&!(UI.catQ||"").trim()&&!sim&&!actor?`<div class="seg" data-ui="catSort"><button data-v="soon" class="${UI.catSort==="soon"?"on":""}">По дате</button><button data-v="soonpop" class="${UI.catSort==="soonpop"?"on":""}">По популярности</button></div><span class="dim" style="font-size:12.5px">только с постером · ближайшие сверху, если «по дате»</span>`:""}
-  </div>
+  ${actor?"":`<div class="chips catcats" data-ui="catCat">${CAT_CATS.map(c=>`<button class="chip ${UI.catCat===c.k?"on":""}" data-v="${c.k}">${c.n}</button>`).join("")}<i class="cat-sep"></i><button class="chip ${UI.catSort==="soon"||UI.catSort==="soonpop"?"on":""}" id="catSoon" ${(UI.catQ||"").trim()||sim||actor?"disabled":""} title="Фильмы и сериалы, которые ещё не вышли">📅 Скоро выйдут</button></div>`}
+  ${(UI.catSort==="soon"||UI.catSort==="soonpop")&&!(UI.catQ||"").trim()&&!sim&&!actor?`<div class="toolbar catbar soonbar"><div class="seg" data-ui="catSort"><button data-v="soon" class="${UI.catSort==="soon"?"on":""}">По дате</button><button data-v="soonpop" class="${UI.catSort==="soonpop"?"on":""}">По популярности</button></div><span class="dim" style="font-size:12.5px">только с постером · ближайшие сверху, если «по дате»</span></div>`:""}
   <div class="toolbar catbar">
-    <input class="inp" id="catQ" type="search" placeholder="🔎 Найти любой фильм или сериал (по всему TMDB)…" value="${esc(UI.catQ||"")}" style="min-width:220px;flex:1 1 220px;max-width:360px" autocomplete="off">
+    <input class="inp" id="catQ" type="search" placeholder="🔎 Фильм или сериал в TMDB…" value="${esc(UI.catQ||"")}" style="min-width:220px;flex:1 1 220px;max-width:360px" autocomplete="off">
     <select class="inp" data-uis="catSort" ${(UI.catQ||"").trim()||sim||actor?"disabled":""}>${CAT_SORTS.map(([k,n])=>`<option value="${k}" ${UI.catSort===k?"selected":""}>${n}</option>`).join("")}</select>
     <select class="inp" data-uis="catGenre" ${(UI.catQ||"").trim()||sim||actor?"disabled":""}><option value="">Все жанры</option>${gl.map(([id,n])=>`<option value="${id}" ${String(UI.catGenre)===String(id)?"selected":""}>${n}</option>`).join("")}</select>
     <select class="inp" data-uis="catYear" ${(UI.catQ||"").trim()||sim||actor?"disabled":""}><option value="">Любой год</option>${years.map(y=>`<option value="${y}" ${String(UI.catYear)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
@@ -4158,7 +4155,7 @@ function qzActorPickHTML(hasKey){
 function qzIdleHTML(){
   const pool=qzPool(),R=DB.raters,on=new Set(qzKinds()),hasKey=!!apiKey("tmdb"),log=DB.quizLog||[];
   const need=pool.length<6,allN=qzAllWatched().length;
-  return `<div class="panel qz-set">
+  return `<div class="qz-home"><div class="panel qz-set">
     ${QZ.err?`<p class="rnote">⚠ ${esc(QZ.err)}</p>`:""}
     <p class="muted" style="margin:0 0 14px">Вопросы строятся по вашим просмотренным проектам (${pool.length}${pool.length!==allN?` из ${allN}`:""}). Играйте вдвоём по очереди или каждый за себя — результаты копятся в статистике.</p>
     <div class="flt"><label>Кто играет</label><div class="chips" data-ui="qzWho">${chipHTML("turn","🔁 По очереди",(UI.qzWho||"turn")==="turn")}${R.map(n=>chipHTML(n,esc(n),UI.qzWho===n)).join("")}</div></div>
@@ -4167,7 +4164,27 @@ function qzIdleHTML(){
     <div class="flt" style="margin-top:14px"><label>Типы вопросов</label><div class="chips">${QZ_KINDS.map(([k,n])=>{const dis=(QZ_NEEDKEY.has(k)&&!hasKey)||(k==="duel"&&R.length<2);return `<button class="chip ${on.has(k)?"on":""}" data-qzt="${k}" ${dis?`disabled title="${QZ_NEEDKEY.has(k)?"нужен ключ TMDB":"нужны два оценщика"}"`:""}>${n}</button>`}).join("")}</div></div>
     <div class="flt" style="margin-top:14px"><label>Вопросов в раунде</label>${segHTML("qzLen",[["5","5"],["10","10"],["20","20"]],String(UI.qzLen||"10"))}</div>
     <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-qzstart ${need?"disabled":""} style="padding:10px 26px;font-size:16px">▶ Начать</button>${need?`<span class="dim">Нужно хотя бы 6 просмотренных проектов</span>`:log.length?`<span class="dim">Всего ответов в статистике: ${log.length}</span>`:""}</div>
-  </div>`;
+  </div>${qzSideHTML()}</div>`;
+}
+/* игра — ответы подряд без перерыва больше 20 минут */
+function qzGames(){
+  const L=(DB.quizLog||[]).slice().sort((a,b)=>a.t-b.t),G=[];
+  for(const e of L){let g=G[G.length-1];if(!g||e.t-g.t1>12e5)G.push(g={t0:e.t,t1:e.t,all:0,by:{}});
+    g.t1=e.t;g.all++;const o=g.by[e.w]||(g.by[e.w]={all:0,ok:0});o.all++;o.ok+=e.ok?1:0}
+  return G.reverse();
+}
+/* правая колонка на компьютере: счёт, последние игры и ошибки */
+function qzSideHTML(){
+  if(wPhone.matches)return"";
+  const L=DB.quizLog||[],R=DB.raters;
+  if(!L.length)return `<aside class="qz-side"><div class="panel"><h3>Счёт</h3><p class="dim" style="margin:6px 0 0">После первой игры здесь появятся счёт, последние игры и вопросы, на которых вы ошиблись.</p></div></aside>`;
+  const S=qzStatsData(),pr=R.map(n=>S[n].all?S[n].ok/S[n].all:-1),mx=Math.max(...pr),lead=pr.filter(x=>x===mx).length===1?pr.indexOf(mx):-1;
+  const miss=[],seen=new Set();for(const e of L.slice().sort((a,b)=>b.t-a.t)){if(e.ok||seen.has(e.i))continue;seen.add(e.i);miss.push(e);if(miss.length===5)break}
+  return `<aside class="qz-side">
+    <div class="panel"><h3>Счёт</h3><div class="qs-row">${R.map((n,i)=>{const s=S[n],p=s.all?pc(s.ok,s.all):0;return `<div class="qs-p"><span class="c${i}">${esc(n)}${i===lead&&R.length>1?` <small>впереди</small>`:""}</span><b>${s.all?p+"%":"—"}</b><div class="qbar c${i}"><i style="width:${p}%"></i></div><small class="dim">${s.ok} из ${s.all} · лучшая серия ${s.best}</small></div>`}).join("")}</div></div>
+    <div class="panel"><h3>Последние игры</h3><div class="qs-g">${qzGames().slice(0,5).map(g=>`<div><span class="dim">${esc(new Date(g.t0).toLocaleDateString("ru-RU",{day:"numeric",month:"short"}).replace(".",""))}</span><span>${g.all} ${plural(g.all,"вопрос","вопроса","вопросов")}</span><span>${R.filter(n=>g.by[n]).map(n=>`${esc(n)} <b>${g.by[n].ok}/${g.by[n].all}</b>`).join(" · ")}</span></div>`).join("")}</div></div>
+    ${miss.length?`<div class="panel"><h3>Где ошибались</h3><div class="qs-m">${miss.map(e=>{const it=itemById(e.i),k=(QZ_KINDS.find(k=>k[0]===e.k)||[])[1]||"";return `<div${it?` data-open="${esc(it.id)}"`:""}><b>${esc(e.n)}</b><small class="dim">${esc(e.w)}${k?" · "+k:""}</small></div>`}).join("")}</div></div>`:""}
+  </aside>`;
 }
 function qzScoreStrip(){
   return `<div class="qz-sc">${qzScore().map(s=>`<span class="${QZ.ans&&QZ.ans.who===s.n?"hot":""}"><b>${esc(s.n)}</b> ${s.ok}/${s.all}</span>`).join("")}</div>`;
@@ -4836,12 +4853,12 @@ function openDetail(id,season){
       ${it.genres.length?`<div class="chips" style="margin-bottom:12px">${it.genres.map(g=>`<span class="tag am">${esc(g)}</span>`).join("")}</div>`:""}
       ${(it.tags||[]).length?`<div class="chips" style="margin-bottom:12px">${it.tags.map(t=>`<button class="chip" data-gotag="${esc(t)}" style="padding:3px 10px;font-size:12px">#${esc(t)}</button>`).join("")}</div>`:""}
       ${durLine(it)?`<p class="muted" style="margin:0 0 12px">⏱ ${esc(durLine(it))}${it.tmdb?`<span data-noshot> · <a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></span>`:""}</p>`:it.tmdb?`<p class="muted" style="margin:0 0 12px" data-noshot><a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></p>`:""}
-      ${it.synopsis?`<p class="syn">${esc(it.synopsis)}</p>`:`<p class="syn dim">Синопсис не добавлен.</p>`}
-      ${it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">Сезон досмотрен</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:""}
-      ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="scores"><div>Итог ${scBadge(tot,"big")}</div>${DB.raters.map((n,ri)=>`<div class="who w${ri%2}">${esc(n)} ${isSolo(it)&&!watchedByHas(it,n)?`<span class="dim" style="font-size:13px">не смотрел(а)</span>`:scBadge(per(n),"big")}</div>`).join("")}</div>
+      ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="dscore"><div class="scores"><div>Итог ${scBadge(tot,"big")}</div>${DB.raters.map((n,ri)=>`<div class="who w${ri%2}">${esc(n)} ${isSolo(it)&&!watchedByHas(it,n)?`<span class="dim" style="font-size:13px">не смотрел(а)</span>`:scBadge(per(n),"big")}</div>`).join("")}</div>
       <table class="ctbl"><thead><tr><th></th>${CATS.map(c=>`<th title="${c.n}">${c.s}</th>`).join("")}</tr></thead><tbody>
         ${DB.raters.map(n=>`<tr><td class="l">${esc(n)}</td>${CATS.map(c=>catCell(n,c.k)).join("")}</tr>`).join("")}
-      </tbody></table>${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>R[n]&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
+      </tbody></table></div>${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>R[n]&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
+      ${it.synopsis?`<p class="syn">${esc(it.synopsis)}</p>`:`<p class="syn dim">Синопсис не добавлен.</p>`}
+      ${it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">Сезон досмотрен</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:""}
       ${!sObj?worldBlock(it,tot):""}
       ${!sObj?finBoxHTML(it):""}
       ${!sObj?trlBoxHTML(it):""}${castBoxHTML()}
