@@ -3414,6 +3414,8 @@ function cloudReconcile(ids,lg){
   {const r=SY.rm.d.meta;if(r&&typeof r.j==="string"&&r.j!==SY.base.meta&&r.j.includes('"quizLog"')&&docOk("meta",r.j))qzImport(JSON.parse(r.j).quizLog)}
   const L=localDocs(),R={},bad=new Set();for(const k in SY.rm.d){const r=SY.rm.d[k];if(!r||typeof r.j!=="string")continue;if(r.j===L[k]||r.j===SY.base[k]||docOk(k,r.j))R[k]=r;else bad.add(k)}
   const all=ids||new Set([...Object.keys(L),...Object.keys(R),...Object.keys(SY.base)]);
+  /* копия сайта до 22.12.2026 не знает документов z_ и убирает их из облака, а ответы кладёт в мету: это не удаление, оставляем свои и возвращаем в облако */
+  const oldMeta=String(SY.rm.d.meta&&SY.rm.d.meta.j||"").includes('"quizLog"');let zBack=0;
   let ch=0;const who=new Set(),names=[];
   for(const id of all){
     if(bad.has(id)){delete SY.base[id];continue}
@@ -3423,6 +3425,7 @@ function cloudReconcile(ids,lg){
       if(!r&&SY.sent[id]===null){delete SY.base[id];delete SY.sent[id];continue}
     }
     if(rj===l){if(rj===undefined)delete SY.base[id];else SY.base[id]=rj;continue}
+    if(oldMeta&&rj===undefined&&id.startsWith("z_")){delete SY.base[id];zBack++;continue}
     let nj;
     if(l===b)nj=rj;                                   // у нас не менялось — берём облачное
     else if(rj===undefined){delete SY.base[id];continue}  // в облаке нет/удалили, а у нас правки — оставляем наше
@@ -3436,6 +3439,7 @@ function cloudReconcile(ids,lg){
   }
   const la=lg||!ids?reconLog():0;
   if(ch||la)cloudApplied(who,names);else save();
+  if(zBack)cloudPush();
 }
 function cloudApplied(who,names){
   save();rerenderSoft();
