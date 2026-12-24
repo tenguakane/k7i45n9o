@@ -2188,8 +2188,8 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
 /* =====================================================================
    v3 — «Стереопара»
    Два взгляда на один фильм. Оранжевый — только первый человек, бирюзовый —
-   только второй; на шкале первый отмечен сверху, второй снизу, совпали —
-   метки складываются в одну линию. Всё остальное нейтральное.
+   только второй; у каждого своя полоска оценки от нуля до пяти.
+   Всё остальное нейтральное.
    Цвета: --p0/--p1 — люди, --ui — кнопки и выбранное.
    Формы: 4px постеры, 8px кнопки и поля, 10px блоки, 14px окна.
    ===================================================================== */
@@ -2200,20 +2200,13 @@ a:hover{text-decoration-color:currentColor}
 ::selection{background:color-mix(in srgb,var(--p1) 45%,transparent)}
 h1,h2,h3{letter-spacing:0}
 
-/* ---------- шкала двоих ---------- */
-.duo{position:relative;display:block;height:20px;min-width:60px;flex:1}
-.duo i{position:absolute;display:block}
-.duo .dr{left:0;right:0;top:9px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--tx) 16%,transparent)}
-.duo .df0{left:0;top:9px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--tx) 46%,transparent)}
-.duo .dg{top:9px;height:2px}
-.duo .dm{width:4px;height:9px;margin-left:-2px;border-radius:1px}
-.duo .p0{top:1px;background:var(--p0)}
-.duo .p1{top:10px;background:var(--p1)}
-.duo.big{height:28px}
-.duo.big .dr,.duo.big .df0,.duo.big .dg{top:13px}
-.duo.big .dm{width:5px;height:13px;margin-left:-2.5px}
-.duo.big .p0{top:1px}.duo.big .p1{top:14px}
-.duo.big .tk{top:10px;width:1px;height:8px;background:color-mix(in srgb,var(--tx) 22%,transparent)}
+/* ---------- оценки полосками: своя у каждого ---------- */
+.duo{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:60px;flex:1}
+.duo i{display:block;height:5px;border-radius:2px;background:linear-gradient(var(--bc),var(--bc)) 0 0/var(--v,0%) 100% no-repeat color-mix(in srgb,var(--tx) 13%,transparent)}
+.duor{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:6px 12px;align-items:center;flex:1;min-width:0}
+.duor .duo i{height:8px}
+.duor .dnm{font-size:15px;line-height:1.2;color:var(--tx2);max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duor b{font-family:var(--dfont);font-size:22px;line-height:1;color:var(--wc);text-align:right}
 /* итог: чем сильнее разошлись, тем заметнее расходится цифра */
 .dn{font-family:var(--dfont);font-size:32px;line-height:1;color:var(--tx);
   text-shadow:calc(var(--d,0)*1px) 0 0 var(--p0),calc(var(--d,0)*-1px) 0 0 var(--p1)}
@@ -2257,8 +2250,6 @@ h1,h2,h3{letter-spacing:0}
 .whead .btn.pri{height:44px;padding:0 18px}
 .dhead{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
 .dhead .dn{font-size:56px;line-height:.92}
-.dhead .dlab{display:flex;justify-content:space-between;font-size:14px;color:var(--tx2);line-height:1.2}
-.dhead .dlab b{color:var(--tx);margin-left:5px}
 
 /* ---------- кнопки и поля ---------- */
 .btn{border-radius:8px;border-color:transparent;background:color-mix(in srgb,var(--tx) 10%,transparent);box-shadow:none;font-size:15px}
@@ -2401,7 +2392,7 @@ dialog.pbg .dh{background:transparent;position:relative}
 .dwho>div{font-size:15px;color:var(--tx2);line-height:1.15}
 .dwho b{display:block;font-family:var(--dfont);font-size:30px;line-height:1.05;color:var(--wc,var(--tx))}
 .dwho small{display:block;font-size:14px}
-.dc{display:grid;grid-template-columns:92px minmax(80px,1fr) auto;gap:14px;align-items:center;padding:3px 0;font-size:15px}
+.dc{display:grid;grid-template-columns:92px minmax(80px,1fr) auto;gap:14px;align-items:center;padding:4px 0;font-size:15px}
 .dc>span:first-child{color:var(--tx2)}
 .dc .dv{display:flex;gap:6px}
 .dc .dv b{font-family:var(--dfont);font-size:19px;line-height:1.1;min-width:26px;text-align:right;color:var(--wc)}
@@ -2514,7 +2505,7 @@ dialog.pbg .poster{box-shadow:none}
   .wstat:has(#resetF){display:flex}.wstat:has(#resetF)>.muted{display:none}
 }
 .spl-bar>*{color:var(--uiTx)}
-.gintro .duo{margin:4px 0;max-width:260px}
+.gintro .duor{margin:4px 0;max-width:260px}
 @media (min-width:1200px){.gintro{grid-template-columns:repeat(5,minmax(0,1fr))}.gintro .panel{padding:16px}}
 
 /* ---------- «Планы» ---------- */
@@ -2675,7 +2666,10 @@ button.wnt:hover{background:color-mix(in srgb,var(--tx) 12%,transparent);color:v
 .ep-m{display:block;font-size:14px;color:var(--tx2);margin-top:1px}
 .ep-o{font-size:15px;line-height:1.45;color:var(--tx2);margin:5px 0 0;max-width:68ch;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer}
 .ep-o.full{display:block}
-.ep-l{color:var(--tx3)}
+.ep-x{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;font-size:14px;color:var(--tx2);margin-top:2px;min-height:33px}
+.ep-x[role]{align-items:center}
+.ep-x:focus{outline:0}
+.epl-tr{margin:0 0 8px}
 .epl .lnk{border:0;background:none;padding:6px 0;margin:0;font:inherit;font-size:14px;color:var(--ui);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer}
 .epl .lnk:hover{text-decoration-color:currentColor}
 .epl-m .lnk,.epl-u .lnk{font-size:inherit}
@@ -2692,6 +2686,8 @@ button.wnt:hover{background:color-mix(in srgb,var(--tx) 12%,transparent);color:v
   .epl-h select.inp{max-width:none;flex:1 1 150px;min-width:0}
   .epl-h .chk{min-height:40px}
   .epl .lnk{min-height:40px;padding:8px 0}
+  .ep-x a.lnk{display:inline-flex;align-items:center}
+  .epl-tr{min-height:42px}
 }
 </style>
 </head>
@@ -3190,13 +3186,17 @@ function scoreColor(v){if(!isNum(v))return"";
   return`hsl(${Math.round(m(0))} ${Math.round(m(1))}% ${Math.round(l)}%)`}
 function dark(){return document.documentElement.dataset.theme!=="light"}
 function scBadge(v,cls=""){if(!isNum(v))return`<span class="sc na ${cls}">—</span>`;const c=scoreColor(v);return`<span class="sc ${cls}" style="--c:${c};--v:${Math.round(v*100)/100}">${f1(v)}</span>`}
-/* шкала двоих 0–5: первый человек отмечен сверху, второй снизу; между ними — расхождение */
+/* оценки 0–5 полосками: у каждого человека своя, все начинаются от нуля; порядок как в DB.raters */
 const duoVals=per=>DB.raters.map((n,i)=>({n,i,v:per[n]})).filter(x=>isNum(x.v));
 const P_COL=["var(--p0)","var(--p1)","#8fc46b","#e58bb4"];
-function duoHTML(per,big){
-  const P=duoVals(per);if(!P.length)return`<span class="duo${big?" big":""}"><i class="dr"></i></span>`;
-  const x=v=>(Math.max(0,Math.min(5,v))*20).toFixed(1),S=P.slice().sort((a,b)=>a.v-b.v),lo=S[0],hi=S[S.length-1],tip=P.map(p=>`${p.n} ${f1(p.v)}`).join(", ");
-  return`<span class="duo${big?" big":""}" role="img" aria-label="${esc(tip)}" title="${esc(tip)}"><i class="dr"></i><i class="df0" style="width:${x(lo.v)}%"></i>${big?[1,2,3,4].map(k=>`<i class="tk" style="left:${k*20}%"></i>`).join(""):""}${hi.v>lo.v?`<i class="dg" style="left:${x(lo.v)}%;width:${(x(hi.v)-x(lo.v)).toFixed(1)}%;background:linear-gradient(90deg,${P_COL[lo.i%4]},${P_COL[hi.i%4]})"></i>`:""}${P.map(p=>`<i class="dm p${p.i%2}" style="left:${x(p.v)}%${p.i>1?`;background:${P_COL[p.i%4]}`:""}"></i>`).join("")}</span>`;
+const duoBar=(v,i)=>`<i style="--v:${isNum(v)?(Math.max(0,Math.min(5,v))*20).toFixed(1):0}%;--bc:${P_COL[i%4]}"></i>`;
+function duoHTML(per){
+  const tip=duoVals(per).map(p=>`${p.n} ${f1(p.v)}`).join(", ");
+  return`<span class="duo"${tip?` role="img" aria-label="${esc(tip)}" title="${esc(tip)}"`:""}>${DB.raters.map((n,i)=>duoBar(per[n],i)).join("")}</span>`;
+}
+/* то же, но с именем слева и цифрой справа */
+function duoRows(per,fmt=f1){
+  return`<div class="duor">${DB.raters.map((n,i)=>`<span class="dnm">${esc(n)}</span><span class="duo">${duoBar(per[n],i)}</span><b class="wc${i%4}">${isNum(per[n])?fmt(per[n]):"—"}</b>`).join("")}</div>`;
 }
 /* итоговая цифра: цветной сдвиг растёт вместе с расхождением первых двух оценок */
 function duoNum(v,per,k=1){
@@ -3989,9 +3989,9 @@ function wStatText(st){
 function wHeaderHTML(st){
   const n=st.all.length,shown=st.list.length,mins=st.list.filter(e=>e.season==null).reduce((s,e)=>s+watchedMinutes(e.it),0);
   const per={};DB.raters.forEach(r=>{per[r]=avg(st.list.map(e=>e.per[r]))});
-  const all=avg(st.list.map(st.sc).filter(isNum)),lab=i=>{const r=DB.raters[i];return r&&isNum(per[r])?`<span>${esc(r)}<b class="c-p${i}">${f2(per[r])}</b></span>`:"<span></span>"};
+  const all=avg(st.list.map(st.sc).filter(isNum));
   return `<div class="ptitle whead"><div><h1>Просмотрено</h1><p class="wsum">${shown===n?`${n} ${plural(n,"запись","записи","записей")}`:`Показано ${shown} из ${n}`}${mins?`, ≈ ${hoursStr(mins)}`:""}</p></div>
-    ${isNum(all)&&!UI.hideScores?`<div class="dhead" title="Средние оценки по тому, что сейчас показано"><b class="dn">${f2(all)}</b><div><div class="dlab">${lab(0)}<span>из 5</span></div>${duoHTML(per,true)}<div class="dlab">${lab(1)}</div></div></div>`:""}
+    ${isNum(all)&&!UI.hideScores?`<div class="dhead" title="Средние оценки из 5 по тому, что сейчас показано"><b class="dn">${f2(all)}</b>${duoRows(per,f2)}</div>`:""}
     ${wPhone.matches?"":`<button class="btn pri" id="wAdd">＋ Добавить</button>`}</div>`;
 }
 function wTypeChips(st){
@@ -6471,7 +6471,7 @@ function castOpened(it,season){
    Берём из TMDB и держим в кэше браузера (IndexedDB), а не в общей базе: она синхронизируется и не должна пухнуть.
    Язык: русский, если текста нет — украинский, затем английский (рядом стоит пометка).
    Наши сезоны и арки могут не совпадать с сезонами TMDB, поэтому серии сопоставляем по сквозному номеру. */
-const EPL={id:null,seg:1,all:false,shown:new Set(),full:new Set(),data:new Map(),err:new Map(),undo:null};
+const EPL={id:null,seg:1,all:false,shown:new Set(),full:new Set(),data:new Map(),err:new Map(),undo:null,tr:new Map(),orig:new Set(),trErr:new Map(),busy:new Map(),all2:null};
 const EPL_LANG=["ru-RU","uk-UA","en-US"],EPL_NOTE={uk:"на украинском",en:"на английском"};
 const EPL_GENERIC=/^(эпизод|серия|епізод|серія|episode)\s*№?\s*\d+$/i;
 /* один сезон TMDB целиком */
@@ -6521,8 +6521,95 @@ async function eplLoad(it,n){
       L.forEach((x,j)=>out.push({...x,abs:own?x.e:s.f+j}))});
     const list=direct?out:out.filter(x=>x.abs>=from&&x.abs<=to);
     list.forEach((x,j)=>{x.k=direct?j+1:x.abs-from+1});
+    if(!EPL.tr.has(key)){const t=await cacheGet("epltr:"+key,Infinity);EPL.tr.set(key,t&&t.m||{})}
     EPL.data.set(key,list);EPL.err.delete(key);return list;
   });
+}
+/* --- перевод описаний, которых в TMDB нет на русском ---
+   Сначала MyMemory (бесплатно, без ключа, 5000 знаков в день), затем переводчик, встроенный в Chrome и Edge на компьютере.
+   Готовый перевод лежит в кэше браузера рядом с сериями; h — отпечаток исходного текста, чтобы перевод не пережил его замену. */
+const EPL_FROM={uk:"украинского",en:"английского"},TR={off:0,built:new Map()};
+const eplHash=x=>h53(x.n+"|"+x.o);
+const eplTr=(key,x)=>{const t=(EPL.tr.get(key)||{})[x.abs];return t&&t.h===eplHash(x)?t:null};
+const eplName=(key,x)=>{const t=eplTr(key,x);return t&&t.n&&!EPL.orig.has(x.abs)?t.n:x.n};
+const trLang=s=>!/[а-яё]/i.test(s)&&/[a-z]/i.test(s)?"en":/[іїєґ]/i.test(s)?"uk":"";
+/* режем по предложениям: за один запрос сервис берёт до 500 байт */
+function trChunks(s,max=470){
+  const size=t=>new TextEncoder().encode(t).length,out=[];let c="";
+  for(const p of s.split(/(?<=[.!?…])\s+/).flatMap(q=>size(q)<=max?[q]:q.split(/\s+/))){
+    const t=c?c+" "+p:p;if(size(t)<=max)c=t;else{if(c)out.push(c);c=p}
+  }
+  if(c)out.push(c);return out;
+}
+const trPlain=s=>{const t=document.createElement("textarea");t.innerHTML=String(s||"");return t.value.trim()};
+async function trMemory(s,from){
+  const out=[];
+  for(const q of trChunks(s)){
+    let r=null;
+    for(let i=0;i<2;i++){
+      const h=await fetch("https://api.mymemory.translated.net/get?"+new URLSearchParams({q,langpair:from+"|ru"}),{signal:AbortSignal.timeout(15000)});
+      r=await h.json().catch(()=>null);
+      if(h.status!==429||i)break;await new Promise(f=>setTimeout(f,1500));r=null;
+    }
+    const raw=String(r&&r.responseData&&r.responseData.translatedText||"");
+    if(!r||r.quotaFinished||+r.responseStatus===429||/^MYMEMORY WARNING/i.test(raw)){TR.off=Date.now();throw new Error("бесплатный перевод на сегодня закончился")}
+    const m=(Array.isArray(r.matches)?r.matches:[]).find(x=>/^MT/.test(x["created-by"]||"")),t=trPlain(m&&m.translation||raw);
+    if(+r.responseStatus!==200||!/[а-яё]/i.test(t))throw new Error("сервис не вернул перевод");
+    out.push(t);
+  }
+  return out.join(" ");
+}
+async function trBuiltin(s,from,note){
+  if(!("Translator" in self))return null;
+  const o={sourceLanguage:from,targetLanguage:"ru"};
+  if(!TR.built.has(from)){
+    /* ждём, пока пакет качается; 15 секунд без движения (бывает, что молчит и сама проверка) — полчаса не пробуем снова */
+    if(Date.now()-(TR.stuck||0)<18e5)return null;
+    let end,no;const late=new Promise((_,f)=>{no=f}),tick=()=>{clearTimeout(end);end=setTimeout(()=>{TR.stuck=Date.now();no(new Error("языковой пакет не загрузился"))},15e3)};tick();
+    try{
+      if(await Promise.race([late,Translator.availability(o)])==="unavailable")return null;
+      TR.built.set(from,await Promise.race([late,Translator.create({...o,monitor:m=>m.addEventListener("downloadprogress",e=>{tick();note(`Загружаю языковой пакет, ${Math.round(e.loaded*100)}%`)})})]));
+    }finally{clearTimeout(end)}
+  }
+  return(await TR.built.get(from).translate(s)).trim();
+}
+async function trText(s,from,note){
+  let err=null;
+  if(Date.now()-TR.off>36e5){try{return await trMemory(s,from)}catch(e){err=e}}else err=new Error("бесплатный перевод на сегодня закончился");
+  let t=null;try{t=await trBuiltin(s,from,note)}catch(e){logErr("Встроенный переводчик",e,1)}
+  if(t)return t;
+  throw/fetch|network|load failed|timed? ?out|abort/i.test(err.name+" "+err.message)?new Error("нет связи с переводчиком"):err;
+}
+/* перевести название и описание одной серии; true — получилось */
+async function eplTranslate(id,n,x){
+  const key=id+":"+n,bk=key+":"+x.abs;if(EPL.busy.has(bk)||eplTr(key,x))return true;
+  const here=()=>EPL.id===id&&EPL.seg===n,note=m=>{if(EPL.busy.get(bk)===m)return;EPL.busy.set(bk,m);if(here())eplPaint()};
+  EPL.trErr.delete(x.abs);EPL.orig.delete(x.abs);note("Перевожу…");let ok=true;
+  try{
+    const o=await trText(x.o,x.l,note),nl=x.n?trLang(x.n):"";let nm="";
+    if(nl)try{nm=await trText(x.n,nl,note)}catch(e){}
+    const m={...EPL.tr.get(key),[x.abs]:{h:eplHash(x),n:nm.replace(/[.]$/,""),o}};
+    EPL.tr.set(key,m);cachePut("epltr:"+key,{m});
+  }catch(e){ok=false;if(here())EPL.trErr.set(x.abs,e.message)}
+  EPL.busy.delete(bk);if(here()){eplPaint();epNextPatch(true)}
+  return ok;
+}
+/* видимые серии с открытым описанием, которым нужен перевод */
+const eplNeed=(it,n,L)=>L.filter(x=>x.o&&x.l&&(eplDone(it,n,x)||UI.epSpoil||EPL.shown.has(x.abs))&&!eplTr(it.id+":"+n,x));
+async function eplTranslateAll(){
+  const it=itemById(EPL.id),n=EPL.seg,key=EPL.id+":"+n,L=EPL.data.get(key);if(!it||!L||EPL.all2)return;
+  const Q=eplNeed(it,n,eplView(it,n,L).rows);EPL.all2={key,i:0,n:Q.length};
+  for(const x of Q){
+    if(EPL.id!==it.id||EPL.seg!==n||!document.getElementById("epl"))break;
+    EPL.all2.i++;if(!await eplTranslate(it.id,n,x))break;
+  }
+  EPL.all2=null;eplPaint();
+}
+/* какие строки списка сейчас показаны */
+function eplView(it,n,L){
+  const first=L.findIndex(x=>!eplDone(it,n,x)),cur=it.status==="watching"&&first>=0?first:-1,LIM=6;
+  let a=0,b=L.length;if(!EPL.all&&L.length>LIM+2){a=Math.max(0,Math.min((cur<0?0:cur)-1,L.length-LIM));b=a+LIM}
+  return{rows:L.slice(a,b),a,b,cur,LIM};
 }
 const eplAired=x=>!x.d||x.d<=todayStr();
 /* смотрели ли мы эту серию */
@@ -6538,7 +6625,7 @@ function eplDefault(it){
 }
 function eplBox(it,season){
   if(it.kind!=="series")return"";
-  if(EPL.id!==it.id||season!=null&&EPL.seg!==season){Object.assign(EPL,{id:it.id,seg:season!=null?season:eplDefault(it),all:false,undo:null});EPL.shown.clear();EPL.full.clear()}
+  if(EPL.id!==it.id||season!=null&&EPL.seg!==season){Object.assign(EPL,{id:it.id,seg:season!=null?season:eplDefault(it),all:false,undo:null});EPL.shown.clear();EPL.full.clear();EPL.orig.clear();EPL.trErr.clear()}
   return `<section class="dsec epl" id="epl" data-noshot>${eplInner(it)}</section>`;
 }
 function eplInner(it){
@@ -6546,29 +6633,42 @@ function eplInner(it){
   const air=ref&&CMEM.get("air:"+ref.id),N=arc?it.arcs.length:Math.max(it.seasonsTotal||0,!it.seasonsTotal&&air?air.S.length:0,n);
   const pick=N>1?`<select class="inp" id="eplSeg" aria-label="${arc?"Арка":"Сезон"}">${Array.from({length:N},(_,i)=>i+1).map(k=>`<option value="${k}" ${k===n?"selected":""}>${arc?`${k}. ${esc(segName(it,k))}`:`${k} сезон`}</option>`).join("")}</select>`:"";
   const hidden=L&&L.some(x=>x.o&&!eplDone(it,n,x));
-  let body;
+  let body,body0="";
   if(!ref||ref.type!=="tv")body=`<p class="epl-m">Сериал не привязан к TMDB, поэтому список серий взять неоткуда. Нажмите «Изменить», затем «найти данные».</p>`;
   else if(!L&&err)body=`<p class="epl-m">Не удалось загрузить серии: ${esc(err)}. <button type="button" class="lnk" data-eplre>Повторить</button></p>`;
   else if(!L&&!apiKey("tmdb"))body=`<p class="epl-m">Названия и описания серий приходят из TMDB. Добавьте бесплатный ключ во вкладке <a href="#data" data-eplgo>«Данные»</a>.</p>`;
   else if(!L)body=`<p class="epl-m" role="status">Загружаю серии…</p>`;
   else if(!L.length)body=`<p class="epl-m">В TMDB пока нет серий ${arc?"этой арки":"этого сезона"}.</p>`;
   else{
-    const mark=eplCanMark(it),first=L.findIndex(x=>!eplDone(it,n,x)),cur=it.status==="watching"&&first>=0?first:-1,LIM=6;
-    let a=0,b=L.length;if(!EPL.all&&L.length>LIM+2){a=Math.max(0,Math.min((cur<0?0:cur)-1,L.length-LIM));b=a+LIM}
-    body=`<ol class="eps">${L.slice(a,b).map((x,j)=>eplRow(it,n,x,a+j===cur,mark)).join("")}</ol>`+
+    const mark=eplCanMark(it),{rows,a,b,cur,LIM}=eplView(it,n,L),A=EPL.all2&&EPL.all2.key===key?EPL.all2:null,q=eplNeed(it,n,rows).length;
+    if(A||q>1)body0=A?`<p class="epl-m" role="status">Перевожу описания: ${A.i} из ${A.n}</p>`:`<button type="button" class="btn sm epl-tr" data-epltrall>Перевести описания (${q})</button>`;
+    body=body0+`<ol class="eps">${rows.map((x,j)=>eplRow(it,n,x,a+j===cur,mark)).join("")}</ol>`+
       (b-a<L.length?`<button type="button" class="btn epl-all" data-eplall>Показать все ${L.length} ${plural(L.length,"серию","серии","серий")}</button>`:EPL.all&&L.length>LIM+2?`<button type="button" class="btn epl-all" data-eplall>Свернуть список</button>`:"");
   }
   const u=EPL.undo&&EPL.undo.id===it.id?`<p class="epl-u" role="status">${esc(EPL.undo.m)} <button type="button" class="lnk" data-eplundo>Вернуть как было</button></p>`:"";
   return `<div class="epl-h"><h4>Серии</h4>${pick}${hidden?`<label class="chk" title="Без галочки скрыты описания серий, которые вы ещё не смотрели"><input type="checkbox" id="eplSp" ${UI.epSpoil?"checked":""}> Все описания</label>`:""}</div>${u}${body}`;
 }
 function eplRow(it,n,x,cur,mark){
-  const done=eplDone(it,n,x),air=eplAired(x),num=isArc(it)?x.abs:x.k,name=x.n||`Серия ${num}`;
+  const done=eplDone(it,n,x),air=eplAired(x),num=isArc(it)?x.abs:x.k,key=it.id+":"+n,name=eplName(key,x)||`Серия ${num}`,tr=eplTr(key,x),ru=tr&&!EPL.orig.has(x.abs);
   const open=done||UI.epSpoil||EPL.shown.has(x.abs),meta=[x.d?(air?fmtD(x.d):"выйдет "+fmtD(x.d)):"",x.r?x.r+" мин":""].filter(Boolean).join(", ");
   return `<li class="ep${done?" done":""}${cur?" cur":""}${air?"":" fut"}"><span class="ep-n">${num}</span><div class="ep-b"><b class="ep-t">${esc(name)}</b>${meta?`<span class="ep-m">${meta}</span>`:""}${
-    !x.o?(air?`<span class="ep-m">Описания в TMDB нет</span>`:""):open?`<p class="ep-o${EPL.full.has(x.abs)?" full":""}" data-eplfull="${x.abs}">${esc(x.o)}${x.l?` <span class="ep-l">(${EPL_NOTE[x.l]})</span>`:""}</p>`:`<button type="button" class="lnk" data-eplshow="${x.abs}" aria-label="Показать описание серии ${num}">Показать описание</button>`}</div>${
+    !x.o?(air?`<span class="ep-m">Описания в TMDB нет</span>`:""):open?`<p class="ep-o${EPL.full.has(x.abs)?" full":""}" data-eplfull="${x.abs}"${x.l&&!ru?` lang="${x.l}"`:""}>${esc(ru?tr.o:x.o)}</p>${x.l?eplTrRow(x,key,num,tr,ru):""}`:`<button type="button" class="lnk" data-eplshow="${x.abs}" aria-label="Показать описание серии ${num}">Показать описание</button>`}</div>${
     mark&&air?`<button type="button" class="ep-c" data-eplset="${x.k}" aria-pressed="${done}" title="${done?"Просмотрено":"Отметить просмотренной эту и все серии до неё"}" aria-label="${done?`Серия ${num} просмотрена`:`Отметить просмотренной серию ${num} и все до неё`}"><i class="ico ico-check"></i></button>`:""}</li>`;
 }
-function eplPaint(){const el=document.getElementById("epl"),it=el&&itemById(EPL.id);if(it)el.innerHTML=eplInner(it)}
+/* строка под описанием: на каком языке текст, перевести, вернуть оригинал */
+function eplTrRow(x,key,num,tr,ru){
+  const busy=EPL.busy.get(key+":"+x.abs),err=EPL.trErr.get(x.abs);
+  if(busy)return`<div class="ep-x" role="status">${esc(busy)}</div>`;
+  if(tr)return`<div class="ep-x"><span>${ru?"автоперевод с "+EPL_FROM[x.l]:EPL_NOTE[x.l]}</span><button type="button" class="lnk" data-eplorig="${x.abs}">${ru?"Показать оригинал":"Показать перевод"}</button></div>`;
+  const g="https://translate.google.com/?"+new URLSearchParams({sl:x.l,tl:"ru",op:"translate",text:x.o});
+  return`<div class="ep-x"><span>${err?"Не перевелось: "+esc(err)+".":EPL_NOTE[x.l]}</span><button type="button" class="lnk" data-epltr="${x.abs}" aria-label="${err?"Повторить перевод":"Перевести"} описания серии ${num}">${err?"Повторить":"Перевести"}</button>${err?`<a class="lnk" href="${esc(g)}" target="_blank" rel="noopener noreferrer">Открыть в Google Переводчике</a>`:""}</div>`;
+}
+function eplPaint(){
+  const el=document.getElementById("epl"),it=el&&itemById(EPL.id);if(!it)return;
+  const f=document.activeElement,row=f&&el.contains(f)&&f.closest(".ep"),sel=row&&f.closest(".ep-x")?[...el.querySelectorAll(".ep")].indexOf(row):-1;
+  el.innerHTML=eplInner(it);
+  if(sel>=0){const r=el.querySelectorAll(".ep")[sel],b=r&&r.querySelector(".ep-x .lnk");if(b)b.focus({preventScroll:true});else if(r){const w=r.querySelector(".ep-x");if(w){w.tabIndex=-1;w.focus({preventScroll:true})}}}
+}
 /* окно открыли или сменили сезон: показываем, что есть, и догружаем остальное */
 async function eplOpened(it){
   if(!it||it.kind!=="series"||!castRef(it)||castRef(it).type!=="tv"||!apiKey("tmdb"))return;
@@ -6610,10 +6710,11 @@ const pgHTML=it=>it.status==="watching"?`<div class="pgbox"><div class="row"><b>
 function epNextHTML(it){
   const p=it.progress;if(it.status!=="watching"||!p||p.season==null)return"";
   const L=EPL.data.get(it.id+":"+p.season),x=L&&L.find(q=>q.k===(p.episode||0)+1);
-  return x&&x.n&&eplAired(x)?`<div class="cm2 epnx" data-epnx title="${esc(x.n)}">Дальше: «${esc(x.n)}»</div>`:"";
+  if(!x||!x.n||!eplAired(x))return"";const t=eplTr(it.id+":"+p.season,x),nm=t&&t.n||x.n;
+  return `<div class="cm2 epnx" data-epnx title="${esc(nm)}">Дальше: «${esc(nm)}»</div>`;
 }
-function epNextPatch(){
-  document.querySelectorAll(".ccard[data-open]").forEach(c=>{const it=itemById(c.dataset.open);if(!it||c.querySelector("[data-epnx]"))return;const h=epNextHTML(it);if(h)c.querySelector(".cm")?.insertAdjacentHTML("afterend",h)});
+function epNextPatch(again){
+  document.querySelectorAll(".ccard[data-open]").forEach(c=>{const it=itemById(c.dataset.open),o=c.querySelector("[data-epnx]");if(!it||o&&!again)return;if(o)o.remove();const h=epNextHTML(it);if(h)c.querySelector(".cm")?.insertAdjacentHTML("afterend",h)});
 }
 async function eplWarm(){
   if(!apiKey("tmdb"))return;
@@ -6624,10 +6725,13 @@ async function eplWarm(){
   epNextPatch();
 }
 document.addEventListener("click",e=>{
-  const t=e.target.closest&&e.target.closest("#epl [data-eplset],#epl [data-eplshow],#epl [data-eplfull],#epl [data-eplall],#epl [data-eplre],#epl [data-eplundo],#epl [data-eplgo]");if(!t)return;const D=t.dataset;
+  const t=e.target.closest&&e.target.closest("#epl [data-eplset],#epl [data-eplshow],#epl [data-eplfull],#epl [data-eplall],#epl [data-eplre],#epl [data-eplundo],#epl [data-eplgo],#epl [data-epltr],#epl [data-eplorig],#epl [data-epltrall]");if(!t)return;const D=t.dataset;
   if(D.eplgo!==undefined){closeDlg();return}
   if(D.eplset){const k=+D.eplset;eplSet(k);document.querySelector(`#epl [data-eplset="${k}"]`)?.focus({preventScroll:true});return}
   if(D.eplfull){const a=+D.eplfull;if(String(getSelection()))return;EPL.full.has(a)?EPL.full.delete(a):EPL.full.add(a);t.classList.toggle("full");return}
+  if(D.epltr){const L=EPL.data.get(EPL.id+":"+EPL.seg),x=L&&L.find(q=>q.abs===+D.epltr);if(x)eplTranslate(EPL.id,EPL.seg,x);return}
+  if(D.epltrall!==undefined){eplTranslateAll();return}
+  if(D.eplorig){const a=+D.eplorig;EPL.orig.has(a)?EPL.orig.delete(a):EPL.orig.add(a);eplPaint();return}
   if(D.eplundo!==undefined){eplUndo();return}
   if(D.eplre!==undefined){EPL.err.delete(EPL.id+":"+EPL.seg);eplPaint();eplOpened(itemById(EPL.id));return}
   if(D.eplshow)EPL.shown.add(+D.eplshow);
@@ -6636,7 +6740,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.id==="eplSp"){UI.epSpoil=e.target.checked;saveUI();eplPaint();document.getElementById("eplSp")?.focus()}
-  if(e.target.id==="eplSeg"){EPL.seg=+e.target.value;EPL.all=false;EPL.shown.clear();EPL.full.clear();eplPaint();document.getElementById("eplSeg")?.focus();eplOpened(itemById(EPL.id))}
+  if(e.target.id==="eplSeg"){EPL.seg=+e.target.value;EPL.all=false;EPL.shown.clear();EPL.full.clear();EPL.orig.clear();EPL.trErr.clear();eplPaint();document.getElementById("eplSeg")?.focus();eplOpened(itemById(EPL.id))}
 });
 
 /* --- окно «статья об актёре» --- */
@@ -8192,7 +8296,7 @@ function trendSVG(tr){
 function vGuide(){
   return `<div class="ptitle"><div><h1>Как оценивать</h1><p>Пояснения к пяти категориям оценки</p></div></div>
   <div class="gintro">
-    ${DB.raters.length>1?`<div class="panel"><h3 style="font-size:15px;margin-bottom:6px">Две метки</h3>${duoHTML({[DB.raters[0]]:4.5,[DB.raters[1]]:3},true)}<p class="muted" style="margin:6px 0 0"><span class="c-p0">Сверху — ${esc(DB.raters[0])}</span>, <span class="c-p1">снизу — ${esc(DB.raters[1])}</span>. Совпали в одну линию — оценки одинаковые. Чем дальше друг от друга, тем сильнее вы разошлись.</p></div>`:""}<div class="panel"><h3 style="font-size:15px;margin-bottom:6px">Шкала 0–5</h3><p class="muted" style="margin:0">Каждый из оценщиков ставит оценку по пяти категориям. Допустимы дробные значения (например 4.5).</p></div>
+    ${DB.raters.length>1?`<div class="panel"><h3 style="font-size:15px;margin-bottom:6px">Полоски оценок</h3>${duoRows({[DB.raters[0]]:4.5,[DB.raters[1]]:3})}<p class="muted" style="margin:6px 0 0">У каждого своя полоска: чем она длиннее, тем выше оценка. Пустая полоска — человек ещё не оценил.</p></div>`:""}<div class="panel"><h3 style="font-size:15px;margin-bottom:6px">Шкала 0–5</h3><p class="muted" style="margin:0">Каждый из оценщиков ставит оценку по пяти категориям. Допустимы дробные значения (например 4.5).</p></div>
     <div class="panel"><h3 style="font-size:15px;margin-bottom:6px">Как считается итог</h3><p class="muted" style="margin:0">Личная оценка = среднее по категориям. Итоговая = среднее личных оценок всех оценщиков.</p></div>
     <div class="panel"><h3 style="font-size:15px;margin-bottom:6px">Прочерк «—»</h3><p class="muted" style="margin:0">Если категория неприменима (например, «Актёры» в мультфильме), ставьте «-». Она не участвует в среднем.</p></div>
     <div class="panel"><h3 style="font-size:15px;margin-bottom:6px">Сериалы</h3><p class="muted" style="margin:0">Можно оценивать каждый сезон отдельно и/или сериал целиком. Если оценки «целиком» нет, итог считается как среднее по сезонам.</p></div>
@@ -8803,7 +8907,7 @@ function openRate(id,opt={}){
     <table class="rtbl"><thead><tr><th></th>${CATS.map(c=>`<th data-ch="${c.k}">${c.ic} ${c.n}<button type="button" class="q" data-q-ch="${c.k}" aria-label="Что значит: ${c.n}" title="Что значит «${c.n}»">?</button></th>`).join("")}<th title="Не хотите оценивать по категориям — поставьте только итоговую оценку. Если категории заполнены, итог считается из них">Итог сразу</th><th>Среднее</th></tr></thead>
       <tbody id="rBody"></tbody></table>
     <div class="rsl" id="rSl"></div>
-    <details class="rnotes"${notesFor(it).some(n=>noteOf(it,n))?" open":""}><summary>Заметка${notesFor(it).length>1?"и":""} <span class="dim">· необязательно</span></summary>${notesFor(it).map(n=>`<label>${notesFor(it).length>1?`<span class="dim">${esc(n)}</span>`:""}<textarea class="inp" data-rnote="${esc(n)}" rows="2" maxlength="${NOTE_MAX}" aria-label="Заметка: ${esc(n)}" placeholder="Что понравилось, что нет, любимая сцена…">${esc((noteOf(it,n)||{}).t||"")}</textarea></label>`).join("")}</details>
+    <details class="rnotes"${notesFor(it).some(n=>noteOf(it,n))?" open":""}><summary>${notesFor(it).length>1?"Заметки":"Заметка"} <span class="dim">· необязательно</span></summary>${notesFor(it).map(n=>`<label>${notesFor(it).length>1?`<span class="dim">${esc(n)}</span>`:""}<textarea class="inp" data-rnote="${esc(n)}" rows="2" maxlength="${NOTE_MAX}" aria-label="Заметка: ${esc(n)}" placeholder="Что понравилось, что нет, любимая сцена…">${esc((noteOf(it,n)||{}).t||"")}</textarea></label>`).join("")}</details>
     <div class="rres"><span class="dim" id="rAt" style="font-weight:400;font-size:12.5px;"></span>${"<span id='rTot'></span>"}</div>
     <div class="qp" id="rQp" title="Быстрый ввод в активную клетку">${["-",1,1.5,2,2.5,3,3.5,4,4.5,5].map(v=>`<button data-q="${v}">${v==="-"?"—":v}</button>`).join("")}</div>
     <div class="ghint" id="rHint"><span class="dim">Шкала 0–5, можно дробные. «-» — категория неприменима и не учитывается в среднем. Пустая строка — оценщик ещё не оценил. Не хотите оценивать по категориям — впишите только «Итог сразу». Нажмите «?» у категории или выберите поле — здесь появятся пояснения и ориентиры.</span></div>
@@ -8825,7 +8929,7 @@ function openRate(id,opt={}){
   const calc=()=>{const per=[];DB.raters.forEach(n=>{const vs=$$(`input[data-r="${CSS.escape(n)}"]`,d).map(i=>parse(i.value));let a=avg(vs);
     const ovI=$(`input[data-ovr="${CSS.escape(n)}"]`,d);
     if(ovI){const hc=a!=null;ovI.disabled=hc||!byOn(n);if(hc&&ovI.value)ovI.value="";ovI.placeholder=hc?"= среднее":"итог";if(!hc)a=parse(ovI.value)}
-    per.push(a);$(`[data-av="${CSS.escape(n)}"]`,d).innerHTML=scBadge(a)});{const pm=Object.fromEntries(DB.raters.map((n,i)=>[n,per[i]]));$("#rTot",d).innerHTML=duoNum(avg(per),pm,1.4)+duoHTML(pm,true)}};
+    per.push(a);$(`[data-av="${CSS.escape(n)}"]`,d).innerHTML=scBadge(a)});{const pm=Object.fromEntries(DB.raters.map((n,i)=>[n,per[i]]));$("#rTot",d).innerHTML=duoNum(avg(per),pm,1.4)+duoRows(pm)}};
   let active=null;
   const H={k:null,sub:null,pin:false,who:null};
   const hintShow=()=>{if(H.k)$("#rHint",d).innerHTML=guideHint(H.k,{sub:H.sub,pinned:H.pin,rater:H.who,exceptId:it.id})};
