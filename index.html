@@ -2656,6 +2656,43 @@ button.wnt:hover{background:color-mix(in srgb,var(--tx) 12%,transparent);color:v
   .form .tfind label .lnk{font-size:15px;padding:12px 6px;margin:-12px 0}
 }
 @media (max-width:820px){#plist>.gridbar{display:none}.qz-hero .seg button{min-width:40px}}
+
+/* ---------- список серий ---------- */
+.epl-h{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:8px}
+.epl-h h4{margin:0;font-family:var(--dfont);font-size:24px;line-height:1.05;color:var(--tx)}
+.epl-h select.inp{max-width:260px;padding-right:34px;text-overflow:ellipsis}
+.epl-h .chk{margin-left:auto;font-size:14px;color:var(--tx2)}
+.epl-m,.epl-u{font-size:15px;color:var(--tx2);margin:4px 0 10px}
+.epl-u{color:var(--tx)}
+.eps{list-style:none;margin:0;padding:0}
+.ep{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.ep:first-child{border-top:0}
+.ep-n{font-family:var(--dfont);font-size:24px;line-height:1;color:var(--tx2);text-align:right}
+.ep.cur .ep-n,.ep.cur .ep-t{color:var(--tx)}
+.ep.cur{background:color-mix(in srgb,var(--tx) 7%,transparent);border-radius:8px;border-top-color:transparent;margin:0 -10px;padding-left:10px;padding-right:10px}
+.ep.cur+.ep{border-top-color:transparent}
+.ep-t{display:block;font-size:16px;line-height:1.3;color:var(--tx)}
+.ep-m{display:block;font-size:14px;color:var(--tx2);margin-top:1px}
+.ep-o{font-size:15px;line-height:1.45;color:var(--tx2);margin:5px 0 0;max-width:68ch;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer}
+.ep-o.full{display:block}
+.ep-l{color:var(--tx3)}
+.epl .lnk{border:0;background:none;padding:6px 0;margin:0;font:inherit;font-size:14px;color:var(--ui);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer}
+.epl .lnk:hover{text-decoration-color:currentColor}
+.epl-m .lnk,.epl-u .lnk{font-size:inherit}
+.ep.fut .ep-t,.ep.fut .ep-n{color:var(--tx3)}
+.ep-c{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line2);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer}
+.ep-c:hover{color:var(--tx2);border-color:var(--tx2)}
+.ep-c[aria-pressed="true"]{background:color-mix(in srgb,var(--tx) 16%,transparent);border-color:transparent;color:var(--tx)}
+.epl-all{width:100%;justify-content:center;margin-top:8px;min-height:42px}
+.ccard .cm2.epnx{display:block;margin-top:2px}
+.ccard .epnx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx);font-size:14px}
+@media (max-width:820px){
+  .ep{grid-template-columns:28px minmax(0,1fr) auto;gap:0 10px}
+  .ep-c{width:44px;height:44px}
+  .epl-h select.inp{max-width:none;flex:1 1 150px;min-width:0}
+  .epl-h .chk{min-height:40px}
+  .epl .lnk{min-height:40px;padding:8px 0}
+}
 </style>
 </head>
 <body>
@@ -3679,7 +3716,7 @@ function contHTML(){
     const pc=kind==="w"?progPct(it):null;
     return `<div class="ccard ${kind==="n"?"nx":""}" data-open="${it.id}"><div class="mini">${posterHTML(it,false)}</div><div class="cb">
       <div class="ch"><div class="ct" title="${esc(it.title)}">${esc(it.title)}</div><div class="ctools">${kind==="w"?`<button class="ctool" data-prog="${it.id}" title="Изменить прогресс" aria-label="Изменить прогресс"><i class="ico ico-edit"></i></button><button class="ctool" data-finish="${it.id}" title="Досмотрели полностью" aria-label="Досмотрели полностью"><i class="ico ico-check"></i></button>`:""}<button class="ctool" data-freeze="${it.id}" title="Заморозить: пока не продолжаем, убрать из списка" aria-label="Заморозить"><i class="ico ico-snow"></i></button></div></div>
-      <div class="cm">${kind==="w"?esc(progLabel(it)):isArc(it)?`Арка «${esc(segName(it,next))}» ещё не начата`:`Сезон ${next} ещё не начат · всего ${it.seasonsTotal}`}</div>${epsHint(it)}
+      <div class="cm">${kind==="w"?esc(progLabel(it)):isArc(it)?`Арка «${esc(segName(it,next))}» ещё не начата`:`Сезон ${next} ещё не начат · всего ${it.seasonsTotal}`}</div>${epNextHTML(it)}${epsHint(it)}
       ${kind==="w"?`<div class="prog"><i style="width:${pc!=null?(pc*100).toFixed(1):0}%"></i></div><div class="cm2">${pc!=null?`Просмотрено ${Math.round(pc*100)}%`:"Укажите число серий, чтобы видеть процент"}</div>`:`<div class="prog"><i style="width:${((next-1)/it.seasonsTotal*100).toFixed(1)}%"></i></div>`}
       <div class="cact">${kind==="w"?`<button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">${segW(it,"done")}</button>`:""}`:`<button class="btn sm pri" data-start="${it.id}" data-sn="${next}">▶ ${isArc(it)?"Начать арку":"Начать сезон "+next}</button>`}</div>
     </div></div>`}).join("")}</div>${frozenHTML(F)}</section>`;
@@ -3698,7 +3735,7 @@ function bumpEp(id){
   if(p.season!=null){const e=seasonEps(it,p.season);if(e&&p.episode>=e){p.episode=e;wlog(it,"e",p.season,e);commit();toast(isArc(it)?`Арка «${segName(it,p.season)}» досмотрена — оцените её`:`Сезон ${p.season} досмотрен — оцените его`);seasonDone(id);return}}
   else{const t=totalEps(it);if(t&&p.episode>=t){p.episode=t;wlog(it,"e",null,t);commit();toast("Все серии просмотрены — поставьте оценку");openRate(id,{finish:true,season:null});return}}
   wlog(it,"e",p.season,p.episode);
-  commit();toast(`${it.title}: ${progLabel(it)}`);
+  EPL.undo=null;commit();eplSync(it);toast(`${it.title}: ${progLabel(it)}`);
 }
 function seasonDone(id){
   const it=itemById(id);if(!it)return;const S=it.progress?.season||1;
@@ -4379,7 +4416,7 @@ async function epsLoad(force){
   const work=async()=>{while(i<L.length){const {it}=L[i++];try{EPS.data.set(it.id,await tvAirGet(castRef(it)))}catch(_){}EPS.done++;epsPaint()}};
   const pj=needPrem?premGet(force).then(l=>{EPS.prem=l;EPS.premErr=false}).catch(()=>{EPS.prem=[];EPS.premErr=true}).then(epsPaint):null;
   await Promise.all([work(),work(),work(),pj]);
-  EPS.run=false;epsPaint();epsPatch();
+  EPS.run=false;epsPaint();epsPatch();eplWarm();
 }
 function epsKick(){if(EPS.tried||!apiKey("tmdb"))return;EPS.tried=true;setTimeout(()=>epsLoad(false),1800)}
 /* фильмы календаря: свои записи из «Скоро» с известной датой + громкие премьеры из TMDB (без дублей) */
@@ -6426,6 +6463,178 @@ function castOpened(it,season){
   castPaint(it);
 }
 
+/* ============ СПИСОК СЕРИЙ: названия, даты и короткое содержание ============
+   Берём из TMDB и держим в кэше браузера (IndexedDB), а не в общей базе: она синхронизируется и не должна пухнуть.
+   Язык: русский, если текста нет — украинский, затем английский (рядом стоит пометка).
+   Наши сезоны и арки могут не совпадать с сезонами TMDB, поэтому серии сопоставляем по сквозному номеру. */
+const EPL={id:null,seg:1,all:false,shown:new Set(),full:new Set(),data:new Map(),err:new Map(),undo:null};
+const EPL_LANG=["ru-RU","uk-UA","en-US"],EPL_NOTE={uk:"на украинском",en:"на английском"};
+const EPL_GENERIC=/^(эпизод|серия|епізод|серія|episode)\s*№?\s*\d+$/i;
+/* один сезон TMDB целиком */
+function eplSeason(id,s){
+  const key=`epl:${id}:${s}`,H=36e5;
+  return once(key,async()=>{
+    const old=await cacheGet(key,Infinity);
+    if(old&&Date.now()-old.at<(old.live?12*H:60*24*H))return old;
+    try{
+      const L=new Map();let need=true;
+      for(let i=0;i<EPL_LANG.length&&need;i++){
+        let r;try{r=await tmdbGet(`/tv/${id}/season/${s}`,{language:EPL_LANG[i]})}catch(e){if(!i)throw e;break}
+        for(const x of r.episodes||[]){
+          const o=L.get(x.episode_number)||{e:x.episode_number,n:"",o:"",l:"",d:"",r:null};
+          const nm=String(x.name||"").trim(),ov=String(x.overview||"").trim();
+          if(nm&&!EPL_GENERIC.test(nm)&&!o.n)o.n=nm.slice(0,140);
+          if(ov&&!o.o){o.o=ov.length>700?ov.slice(0,ov.lastIndexOf(" ",700))+"…":ov;o.l=i?EPL_LANG[i].slice(0,2):""}
+          o.d=o.d||x.air_date||"";o.r=o.r||x.runtime||null;L.set(o.e,o);
+        }
+        need=[...L.values()].some(o=>(!o.n||!o.o)&&(!o.d||o.d<=todayStr()));
+      }
+      const list=[...L.values()].sort((a,b)=>a.e-b.e),mon=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+      const v={list,live:!list.length||list.some(o=>!o.d||o.d>mon)};
+      cachePut(key,v);return v;
+    }catch(e){if(old)return old;throw e}
+  });
+}
+/* серии нашего сезона или арки n: [{k — номер внутри, abs — сквозной номер, n, o, l, d, r}] */
+async function eplLoad(it,n){
+  const key=it.id+":"+n;
+  return once("eplseg:"+key,async()=>{
+    const ref=castRef(it);if(!ref||ref.type!=="tv")throw new Error("нет привязки к TMDB");
+    let air;try{air=await tvAirGet(ref)}catch(e){air=await cacheGet("air:"+ref.id,Infinity);if(!air)throw e}
+    const S=air.S.slice().sort((a,b)=>a.n-b.n);let c=0;for(const s of S){s.f=c+1;c+=s.c;s.t=c}
+    const a=arcOf(it,n);let from,to,direct=null;
+    if(a){from=a.from;to=a.to||Infinity}
+    else{
+      let ours=0,known=true;for(let k=1;k<n;k++){const e=seasonEps(it,k);if(e==null)known=false;else ours+=e}
+      const T=S.find(s=>s.n===n);
+      const own=seasonEps(it,n);
+      if(T&&(!known||it.seasonsTotal===S.length||!Array.isArray(it.seasonEpisodes)||ours===T.f-1&&(own==null||T.c===own||n===it.seasonsTotal)))direct=T;
+      else{const e=seasonEps(it,n);if(!known||e==null)from=to=0;else{from=ours+1;to=ours+e}}
+    }
+    const need=direct?[direct]:S.filter(s=>s.f<=to&&s.t>=from),out=[];
+    const got=await Promise.all(need.map(s=>eplSeason(ref.id,s.n)));
+    need.forEach((s,i)=>{const L=got[i].list,own=s.n>1&&L.length&&L[0].e>1;   /* own — TMDB сам нумерует серии насквозь */
+      L.forEach((x,j)=>out.push({...x,abs:own?x.e:s.f+j}))});
+    const list=direct?out:out.filter(x=>x.abs>=from&&x.abs<=to);
+    list.forEach((x,j)=>{x.k=direct?j+1:x.abs-from+1});
+    EPL.data.set(key,list);EPL.err.delete(key);return list;
+  });
+}
+const eplAired=x=>!x.d||x.d<=todayStr();
+/* смотрели ли мы эту серию */
+function eplDone(it,n,x){
+  if(it.status==="watching"){const p=it.progress;if(!p)return false;return p.season==null?x.abs<=(p.episode||0):n<p.season||(n===p.season&&x.k<=(p.episode||0))}
+  if(it.status!=="watched")return false;
+  const S=(it.seasons||[]).map(s=>s.n);return!S.length||hasRatings(it.ratings)||n<=Math.max(...S);
+}
+const eplCanMark=it=>DB.items.includes(it)&&(it.status==="watching"||it.status==="planned");
+function eplDefault(it){
+  if(it.status==="watching"&&it.progress&&it.progress.season!=null)return it.progress.season;
+  return 1;
+}
+function eplBox(it,season){
+  if(it.kind!=="series")return"";
+  if(EPL.id!==it.id||season!=null&&EPL.seg!==season){Object.assign(EPL,{id:it.id,seg:season!=null?season:eplDefault(it),all:false,undo:null});EPL.shown.clear();EPL.full.clear()}
+  return `<section class="dsec epl" id="epl" data-noshot>${eplInner(it)}</section>`;
+}
+function eplInner(it){
+  const n=EPL.seg,key=it.id+":"+n,L=EPL.data.get(key),err=EPL.err.get(key),arc=isArc(it),ref=castRef(it);
+  const air=ref&&CMEM.get("air:"+ref.id),N=arc?it.arcs.length:Math.max(it.seasonsTotal||0,!it.seasonsTotal&&air?air.S.length:0,n);
+  const pick=N>1?`<select class="inp" id="eplSeg" aria-label="${arc?"Арка":"Сезон"}">${Array.from({length:N},(_,i)=>i+1).map(k=>`<option value="${k}" ${k===n?"selected":""}>${arc?`${k}. ${esc(segName(it,k))}`:`${k} сезон`}</option>`).join("")}</select>`:"";
+  const hidden=L&&L.some(x=>x.o&&!eplDone(it,n,x));
+  let body;
+  if(!ref||ref.type!=="tv")body=`<p class="epl-m">Сериал не привязан к TMDB, поэтому список серий взять неоткуда. Нажмите «Изменить», затем «найти данные».</p>`;
+  else if(!L&&err)body=`<p class="epl-m">Не удалось загрузить серии: ${esc(err)}. <button type="button" class="lnk" data-eplre>Повторить</button></p>`;
+  else if(!L&&!apiKey("tmdb"))body=`<p class="epl-m">Названия и описания серий приходят из TMDB. Добавьте бесплатный ключ во вкладке <a href="#data" data-eplgo>«Данные»</a>.</p>`;
+  else if(!L)body=`<p class="epl-m" role="status">Загружаю серии…</p>`;
+  else if(!L.length)body=`<p class="epl-m">В TMDB пока нет серий ${arc?"этой арки":"этого сезона"}.</p>`;
+  else{
+    const mark=eplCanMark(it),first=L.findIndex(x=>!eplDone(it,n,x)),cur=it.status==="watching"&&first>=0?first:-1,LIM=6;
+    let a=0,b=L.length;if(!EPL.all&&L.length>LIM+2){a=Math.max(0,Math.min((cur<0?0:cur)-1,L.length-LIM));b=a+LIM}
+    body=`<ol class="eps">${L.slice(a,b).map((x,j)=>eplRow(it,n,x,a+j===cur,mark)).join("")}</ol>`+
+      (b-a<L.length?`<button type="button" class="btn epl-all" data-eplall>Показать все ${L.length} ${plural(L.length,"серию","серии","серий")}</button>`:EPL.all&&L.length>LIM+2?`<button type="button" class="btn epl-all" data-eplall>Свернуть список</button>`:"");
+  }
+  const u=EPL.undo&&EPL.undo.id===it.id?`<p class="epl-u" role="status">${esc(EPL.undo.m)} <button type="button" class="lnk" data-eplundo>Вернуть как было</button></p>`:"";
+  return `<div class="epl-h"><h4>Серии</h4>${pick}${hidden?`<label class="chk" title="Без галочки скрыты описания серий, которые вы ещё не смотрели"><input type="checkbox" id="eplSp" ${UI.epSpoil?"checked":""}> Все описания</label>`:""}</div>${u}${body}`;
+}
+function eplRow(it,n,x,cur,mark){
+  const done=eplDone(it,n,x),air=eplAired(x),num=isArc(it)?x.abs:x.k,name=x.n||`Серия ${num}`;
+  const open=done||UI.epSpoil||EPL.shown.has(x.abs),meta=[x.d?(air?fmtD(x.d):"выйдет "+fmtD(x.d)):"",x.r?x.r+" мин":""].filter(Boolean).join(", ");
+  return `<li class="ep${done?" done":""}${cur?" cur":""}${air?"":" fut"}"><span class="ep-n">${num}</span><div class="ep-b"><b class="ep-t">${esc(name)}</b>${meta?`<span class="ep-m">${meta}</span>`:""}${
+    !x.o?(air?`<span class="ep-m">Описания в TMDB нет</span>`:""):open?`<p class="ep-o${EPL.full.has(x.abs)?" full":""}" data-eplfull="${x.abs}">${esc(x.o)}${x.l?` <span class="ep-l">(${EPL_NOTE[x.l]})</span>`:""}</p>`:`<button type="button" class="lnk" data-eplshow="${x.abs}" aria-label="Показать описание серии ${num}">Показать описание</button>`}</div>${
+    mark&&air?`<button type="button" class="ep-c" data-eplset="${x.k}" aria-pressed="${done}" title="${done?"Просмотрено":"Отметить просмотренной эту и все серии до неё"}" aria-label="${done?`Серия ${num} просмотрена`:`Отметить просмотренной серию ${num} и все до неё`}"><i class="ico ico-check"></i></button>`:""}</li>`;
+}
+function eplPaint(){const el=document.getElementById("epl"),it=el&&itemById(EPL.id);if(it)el.innerHTML=eplInner(it)}
+/* окно открыли или сменили сезон: показываем, что есть, и догружаем остальное */
+async function eplOpened(it){
+  if(!it||it.kind!=="series"||!castRef(it)||castRef(it).type!=="tv"||!apiKey("tmdb"))return;
+  const n=EPL.seg,key=it.id+":"+n;
+  try{await eplLoad(it,n)}catch(e){EPL.err.set(key,e.message==="Failed to fetch"?"нет связи с TMDB":e.message)}
+  if(EPL.id===it.id&&EPL.seg===n)eplPaint();
+  epNextPatch();
+}
+/* отметка «посмотрели до этой серии»; повторное нажатие на последнюю отмеченную снимает её */
+function eplSet(k){
+  const it=itemById(EPL.id),n=EPL.seg,L=EPL.data.get(EPL.id+":"+n),x=L&&L.find(q=>q.k===k);if(!it||!x||!eplCanMark(it))return;
+  const F=["status","progress","progressAt","wl","frozen","frozenAt"],snap={};for(const f of F)if(it[f]!==undefined)snap[f]=clone(it[f]);
+  const p0=it.status==="watching"&&it.progress||{season:n,episode:0},flat=p0.season==null,val=flat?x.abs:k;
+  const last=(flat||p0.season===n)&&(p0.episode||0)===val,ep=last?val-1:val,s=flat?null:n,from=(flat||p0.season===n)?(p0.episode||0):0;
+  it.status="watching";delete it.frozen;delete it.frozenAt;it.progress={season:s,episode:ep};it.progressAt=Date.now();
+  if(ep>from)for(let e=Math.max(from+1,ep-39);e<=ep;e++)wlog(it,"e",s,e);
+  else if(it.wl)it.wl=it.wl.filter(w=>!(w.k==="e"&&w.d===todayStr()&&(w.s??null)===s&&w.e>ep));
+  EPL.undo={id:it.id,snap,F,m:last?`Серия ${isArc(it)?x.abs:k} больше не отмечена.`:snap.status==="planned"?`Начали смотреть. Отмечено до серии ${isArc(it)?x.abs:k}.`:`Отмечено до серии ${isArc(it)?x.abs:k}.`};
+  const total=flat?totalEps(it):seasonEps(it,n);commit();
+  if(!last&&total&&ep>=total){EPL.undo=null;if(flat)openRate(it.id,{finish:true,season:null});else seasonDone(it.id);return}
+  eplSync(it);
+}
+function eplUndo(){
+  const u=EPL.undo,it=u&&itemById(u.id);EPL.undo=null;if(!it)return;
+  for(const f of u.F){if(f in u.snap)it[f]=u.snap[f];else delete it[f]}
+  commit();eplSync(it);
+}
+/* прогресс изменился при открытом окне: обновляем только то, что от него зависит */
+function eplSync(it){
+  const d=document.getElementById("dlg");if(!d.open||!d.querySelector("#epl")||EPL.id!==it.id)return;
+  const pg=d.querySelector(".pgbox"),h=pgHTML(it);
+  if(pg)pg.outerHTML=h;else if(h)d.querySelector("#epl").insertAdjacentHTML("beforebegin",h);
+  if(pg&&!h)d.querySelector(".pgbox")?.remove();
+  const st=d.querySelector(".meta .stt");if(st){st.className="stt "+(it.status==="watching"?"c":"p");st.textContent=it.status==="watching"?"Смотрим · "+progLabel(it,true):"В планах"}
+  eplPaint();
+}
+const pgHTML=it=>it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">${segW(it,"done")}</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:"";
+/* полка «Продолжить просмотр»: как называется следующая серия */
+function epNextHTML(it){
+  const p=it.progress;if(it.status!=="watching"||!p||p.season==null)return"";
+  const L=EPL.data.get(it.id+":"+p.season),x=L&&L.find(q=>q.k===(p.episode||0)+1);
+  return x&&x.n&&eplAired(x)?`<div class="cm2 epnx" data-epnx title="${esc(x.n)}">Дальше: «${esc(x.n)}»</div>`:"";
+}
+function epNextPatch(){
+  document.querySelectorAll(".ccard[data-open]").forEach(c=>{const it=itemById(c.dataset.open);if(!it||c.querySelector("[data-epnx]"))return;const h=epNextHTML(it);if(h)c.querySelector(".cm")?.insertAdjacentHTML("afterend",h)});
+}
+async function eplWarm(){
+  if(!apiKey("tmdb"))return;
+  for(const {it,kind} of contList()){
+    const s=kind==="w"&&it.progress&&it.progress.season,key=it.id+":"+s;if(!s||!castRef(it)||castRef(it).type!=="tv"||EPL.data.has(key)||EPL.err.has(key))continue;
+    try{await eplLoad(it,s)}catch(e){EPL.err.set(key,e.message==="Failed to fetch"?"нет связи с TMDB":e.message)}
+  }
+  epNextPatch();
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("#epl [data-eplset],#epl [data-eplshow],#epl [data-eplfull],#epl [data-eplall],#epl [data-eplre],#epl [data-eplundo],#epl [data-eplgo]");if(!t)return;const D=t.dataset;
+  if(D.eplgo!==undefined){closeDlg();return}
+  if(D.eplset){const k=+D.eplset;eplSet(k);document.querySelector(`#epl [data-eplset="${k}"]`)?.focus({preventScroll:true});return}
+  if(D.eplfull){const a=+D.eplfull;if(String(getSelection()))return;EPL.full.has(a)?EPL.full.delete(a):EPL.full.add(a);t.classList.toggle("full");return}
+  if(D.eplundo!==undefined){eplUndo();return}
+  if(D.eplre!==undefined){EPL.err.delete(EPL.id+":"+EPL.seg);eplPaint();eplOpened(itemById(EPL.id));return}
+  if(D.eplshow)EPL.shown.add(+D.eplshow);
+  if(D.eplall!==undefined){EPL.all=!EPL.all;eplPaint();if(!EPL.all)document.getElementById("epl").scrollIntoView({block:"nearest"});return}
+  eplPaint();
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="eplSp"){UI.epSpoil=e.target.checked;saveUI();eplPaint();document.getElementById("eplSp")?.focus()}
+  if(e.target.id==="eplSeg"){EPL.seg=+e.target.value;EPL.all=false;EPL.shown.clear();EPL.full.clear();eplPaint();document.getElementById("eplSeg")?.focus();eplOpened(itemById(EPL.id))}
+});
+
 /* --- окно «статья об актёре» --- */
 function actRepaint(){if(ACT.cur&&document.getElementById("actView")&&document.getElementById("dlg2").open)actPaint()}
 async function openActor(id,hint){
@@ -8424,7 +8633,7 @@ function openDetail(id,season){
       </div>${hid.length?`<p class="blindnote" data-noshot>${LOCK}<span><b>${esc(hid.join(" и "))}</b> — оценка уже есть. Откроется, когда поставите свою.</span><button type="button" class="lnk" data-reveal="${it.id}">Показать сейчас</button></p>`:""}${rewHTML(it,sObj)}${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>vis(R[n])&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
       ${notesHTML(it)}
       ${it.synopsis?`<p class="syn">${esc(it.synopsis)}</p>`:`<p class="syn dim">Синопсис не добавлен.</p>`}
-      ${it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">Сезон досмотрен</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:""}
+      ${pgHTML(it)}${ser?eplBox(it,season):""}
       <div class="dside">
       ${!sObj?worldBlock(it,tot):""}
       ${!sObj?finBoxHTML(it):""}
@@ -8443,7 +8652,7 @@ function openDetail(id,season){
     ${isProp(it)?`<button class="btn" data-toplan="${it.id}">＋ В планы</button>`:""}${it.status==="planned"||isProp(it)?`<button class="btn pri" data-finish="${it.id}">✓ Просмотрено</button>`:`<button class="btn pri" data-rate="${it.id}" data-season="${sObj?season:"whole"}">★ ${sObj?(arc?"Оценить арку":"Оценить сезон"):ser?"Оценить целиком":"Изменить оценку"}</button>`}</div>`;
   const d=showDlg(html);d.dataset.season=sObj?season:"";
   posterBgApply(d,it);
-  castOpened(it,season);
+  castOpened(it,season);eplOpened(it);
   if(!sObj)finOpened(it);
   $("#dDel",d).onclick=()=>{
     if(sObj){if(!confirm(arc?`Удалить оценку арки «${segName(it,season)}»?`:`Удалить оценку ${season} сезона?`))return;removeRating(it,season,arc?"Оценка арки удалена":`Оценка ${season} сезона удалена`);return}
