@@ -4393,11 +4393,11 @@ async function premGet(force){
   const top=list.slice(0,30);cachePut(key,{list:top});return top;
 }
 async function tvAirGet(ref){
-  const key="air:"+ref.id,c=await cacheGet(key,6*3600e3);if(c)return c;
+  const key="air:"+ref.id,c=await cacheGet(key,6*3600e3);if(c&&c.v===2)return c;
   const d=await tmdbGet(`/tv/${ref.id}`,{language:"ru-RU"});
   const ep=x=>x&&x.air_date?{d:x.air_date,s:x.season_number,e:x.episode_number,n:String(x.name||"").slice(0,80)}:null;
-  const o={st:d.status||"",prod:!!d.in_production,next:ep(d.next_episode_to_air),last:ep(d.last_episode_to_air),
-    S:(d.seasons||[]).filter(x=>x.season_number>0).map(x=>({n:x.season_number,c:x.episode_count||0}))};
+  const o={v:2,ol:d.original_language||"",on:d.original_name||"",st:d.status||"",prod:!!d.in_production,next:ep(d.next_episode_to_air),last:ep(d.last_episode_to_air),
+    S:(d.seasons||[]).filter(x=>x.season_number>0).map(x=>({n:x.season_number,c:x.episode_count||0,a:x.air_date||""}))};
   cachePut(key,o);return o;
 }
 /* сколько серий вышло и сколько мы посмотрели (по сезонам TMDB); null — если посчитать нельзя */
@@ -6530,23 +6530,24 @@ function castOpened(it,season){
    Язык: русский, если текста нет — украинский, затем английский (рядом стоит пометка).
    Наши сезоны и арки могут не совпадать с сезонами TMDB, поэтому серии сопоставляем по сквозному номеру. */
 const EPL={id:null,seg:1,all:false,shown:new Set(),full:new Set(),data:new Map(),err:new Map(),undo:null,tr:new Map(),orig:new Set(),trErr:new Map(),busy:new Map(),all2:null};
-const EPL_LANG=["ru-RU","uk-UA","en-US"],EPL_NOTE={uk:"на украинском",en:"на английском"};
-const EPL_GENERIC=/^(эпизод|серия|епізод|серія|episode)\s*№?\s*\d+$/i;
+const EPL_LANG=["ru-RU","uk-UA","en-US"],EPL_OL={ja:"ja-JP",ko:"ko-KR",zh:"zh-CN",tr:"tr-TR",es:"es-ES",fr:"fr-FR",de:"de-DE",it:"it-IT"},
+  EPL_NOTE={uk:"на украинском",en:"на английском",ja:"на японском",ko:"на корейском",zh:"на китайском",tr:"на турецком",es:"на испанском",fr:"на французском",de:"на немецком",it:"на итальянском"};
+const EPL_GENERIC=/^((эпизод|серия|епізод|серія|episode|episodio|épisode|folge)\s*№?\s*\d+|\d+\.?\s*(bölüm|folge)|第\s*\d+\s*[話话集回]|제?\s*\d+\s*[화회])$/i;
 /* один сезон TMDB целиком */
-function eplSeason(id,s){
-  const key=`epl:${id}:${s}`,H=36e5;
+function eplSeason(id,s,ol){
+  const LG=EPL_OL[ol]?[...EPL_LANG,EPL_OL[ol]]:EPL_LANG,key=`epl2:${id}:${s}`,H=36e5;
   return once(key,async()=>{
     const old=await cacheGet(key,Infinity);
     if(old&&Date.now()-old.at<(old.live?12*H:60*24*H))return old;
     try{
       const L=new Map();let need=true;
-      for(let i=0;i<EPL_LANG.length&&need;i++){
-        let r;try{r=await tmdbGet(`/tv/${id}/season/${s}`,{language:EPL_LANG[i]})}catch(e){if(!i)throw e;break}
+      for(let i=0;i<LG.length&&need;i++){
+        let r;try{r=await tmdbGet(`/tv/${id}/season/${s}`,{language:LG[i]})}catch(e){if(!i)throw e;break}
         for(const x of r.episodes||[]){
           const o=L.get(x.episode_number)||{e:x.episode_number,n:"",o:"",l:"",d:"",r:null};
           const nm=String(x.name||"").trim(),ov=String(x.overview||"").trim();
           if(nm&&!EPL_GENERIC.test(nm)&&!o.n)o.n=nm.slice(0,140);
-          if(ov&&!o.o){o.o=ov.length>700?ov.slice(0,ov.lastIndexOf(" ",700))+"…":ov;o.l=i?EPL_LANG[i].slice(0,2):""}
+          if(ov&&!o.o){o.o=ov.length>700?ov.slice(0,ov.lastIndexOf(" ",700))+"…":ov;o.l=i?LG[i].slice(0,2):""}
           o.d=o.d||x.air_date||"";o.r=o.r||x.runtime||null;L.set(o.e,o);
         }
         need=[...L.values()].some(o=>(!o.n||!o.o)&&(!o.d||o.d<=todayStr()));
@@ -6557,47 +6558,169 @@ function eplSeason(id,s){
     }catch(e){if(old)return old;throw e}
   });
 }
-/* серии нашего сезона или арки n: [{k — номер внутри, abs — сквозной номер, n, o, l, d, r}] */
+/* --- серии одного нашего сезона или арки n ---
+   Возвращает [{k — номер внутри, abs — сквозной номер, n, o, l, d, r}].
+   У аниме TMDB часто склеивает несколько сезонов в один, поэтому границы ищем по очереди:
+   совпадающий сезон TMDB → наше «серий по сезонам» → даты начала сезонов из AniList → большие перерывы в эфире →
+   список серий MyAnimeList → все серии подряд с пояснением (list.loose). */
 async function eplLoad(it,n){
   const key=it.id+":"+n;
   return once("eplseg:"+key,async()=>{
     const ref=castRef(it);if(!ref||ref.type!=="tv")throw new Error("нет привязки к TMDB");
     let air;try{air=await tvAirGet(ref)}catch(e){air=await cacheGet("air:"+ref.id,Infinity);if(!air)throw e}
     const S=air.S.slice().sort((a,b)=>a.n-b.n);let c=0;for(const s of S){s.f=c+1;c+=s.c;s.t=c}
-    const a=arcOf(it,n);let from,to,direct=null;
-    if(a){from=a.from;to=a.to||Infinity}
-    else{
-      let ours=0,known=true;for(let k=1;k<n;k++){const e=seasonEps(it,k);if(e==null)known=false;else ours+=e}
-      const T=S.find(s=>s.n===n);
-      const own=seasonEps(it,n);
-      if(T&&(!known||it.seasonsTotal===S.length||!Array.isArray(it.seasonEpisodes)||ours===T.f-1&&(own==null||T.c===own||n===it.seasonsTotal)))direct=T;
-      else{const e=seasonEps(it,n);if(!known||e==null)from=to=0;else{from=ours+1;to=ours+e}}
-    }
-    const need=direct?[direct]:S.filter(s=>s.f<=to&&s.t>=from),out=[];
-    const got=await Promise.all(need.map(s=>eplSeason(ref.id,s.n)));
-    need.forEach((s,i)=>{const L=got[i].list,own=s.n>1&&L.length&&L[0].e>1;   /* own — TMDB сам нумерует серии насквозь */
-      L.forEach((x,j)=>out.push({...x,abs:own?x.e:s.f+j}))});
-    const list=direct?out:out.filter(x=>x.abs>=from&&x.abs<=to);
-    list.forEach((x,j)=>{x.k=direct?j+1:x.abs-from+1});
+    const get=async need=>{
+      const out=[],got=await Promise.all(need.map(s=>eplSeason(ref.id,s.n,air.ol)));
+      need.forEach((s,i)=>{const L=got[i].list,own=s.n>1&&L.length&&L[0].e>1;   /* own — TMDB сам нумерует серии насквозь */
+        L.forEach((x,j)=>out.push({...x,abs:own?x.e:s.f+j}))});
+      return out;
+    };
+    const range=async(a,b)=>(await get(S.filter(s=>s.c&&s.f<=b&&s.t>=a))).filter(x=>x.abs>=a&&x.abs<=b);
+    const arc=arcOf(it,n);let list=null;
+    if(arc)list=await range(arc.from,arc.to||Infinity);
+    else list=await eplMatch(it,n,air,S,get,range);
+    list.forEach((x,j)=>{x.k=list.loose?0:arc?x.abs-arc.from+1:j+1;if(list.loose)x.z=1});
+    const mal=await cacheGet("eplmal:"+key,Infinity);if(mal)for(const x of list){const m=mal.m[x.abs];if(!x.o&&m){x.o=m;x.l="en"}}
     if(!EPL.tr.has(key)){const t=await cacheGet("epltr:"+key,Infinity);EPL.tr.set(key,t&&t.m||{})}
     EPL.data.set(key,list);EPL.err.delete(key);return list;
   });
 }
+async function eplMatch(it,n,air,S,get,range){
+  const T=S.find(s=>s.n===n&&s.c),N=+it.seasonsTotal||0,own=seasonEps(it,n),anime=it.type==="Аниме",list0=[];
+  let ours=0,known=true;for(let k=1;k<n;k++){const e=seasonEps(it,k);if(e==null)known=false;else ours+=e}
+  if(T&&(!N||N===S.length||known&&ours===T.f-1&&(own==null?S.length>=N:T.c===own||n===N)))return get([T]);
+  let list=known&&own?await range(ours+1,ours+own):list0;
+  if(list.length&&(!anime||list.length===own))return list;
+  const byCount=list;
+  if(anime){
+    const G=await alGroups(it,air),g=G[n-1];
+    if(g){
+      const from=dayShift(g.d,-6),nx=G[n],to=nx?dayShift(nx.d,-6):"9999";
+      const need=S.filter((s,i)=>s.c&&(!s.a||s.a<to)&&!(S[i+1]&&S[i+1].a&&S[i+1].a<=from));
+      let last="";list=(await get(need)).filter(x=>{last=x.d||last;return last&&last>=from&&last<to});
+      if(list.length)return list;
+      if(g.d>todayStr())return Object.assign([],{soon:g.d.endsWith("-00")?"":g.d});
+      list=await malList(g).catch(()=>[]);if(list.length)return list.map((x,i)=>({...x,abs:1e4*n+i+1}));
+    }
+  }
+  if(byCount.length)return byCount;
+  const all=await get(S.filter(s=>s.c)),B=[];
+  for(const x of all){if(!x.d||x.d>todayStr())continue;const b=B[B.length-1];if(!b||Date.parse(x.d)-Date.parse(b[b.length-1].d)>45*864e5)B.push([x]);else b.push(x)}
+  if(N>1&&B.length===N)return B[n-1];
+  if(T&&S.length>=N)return get([T]);
+  const rest=known&&ours<all.length?all.filter(x=>x.abs>ours):all;
+  return Object.assign(rest,{loose:true});
+}
+const dayShift=(d,k)=>{const t=Date.parse(d.replace(/-00/g,"-01"));return isNaN(t)?d:new Date(t+k*864e5).toISOString().slice(0,10)};
+/* сезоны аниме с датами начала по цепочке AniList; в общую базу ничего не пишем, только в кэш браузера */
+function alGroups(it,air){
+  const id0=it.al&&it.al.id||0,key=`algr:${it.id}:${id0}`;
+  return once(key,async()=>{
+    const old=await cacheGet(key,Infinity);if(old&&Date.now()-old.at<(old.g.length?7:2)*864e5)return alAs(it,old.g);
+    try{
+      const id=id0||await alPick(it,air);let g=[];
+      if(id){
+        const iso=m=>{const d=m.startDate||{},z=x=>String(x||0).padStart(2,"0");return d.year?`${d.year}-${z(d.month)}-${z(d.day)}`:"9998-01-01"};
+        const nodes=await alFranchise(id),by=new Map(nodes.map(m=>[m.id,m]));
+        /* части «Part 2» приклеены к сезону: восстанавливаем их по порядку дат */
+        const heads=alSplit(nodes).seasons.filter(s=>s.s!=="CANCELLED").map(s=>by.get(s.id)).filter(Boolean);
+        const tv=nodes.filter(m=>m.status!=="CANCELLED"&&(m.format==="TV"||m.format==="ONA"&&(m.episodes||0)>=6)).sort((a,b)=>alStamp(a)-alStamp(b));
+        g=heads.map((h,i)=>({d:iso(h),p:tv.filter(m=>alStamp(m)>=alStamp(h)&&(!heads[i+1]||alStamp(m)<alStamp(heads[i+1]))).map(m=>({mal:m.idMal||0,e:m.episodes||0,d:iso(m)}))}));
+      }
+      cachePut(key,{g});return alAs(it,g);
+    }catch(e){logErr("AniList: сезоны для списка серий",e,1);return old?alAs(it,old.g):[]}
+  });
+}
+/* если у нас «Part 2» считается отдельным сезоном — разворачиваем части */
+function alAs(it,g){
+  const N=+it.seasonsTotal||0,flat=g.flatMap(x=>x.p.map(p=>({d:p.d,p:[p]})));
+  return N>g.length&&flat.length>=N?flat:g;
+}
+/* запись AniList берём только при совпадении названия: угадывать здесь нельзя */
+async function alPick(it,air){
+  const qs=[...new Set([it.ext&&it.ext.en,air&&air.on,it.title].filter(Boolean))],want=qs.map(normT).filter(w=>w.length>1);
+  for(const q of qs){
+    const R=(await alSearch(q)).filter(m=>[m.title.english,m.title.romaji,m.title.native].filter(Boolean).map(normT).some(x=>want.some(w=>x===w||w.length>4&&x.startsWith(w))));
+    R.sort((a,b)=>(b.format==="TV")-(a.format==="TV")||((a.startDate&&a.startDate.year)||9999)-((b.startDate&&b.startDate.year)||9999));
+    if(R[0])return R[0].id;
+  }
+  return 0;
+}
+/* --- MyAnimeList (через Jikan, без ключа): названия и описания, которых нет в TMDB --- */
+async function malGet(path){
+  const key="mal:"+path,c=await cacheGet(key,30*864e5);if(c)return c.v;
+  for(let i=0;;i++){
+    const r=await fetch("https://api.jikan.moe/v4"+path,{signal:AbortSignal.timeout(12000)});
+    if(r.status===429&&i<3){await sleep(1300*(i+1));continue}
+    if(r.status===404){cachePut(key,{v:{}});return{}}
+    if(!r.ok)throw new Error("MyAnimeList ответил "+r.status);
+    const v=await r.json();cachePut(key,{v});return v;
+  }
+}
+async function malList(g){
+  const out=[];
+  for(const p of g.p.filter(p=>p.mal))for(let pg=1;pg<=4;pg++){
+    const j=await malGet(`/anime/${p.mal}/episodes?page=${pg}`);
+    for(const x of j.data||[])out.push({e:x.mal_id,n:x.title&&!EPL_GENERIC.test(x.title)?String(x.title).slice(0,140):"",o:"",l:"",d:String(x.aired||"").slice(0,10),r:null,m:[p.mal,x.mal_id]});
+    if(!(j.pagination&&j.pagination.has_next_page))break;
+  }
+  return out;
+}
+/* какая это серия в MyAnimeList: [аниме, номер]; считаем от начала той части, к которой она относится по дате */
+function malRef(L,x,G){
+  if(x.m)return x.m;if(!x.d||L.loose)return null;
+  const P=G.flatMap(g=>g.p),part=d=>P.filter(p=>p.d<=dayShift(d,6)).pop(),p=part(x.d);if(!p||!p.mal)return null;
+  const same=L.filter(y=>y.d&&part(y.d)===p);
+  if(Math.abs(Date.parse(same[0].d)-Date.parse(dayShift(p.d,0)))>10*864e5)return null;
+  const i=same.indexOf(x)+1;return p.e&&i>p.e?null:[p.mal,i];
+}
+/* названий в TMDB нет у половины серий и больше — берём английские из MyAnimeList */
+async function eplNames(it,n){
+  const key=it.id+":"+n,L=EPL.data.get(key),A=L&&L.filter(eplAired),no=A&&A.filter(x=>!x.n);
+  if(it.type!=="Аниме"||isArc(it)||!no||!no.length||no.length<A.length/2)return;
+  try{
+    const G=await alGroups(it,CMEM.get("air:"+castRef(it).id)),got=new Map();
+    for(const g of G)if(g.p.some(p=>no.some(x=>{const r=malRef(L,x,G);return r&&r[0]===p.mal})))for(const y of await malList(g))got.set(y.m.join(),y.n);
+    let hit=0;for(const x of no){const r=malRef(L,x,G),t=r&&got.get(r.join());if(t){x.n=t;hit++}}
+    if(hit&&EPL.id===it.id&&EPL.seg===n){eplPaint();epNextPatch()}
+  }catch(e){logErr("MyAnimeList: названия серий",e,1)}
+}
+/* «Поискать описание»: одна серия по нажатию */
+async function eplFind(x){
+  const it=itemById(EPL.id),n=EPL.seg,key=EPL.id+":"+n,L=EPL.data.get(key),bk=key+":"+x.abs;if(!it||!L||EPL.busy.has(bk))return;
+  const here=()=>EPL.id===it.id&&EPL.seg===n;x.no="";EPL.busy.set(bk,"Ищу описание…");eplPaint();
+  try{
+    const r=malRef(L,x,await alGroups(it,CMEM.get("air:"+castRef(it).id)));
+    const j=r&&await malGet(`/anime/${r[0]}/episodes/${r[1]}`),t=String(j&&j.data&&j.data.synopsis||"").replace(/\s*[[(](Source|Written by)[^\])]*[\])]\s*$/i,"").replace(/\s+/g," ").trim();
+    if(t){
+      x.o=t.length>700?t.slice(0,t.lastIndexOf(" ",700))+"…":t;x.l="en";EPL.shown.add(x.abs);
+      const c=await cacheGet("eplmal:"+key,Infinity);cachePut("eplmal:"+key,{m:{...(c&&c.m),[x.abs]:x.o}});
+    }else x.no="Описания не нашлось ни в TMDB, ни в MyAnimeList";
+  }catch(e){x.no="!"}
+  EPL.busy.delete(bk);if(here())eplPaint();
+}
+const eplNoText=(it,x,key,num)=>{
+  const busy=EPL.busy.get(key+":"+x.abs);
+  if(busy)return`<div class="ep-x" role="status">${esc(busy)}</div>`;
+  if(x.no&&x.no!=="!"||it.type!=="Аниме"||isArc(it)||x.z)return`<span class="ep-m">${x.no&&x.no!=="!"?x.no:"Описания в TMDB нет"}</span>`;
+  return`<div class="ep-x"><span>${x.no?"MyAnimeList сейчас не отвечает.":"Описания в TMDB нет"}</span><button type="button" class="lnk" data-eplfind="${x.abs}" aria-label="Поискать описание серии ${num} в MyAnimeList">${x.no?"Повторить":"Поискать описание"}</button></div>`;
+};
 /* --- перевод описаний, которых в TMDB нет на русском ---
    Сначала MyMemory (бесплатно, без ключа, 5000 знаков в день), затем переводчик, встроенный в Chrome и Edge на компьютере.
    Готовый перевод лежит в кэше браузера рядом с сериями; h — отпечаток исходного текста, чтобы перевод не пережил его замену. */
-const EPL_FROM={uk:"украинского",en:"английского"},TR={off:0,built:new Map()};
+const EPL_FROM={uk:"украинского",en:"английского",ja:"японского",ko:"корейского",zh:"китайского",tr:"турецкого",es:"испанского",fr:"французского",de:"немецкого",it:"итальянского"},TR={off:0,built:new Map()};
 const eplHash=x=>h53(x.n+"|"+x.o);
 const eplTr=(key,x)=>{const t=(EPL.tr.get(key)||{})[x.abs];return t&&t.h===eplHash(x)?t:null};
 const eplName=(key,x)=>{const t=eplTr(key,x);return t&&t.n&&!EPL.orig.has(x.abs)?t.n:x.n};
-const trLang=s=>!/[а-яё]/i.test(s)&&/[a-z]/i.test(s)?"en":/[іїєґ]/i.test(s)?"uk":"";
+const trLang=(s,l)=>/[\u3040-\u30ff]/.test(s)?"ja":/[\uac00-\ud7af]/.test(s)?"ko":/[\u4e00-\u9fff]/.test(s)?(l==="zh"?"zh":"ja"):!/[а-яё]/i.test(s)&&/[a-z]/i.test(s)?"en":/[іїєґ]/i.test(s)?"uk":"";
 /* режем по предложениям: за один запрос сервис берёт до 500 байт */
 function trChunks(s,max=470){
   const size=t=>new TextEncoder().encode(t).length,out=[];let c="";
-  for(const p of s.split(/(?<=[.!?…])\s+/).flatMap(q=>size(q)<=max?[q]:q.split(/\s+/))){
-    const t=c?c+" "+p:p;if(size(t)<=max)c=t;else{if(c)out.push(c);c=p}
+  const cut=q=>size(q)<=max?[q]:/\s/.test(q)?q.split(/(?<=\s)/):q.match(/.{1,120}/gsu);   /* в японском и китайском пробелов нет */
+  for(const p of s.split(/(?<=[.!?…]\s+)|(?<=[。！？])/).flatMap(cut)){
+    if(size(c+p)<=max)c+=p;else{if(c)out.push(c.trim());c=p}
   }
-  if(c)out.push(c);return out;
+  if(c.trim())out.push(c.trim());return out;
 }
 const trPlain=s=>{const t=document.createElement("textarea");t.innerHTML=String(s||"");return t.value.trim()};
 async function trMemory(s,from){
@@ -6605,7 +6728,7 @@ async function trMemory(s,from){
   for(const q of trChunks(s)){
     let r=null;
     for(let i=0;i<2;i++){
-      const h=await fetch("https://api.mymemory.translated.net/get?"+new URLSearchParams({q,langpair:from+"|ru"}),{signal:AbortSignal.timeout(15000)});
+      const h=await fetch("https://api.mymemory.translated.net/get?"+new URLSearchParams({q,langpair:(from==="zh"?"zh-CN":from)+"|ru"}),{signal:AbortSignal.timeout(15000)});
       r=await h.json().catch(()=>null);
       if(h.status!==429||i)break;await new Promise(f=>setTimeout(f,1500));r=null;
     }
@@ -6644,7 +6767,7 @@ async function eplTranslate(id,n,x){
   const here=()=>EPL.id===id&&EPL.seg===n,note=m=>{if(EPL.busy.get(bk)===m)return;EPL.busy.set(bk,m);if(here())eplPaint()};
   EPL.trErr.delete(x.abs);EPL.orig.delete(x.abs);note("Перевожу…");let ok=true;
   try{
-    const o=await trText(x.o,x.l,note),nl=x.n?trLang(x.n):"";let nm="";
+    const o=await trText(x.o,x.l,note),nl=x.n?trLang(x.n,x.l):"";let nm="";
     if(nl)try{nm=await trText(x.n,nl,note)}catch(e){}
     const m={...EPL.tr.get(key),[x.abs]:{h:eplHash(x),n:nm.replace(/[.]$/,""),o}};
     EPL.tr.set(key,m);cachePut("epltr:"+key,{m});
@@ -6665,13 +6788,14 @@ async function eplTranslateAll(){
 }
 /* какие строки списка сейчас показаны */
 function eplView(it,n,L){
-  const first=L.findIndex(x=>!eplDone(it,n,x)),cur=it.status==="watching"&&first>=0?first:-1,LIM=6;
+  const first=L.findIndex(x=>!eplDone(it,n,x)),cur=it.status==="watching"&&!L.loose&&first>=0?first:-1,LIM=6;
   let a=0,b=L.length;if(!EPL.all&&L.length>LIM+2){a=Math.max(0,Math.min((cur<0?0:cur)-1,L.length-LIM));b=a+LIM}
   return{rows:L.slice(a,b),a,b,cur,LIM};
 }
 const eplAired=x=>!x.d||x.d<=todayStr();
 /* смотрели ли мы эту серию */
 function eplDone(it,n,x){
+  if(x.z)return it.status==="watched"&&castReached(it)>=castSeasonN(it);   /* границы сезона неизвестны — считаем непросмотренным */
   if(it.status==="watching"){const p=it.progress;if(!p)return false;return p.season==null?x.abs<=(p.episode||0):n<p.season||(n===p.season&&x.k<=(p.episode||0))}
   if(it.status!=="watched")return false;
   const S=(it.seasons||[]).map(s=>s.n);return!S.length||n<=Math.max(...S);
@@ -6696,10 +6820,11 @@ function eplInner(it){
   else if(!L&&err)body=`<p class="epl-m">Не удалось загрузить серии: ${esc(err)}. <button type="button" class="lnk" data-eplre>Повторить</button></p>`;
   else if(!L&&!apiKey("tmdb"))body=`<p class="epl-m">Названия и описания серий приходят из TMDB. Добавьте бесплатный ключ во вкладке <a href="#data" data-eplgo>«Данные»</a>.</p>`;
   else if(!L)body=`<p class="epl-m" role="status">Загружаю серии…</p>`;
-  else if(!L.length)body=`<p class="epl-m">В TMDB пока нет серий ${arc?"этой арки":"этого сезона"}.</p>`;
+  else if(!L.length)body=`<p class="epl-m">${L.soon!=null?`Этот сезон ещё не вышел${L.soon?`, начало ${fmtD(L.soon)}`:""}.`:`В TMDB пока нет серий ${arc?"этой арки":"этого сезона"}.`}</p>`;
   else{
-    const mark=eplCanMark(it),{rows,a,b,cur,LIM}=eplView(it,n,L),A=EPL.all2&&EPL.all2.key===key?EPL.all2:null,q=eplNeed(it,n,rows).length;
+    const mark=eplCanMark(it)&&!L.loose,{rows,a,b,cur,LIM}=eplView(it,n,L),A=EPL.all2&&EPL.all2.key===key?EPL.all2:null,q=eplNeed(it,n,rows).length;
     if(A||q>1)body0=A?`<p class="epl-m" role="status">Перевожу описания: ${A.i} из ${A.n}</p>`:`<button type="button" class="btn sm epl-tr" data-epltrall>Перевести описания (${q})</button>`;
+    if(L.loose)body0=`<p class="epl-m">В TMDB этот сериал разбит на сезоны иначе, и найти границы ${n} сезона не удалось. Ниже все серии подряд. Чтобы разделить их точно, впишите «Серий по сезонам» в «Изменить».</p>`+body0;
     body=body0+`<ol class="eps">${rows.map((x,j)=>eplRow(it,n,x,a+j===cur,mark)).join("")}</ol>`+
       (b-a<L.length?`<button type="button" class="btn epl-all" data-eplall>Показать все ${L.length} ${plural(L.length,"серию","серии","серий")}</button>`:EPL.all&&L.length>LIM+2?`<button type="button" class="btn epl-all" data-eplall>Свернуть список</button>`:"");
   }
@@ -6707,10 +6832,10 @@ function eplInner(it){
   return `<div class="epl-h"><h4>Серии</h4>${pick}${hidden?`<label class="chk" title="Без галочки скрыты описания серий, которые вы ещё не смотрели"><input type="checkbox" id="eplSp" ${UI.epSpoil?"checked":""}> Все описания</label>`:""}</div>${u}${body}`;
 }
 function eplRow(it,n,x,cur,mark){
-  const done=eplDone(it,n,x),air=eplAired(x),num=isArc(it)?x.abs:x.k,key=it.id+":"+n,name=eplName(key,x)||`Серия ${num}`,tr=eplTr(key,x),ru=tr&&!EPL.orig.has(x.abs);
+  const done=eplDone(it,n,x),air=eplAired(x),num=isArc(it)||x.z?x.abs:x.k,key=it.id+":"+n,name=eplName(key,x)||`Серия ${num}`,tr=eplTr(key,x),ru=tr&&!EPL.orig.has(x.abs);
   const open=done||UI.epSpoil||EPL.shown.has(x.abs),meta=[x.d?(air?fmtD(x.d):"выйдет "+fmtD(x.d)):"",x.r?x.r+" мин":""].filter(Boolean).join(", ");
   return `<li class="ep${done?" done":""}${cur?" cur":""}${air?"":" fut"}"><span class="ep-n">${num}</span><div class="ep-b"><b class="ep-t">${esc(name)}</b>${meta?`<span class="ep-m">${meta}</span>`:""}${
-    !x.o?(air?`<span class="ep-m">Описания в TMDB нет</span>`:""):open?`<p class="ep-o${EPL.full.has(x.abs)?" full":""}" data-eplfull="${x.abs}"${x.l&&!ru?` lang="${x.l}"`:""}>${esc(ru?tr.o:x.o)}</p>${x.l?eplTrRow(x,key,num,tr,ru):""}`:`<button type="button" class="lnk" data-eplshow="${x.abs}" aria-label="Показать описание серии ${num}">Показать описание</button>`}</div>${
+    !x.o?(air?eplNoText(it,x,key,num):""):open?`<p class="ep-o${EPL.full.has(x.abs)?" full":""}" data-eplfull="${x.abs}"${x.l&&!ru?` lang="${x.l}"`:""}>${esc(ru?tr.o:x.o)}</p>${x.l?eplTrRow(x,key,num,tr,ru):""}`:`<button type="button" class="lnk" data-eplshow="${x.abs}" aria-label="Показать описание серии ${num}">Показать описание</button>`}</div>${
     mark&&air?`<button type="button" class="ep-c" data-eplset="${x.k}" aria-pressed="${done}" title="${done?"Просмотрено":"Отметить просмотренной эту и все серии до неё"}" aria-label="${done?`Серия ${num} просмотрена`:`Отметить просмотренной серию ${num} и все до неё`}"><i class="ico ico-check"></i></button>`:""}</li>`;
 }
 /* строка под описанием: на каком языке текст, перевести, вернуть оригинал */
@@ -6733,7 +6858,7 @@ async function eplOpened(it){
   const n=EPL.seg,key=it.id+":"+n;
   try{await eplLoad(it,n)}catch(e){EPL.err.set(key,e.message==="Failed to fetch"?"нет связи с TMDB":e.message)}
   if(EPL.id===it.id&&EPL.seg===n)eplPaint();
-  epNextPatch();
+  epNextPatch();eplNames(it,n);
 }
 /* отметка «посмотрели до этой серии»; повторное нажатие на последнюю отмеченную снимает её */
 function eplSet(k){
@@ -6784,10 +6909,11 @@ async function eplWarm(){
   epNextPatch();
 }
 document.addEventListener("click",e=>{
-  const t=e.target.closest&&e.target.closest("#epl [data-eplset],#epl [data-eplshow],#epl [data-eplfull],#epl [data-eplall],#epl [data-eplre],#epl [data-eplundo],#epl [data-eplgo],#epl [data-epltr],#epl [data-eplorig],#epl [data-epltrall]");if(!t)return;const D=t.dataset;
+  const t=e.target.closest&&e.target.closest("#epl [data-eplset],#epl [data-eplshow],#epl [data-eplfull],#epl [data-eplall],#epl [data-eplre],#epl [data-eplundo],#epl [data-eplgo],#epl [data-epltr],#epl [data-eplfind],#epl [data-eplorig],#epl [data-epltrall]");if(!t)return;const D=t.dataset;
   if(D.eplgo!==undefined){closeDlg();return}
   if(D.eplset){const k=+D.eplset;eplSet(k);document.querySelector(`#epl [data-eplset="${k}"]`)?.focus({preventScroll:true});return}
   if(D.eplfull){const a=+D.eplfull;if(String(getSelection()))return;EPL.full.has(a)?EPL.full.delete(a):EPL.full.add(a);t.classList.toggle("full");return}
+  if(D.eplfind){const L=EPL.data.get(EPL.id+":"+EPL.seg),x=L&&L.find(q=>q.abs===+D.eplfind);if(x)eplFind(x);return}
   if(D.epltr){const L=EPL.data.get(EPL.id+":"+EPL.seg),x=L&&L.find(q=>q.abs===+D.epltr);if(x)eplTranslate(EPL.id,EPL.seg,x);return}
   if(D.epltrall!==undefined){eplTranslateAll();return}
   if(D.eplorig){const a=+D.eplorig;EPL.orig.has(a)?EPL.orig.delete(a):EPL.orig.add(a);eplPaint();return}
