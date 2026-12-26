@@ -387,6 +387,7 @@ dialog[open]{animation:dialogIn .18s ease-out both}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:var(--tx);color:var(--bg);padding:10px 16px;opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1);z-index:100;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.toast[popover]{top:auto;right:auto;margin:0;border:0}
 
 /* data */
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
@@ -3333,7 +3334,11 @@ function posterHTML(it,big){
   const h=hashStr(it.title),h1=h%360,h2=(h1+40+(h>>8)%80)%360;
   return`<div class="ph" style="background:linear-gradient(150deg,hsl(${h1} 55% 38%),hsl(${h2} 60% 18%))"><div class="ini">${esc(initials(it.title))}</div>${big===false?"":`<div class="pt">${esc(it.title)}</div>`}</div>`;
 }
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+function toast(m){const t=$("#toast");clearTimeout(toast.t);clearTimeout(toast.p);
+  const over=!!document.querySelector("dialog[open]")&&!!t.showPopover;   /* поверх открытого окна видно только верхний слой */
+  if(over){if(t.hasAttribute("popover")&&t.matches(":popover-open"))t.hidePopover();t.setAttribute("popover","manual");t.showPopover()}
+  else if(t.hasAttribute("popover"))t.removeAttribute("popover");
+  t.textContent=m;t.classList.add("on");toast.t=setTimeout(()=>{t.classList.remove("on");toast.p=setTimeout(()=>t.removeAttribute("popover"),350)},2200)}
 /* плашка «Вернуть» после удаления: живёт 8 секунд, под курсором или в фокусе не исчезает */
 function toastUndo(m,back){
   const u=$("#undo"),b=$("button",u);clearTimeout(toastUndo.t);$("#toast").classList.remove("on");
@@ -3354,7 +3359,7 @@ function removeItem(it,msg){
 function removeRating(it,season,msg){
   const id=it.id,old=season==null?clone(it.ratings||{}):clone(it.seasons.find(s=>s.n===season)||null);
   if(season==null)it.ratings={};else if(epSums(it)[season]){const s=it.seasons.find(s=>s.n===season);if(s)s.ratings={}}else it.seasons=it.seasons.filter(s=>s.n!==season);
-  closeDlg();commit();
+  RET.at=null;closeDlg();commit();
   toastUndo(msg,()=>{const x=DB.items.find(i=>i.id===id);if(!x||!old)return;
     if(season==null){x.ratings=Object.assign({},old,x.ratings);return}
     const cur=(x.seasons=x.seasons||[]).find(s=>s.n===season);
@@ -3907,7 +3912,7 @@ function startWatching(id,season){
   commit();toast("Добавлено в «Продолжить просмотр»");
 }
 function openProgress(id){
-  const it=itemById(id);if(!it)return;
+  const it=itemById(id);if(!it)return;dlgKeep();
   const p=it.progress||{season:it.seasonsTotal?1:null,episode:0};
   let bySeason=p.season!=null;
   const html=`<div class="dh"><h2>Прогресс: ${esc(it.title)}</h2><button class="btn icon ghost" data-close>✕</button></div>
@@ -4021,7 +4026,7 @@ window.addEventListener("hashchange",route);
    Если перемешать, браузер пересчитывает разметку всей страницы по нескольку раз за одну отрисовку. */
 const HKEEP=".cont-row,.wtypes .chips,.plbar .chips,.catcats,.geo-w";   /* ряды, где палец уже мог что-то пролистать */
 function render(top){
-  const v=$("#view"),y=window.scrollY,switched=render.lastTab!==UI.tab;render.lastTab=UI.tab;
+  const v=$("#view"),y=window.scrollY,switched=render.lastTab!==UI.tab;render.lastTab=UI.tab;render.lazyKeep=!switched&&!top;
   const keep=switched?[]:$$(HKEEP,v).map(e=>e.scrollLeft);
   blindScan();
   renderTabs();document.body.dataset.tab=UI.tab;
@@ -4293,9 +4298,10 @@ function tableHTML(list,rk,sc,key="all"){
 /* --- lazy rendering: first batch now, the rest as the user scrolls --- */
 const LAZY_BATCH=36,LAZY={};let lazyIO=null;
 function lazyHTML(key,items,fn,tag){
-  LAZY[key]={items,fn,n:Math.min(LAZY_BATCH,items.length),tag};
-  const head=items.slice(0,LAZY_BATCH).map(fn).join("");
-  return head+(items.length>LAZY_BATCH?lazySentinel(key,tag):"");
+  const n=Math.min(Math.max(LAZY_BATCH,render.lazyKeep&&LAZY[key]?LAZY[key].n:0),items.length);   /* уже показанное не прячем: иначе отбросит к началу */
+  LAZY[key]={items,fn,n,tag};
+  const head=items.slice(0,n).map(fn).join("");
+  return head+(items.length>n?lazySentinel(key,tag):"");
 }
 function lazySentinel(key,tag){return tag==="tr"?`<tr class="lazy-s" data-lazy="${esc(key)}"><td colspan="99"></td></tr>`:`<div class="lazy-s" data-lazy="${esc(key)}"></div>`}
 function lazyMore(s,all){
@@ -9169,10 +9175,10 @@ document.addEventListener("click",e=>{
   if(t.dataset.freeze||t.dataset.unfreeze){e.stopPropagation();setFrozen(t.dataset.freeze||t.dataset.unfreeze,!!t.dataset.freeze,!!t.closest("#dlg"));return}
   if(t.dataset.ep){e.stopPropagation();bumpEp(t.dataset.ep);return}
   if(t.dataset.tags){e.stopPropagation();openItemTags(t.dataset.tags);return}
-  if(t.dataset.gotag){if(t.closest("dialog"))closeDlg();Object.assign(UI,{tag:t.dataset.gotag,type:"all",bucket:null,genre:"",q:""});location.hash="watched";if(UI.tab==="watched")render(true);return}
+  if(t.dataset.gotag){if(t.closest("dialog")){RET.at=null;closeDlg()}Object.assign(UI,{tag:t.dataset.gotag,type:"all",bucket:null,genre:"",q:""});location.hash="watched";if(UI.tab==="watched")render(true);return}
   if(t.dataset.sdone){e.stopPropagation();seasonDone(t.dataset.sdone);return}
   if(t.dataset.prog){e.stopPropagation();openProgress(t.dataset.prog);return}
-  if(t.dataset.start){e.stopPropagation();if(t.closest("dialog"))closeDlg();startWatching(t.dataset.start,t.dataset.sn?+t.dataset.sn:null);return}
+  if(t.dataset.start){e.stopPropagation();if(t.closest("dialog")){dlgKeep();RET.sub=false;closeDlg()}startWatching(t.dataset.start,t.dataset.sn?+t.dataset.sn:null);return}
   if(t.dataset.rate){e.stopPropagation();const s=t.dataset.season;openRate(t.dataset.rate,{season:s==="whole"?null:s==="next"?undefined:+s});return}
   if(t.dataset.finish){e.stopPropagation();openRate(t.dataset.finish,{finish:true,season:t.dataset.fseason?+t.dataset.fseason:undefined});return}
   if(t.dataset.edit){e.stopPropagation();openEdit(t.dataset.edit);return}
@@ -9182,9 +9188,24 @@ document.addEventListener("click",e=>{
 });
 
 /* ============ dialogs ============ */
-function showDlg(html,id="dlg"){const d=document.getElementById(id);d.classList.remove("pbg");d.style.removeProperty("--pcol");delete d.dataset.pid;if(d._ac)d._ac.abort();d._ac=new AbortController();d.onpaste=null;d.innerHTML=html;if(!d.open)d.showModal();d.tabIndex=-1;d.focus({preventScroll:true});d.scrollTop=0;return d}
-function closeDlg(id="dlg"){const d=document.getElementById(id);if(d.open)d.close()}
-["dlg","dlg2"].forEach(id=>{const d=document.getElementById(id);d.addEventListener("click",e=>{if(e.target===d)d.close();if(e.target.closest("[data-close]"))d.close()});d.addEventListener("close",()=>d.querySelectorAll("iframe").forEach(f=>f.remove()))});
+/* Оценку, правку, теги и прогресс открывают поверх окна фильма, в том же окне. Запоминаем, откуда пришли, и при закрытии возвращаемся туда */
+const RET={at:null,sub:false,tok:0};
+function dlgKeep(){
+  const d=document.getElementById("dlg");RET.sub=true;
+  if(!d.open)RET.at=null;else if(d.dataset.pid&&d.querySelector("#detShot"))RET.at={id:d.dataset.pid,s:d.dataset.season,y:d.scrollTop};
+}
+function dlgBack(){
+  const d=document.getElementById("dlg"),r=RET.at;RET.at=null;if(!d.open)return;
+  if(!r||!itemById(r.id)){d.close();return}
+  openDetail(r.id,r.s?+r.s:null);d.scrollTop=r.y;const y=d.scrollTop,t=RET.tok;
+  if(y<r.y-4)setTimeout(()=>{if(d.open&&RET.tok===t&&d.scrollTop===y)d.scrollTop=r.y},300);   /* нижние блоки догружаются чуть позже */
+}
+function showDlg(html,id="dlg"){const d=document.getElementById(id);if(id==="dlg"){if(!RET.sub)RET.at=null;RET.sub=false;RET.tok++}d.classList.remove("pbg");d.style.removeProperty("--pcol");delete d.dataset.pid;if(d._ac)d._ac.abort();d._ac=new AbortController();d.onpaste=null;d.innerHTML=html;if(!d.open)d.showModal();d.tabIndex=-1;d.focus({preventScroll:true});d.scrollTop=0;return d}
+function closeDlg(id="dlg"){const d=document.getElementById(id);if(!d.open)return;
+  /* ждём конца обработчика: к этому моменту оценка уже записана, а если открылось следующее окно — возврат случится после него */
+  if(id==="dlg"&&RET.at){const t=RET.tok;queueMicrotask(()=>{if(t===RET.tok&&RET.at)dlgBack()});return}
+  d.close()}
+["dlg","dlg2"].forEach(id=>{const d=document.getElementById(id);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))closeDlg(id)});if(id==="dlg")d.addEventListener("cancel",e=>{if(e.target===d&&RET.at){e.preventDefault();closeDlg()}});d.addEventListener("close",()=>d.querySelectorAll("iframe").forEach(f=>f.remove()))});
 
 /* ---- заметки: it.notes = {имя: {t: текст, at}} ---- */
 const NOTE_MAX=2000;
@@ -9368,6 +9389,7 @@ function openDetail(id,season){
 
 /* edit */
 function openEdit(id,preset){
+  dlgKeep();
   const isNew=!id;
   const it=isNew?Object.assign({id:uid("i"),title:"",type:"Фильм",status:"watched",year:null,genres:[],synopsis:"",poster:"",duration:null,ratings:{},order:null,watchedAt:null,seasons:[],addedAt:Date.now()},preset||{}):clone(itemById(id));
   if(isNew)it.kind=SERIES_TYPES.includes(it.type)?"series":"movie";
@@ -9489,7 +9511,7 @@ function resizeImage(file,maxW=500,maxH=750){
 const notesFor=()=>propMe()?[propMe()]:DB.raters;
 function openRate(id,opt={}){
   blindScan();
-  const it=itemById(id);if(!it)return;
+  const it=itemById(id);if(!it)return;dlgKeep();
   const ser=it.kind==="series";
   let season=opt.season;
   if(season===undefined)season=ser?segNext(it):null;
@@ -9542,7 +9564,7 @@ function openRate(id,opt={}){
     const ch=e.target.closest("[data-gsub]");if(ch){H.sub=H.sub===ch.dataset.gsub?null:ch.dataset.gsub;hintShow();return}
     const b=e.target.closest("[data-gh]");if(!b)return;
     if(b.dataset.gh==="pin"){H.pin=!H.pin;hintShow()}
-    else if(b.dataset.gh==="guide"){UI.guideFocus=b.dataset.gk+(b.dataset.gs?":"+b.dataset.gs:"");closeDlg();location.hash==="#guide"?render(true):(location.hash="guide")}
+    else if(b.dataset.gh==="guide"){UI.guideFocus=b.dataset.gk+(b.dataset.gs?":"+b.dataset.gs:"");RET.at=null;closeDlg();location.hash==="#guide"?render(true):(location.hash="guide")}
   });
   d.addEventListener("click",e=>{const q=e.target.closest("[data-q-ch]");if(!q)return;e.preventDefault();const k=q.dataset.qCh;
     if(H.pin&&H.k===k){H.pin=false}else{H.pin=false;H.k=null;hintSet(k);H.pin=true}hintShow()},{signal:d._ac.signal});
@@ -10016,7 +10038,7 @@ function worldScatter(P,shift,cA,cB,src){
 
 /* ============ теги записи ============ */
 function openItemTags(id){
-  const it=itemById(id);if(!it)return;
+  const it=itemById(id);if(!it)return;dlgKeep();
   const d=showDlg(`<div class="dh"><h2>Теги</h2><button class="btn icon ghost" data-close>✕</button></div>
   <div class="db"><p class="muted" style="margin:0 0 10px">${esc(it.title)}</p>
    <div class="form"><div class="f s6"><label>Теги (через запятую)</label><input class="inp" id="iT" value="${esc((it.tags||[]).join(", "))}" placeholder="напр. Нолан, пересмотреть"><div class="chips" id="iTQ" style="margin-top:4px">${allTags().slice(0,24).map(([t])=>`<button type="button" class="chip" data-t="${esc(t)}" style="padding:3px 9px;font-size:12px">#${esc(t)}</button>`).join("")}</div></div></div></div>
@@ -11091,7 +11113,7 @@ document.addEventListener("click",e=>{if(wPhone.matches&&e.target.closest&&e.tar
   if(on())history.replaceState(null,"",location.href);
   HTMLDialogElement.prototype.showModal=function(){sm.call(this);if(wPhone.matches&&!on())mark()};
   document.addEventListener("close",()=>setTimeout(()=>{if(!open().length&&on())history.back()},80),true);
-  addEventListener("popstate",()=>{const o=open();if(!o.length||on())return;o[o.length-1].close();if(o.length>1)mark()})}
+  addEventListener("popstate",()=>{const o=open();if(!o.length||on())return;const l=o[o.length-1],back=l.id==="dlg"&&RET.at;back?closeDlg():l.close();if(back||o.length>1)mark()})}
 $("#fabBtn").onclick=()=>openEdit(null,{status:UI.tab==="plan"?"planned":"watched",type:"Фильм"});
 $("#fileImp").onchange=e=>{const f=e.target.files[0];if(f)doImport(f);e.target.value=""};
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.target.matches("input,textarea,select")&&$("#q")){e.preventDefault();$("#q").focus()}});
