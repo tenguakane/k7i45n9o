@@ -356,6 +356,7 @@ dialog[open]{animation:dialogIn .18s ease-out both}
 .rtbl td.l{white-space:nowrap;padding-right:6px}
 .rtbl input{width:100%;min-width:52px;text-align:center;border:1px solid var(--line);outline:none;font-variant-numeric:tabular-nums;transition:border-color .2s,box-shadow .2s}
 .rtbl td.av{text-align:center}
+.rlab{display:none}
 .rtbl td.ovc input{border-style:dashed;min-width:64px}.rtbl td.ovc input:disabled{opacity:.45}.rtbl th:nth-last-child(2){white-space:nowrap;border-left:1px dashed var(--line);padding-left:8px}.rtbl td.ovc{border-left:1px dashed var(--line);padding-left:8px}
 .rres{display:flex;align-items:center;color:var(--tx2)}
 .qp{display:flex;margin-top:10px;flex-wrap:wrap}
@@ -789,6 +790,7 @@ table.t td.c .sc,.ctbl td .sc,.rtbl td.av .sc{margin:0 auto}
 .cc.sk .cp{animation:cpulse 1s infinite alternate;cursor:default}
 .cc.sk .cbody i{display:block;height:10px;border-radius:4px;background:var(--line);margin:4px 0}
 .cc.sk .cbody i+i{width:60%}
+.rsv{flex:1 1 220px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;color:var(--tx2);font-size:14px;min-height:38px}.rdf [hidden]{display:none}
 .lnk2{background:none;border:0;padding:0;color:var(--ui);font:inherit;cursor:pointer;text-decoration:underline}
 @media (hover:none){.ccact{opacity:1;transform:none;padding-top:22px}.cx{opacity:1}.cc:hover .cs{opacity:1}}
 @media (max-width:700px){.ccgrid{grid-template-columns:repeat(auto-fill,minmax(calc(var(--gridMin) * .63),1fr));gap:9px}.ccact button{font-size:12px;padding:5px 6px}}
@@ -1826,19 +1828,17 @@ select.inp option,select.inp optgroup,select option{background-color:var(--bg2);
 .prem .pi.now{border-color:var(--ui)}.prem .pi.now small{color:var(--ui)}
 .prem .px{margin-left:auto;border:0;background:none;color:var(--tx3);cursor:pointer;font-size:15px;padding:2px 6px;border-radius:50%}
 .prem .px:hover{color:var(--tx);background:var(--line)}
-.rsl{display:none}
 @media(max-width:820px){
-.rtbl{display:none}#rQp{display:none}
-.rsl{display:flex;flex-direction:column;gap:12px;margin-bottom:10px}
-.rs-p{border:1px solid var(--line);border-radius:8px;background:var(--card-g)}.rs-p.off{opacity:.45}
-.rs-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.rs-r{display:grid;align-items:center}
-.rs-n{font-size:13px}
-.rs-v{text-align:right;font-variant-numeric:tabular-nums;font-size:16px}
-.rs-r input[type=range]{width:100%;accent-color:var(--ui);margin:0}
-.rs-r input.unset{opacity:.4}
-.rs-x{border:0;background:none;color:var(--tx3);font-size:16px;padding:6px;cursor:pointer}
-.rs-sep{border-top:1px dashed var(--line);margin:6px 0 2px}}
+#rQp,.rtbl thead{display:none}
+.rtbl,.rtbl tbody{display:block}.rtbl tbody{display:grid;gap:12px}
+.rtbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px;border-radius:10px;background:color-mix(in srgb,var(--tx) 5%,transparent)}
+.rtbl td{padding:0;grid-column:1/-1}
+.rtbl td.l{grid-column:1;order:-3;align-self:center}.rtbl td.av{grid-column:2;order:-2}
+.rtbl td.ovc{order:-1;border-left:0;padding:0 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.rtbl .rfld{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:12px;font-size:16px}
+.rtbl .rlab{display:block}
+#dlg .rtbl .rfld input{height:44px;padding:0 8px;font-size:24px!important}#dlg .rtbl .rfld input:disabled[data-ovr]{font-size:18px!important}
+.rtbl .hidr td{padding:0}.rtbl .hidr td:nth-child(2){grid-column:1/-1}}
 .now-r>.now-g{display:contents}
 
 .now-ch{border:1px solid var(--line);border-radius:var(--r);background:var(--card-g);padding:10px 6px 8px;margin-top:6px;position:relative}
@@ -1989,7 +1989,6 @@ body.has-undo .toast{bottom:88px}
 .rrew{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}.rrew[hidden]{display:none}.rrew .inp{padding:7px 10px}.rrew:not(:has(#rRewC:checked)) .inp{display:none}
 .rnotes{margin:4px 0 12px;font-size:14px}.rnotes summary{cursor:pointer;padding:6px 0}
 .hidr td{color:var(--tx2);font-size:14px;padding:10px 4px}.hidr td:first-child{color:var(--tx)}
-.rs-hid{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--tx2);padding:14px 12px!important}
 .wnts{position:absolute;right:8px;top:8px;z-index:2;display:flex;gap:5px}
 .wants{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--tx2)}
 .wnt{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;border:0;font:700 12.5px/1 var(--font);cursor:pointer}
@@ -2174,10 +2173,6 @@ body:not(.sb-wide) .ico-sbt{transform:scaleX(-1)}
   #dlg .df:has(#dDel){justify-content:space-between}
   #dlg .df:has(#dDel) .pri{flex:1 1 50%;order:9;justify-content:center}
   /* оценка: ползунок вдвое длиннее */
-  .rs-p{padding:8px 10px}
-  .rs-r{grid-template-columns:94px minmax(0,1fr) 28px 36px;gap:6px;padding:2px 0}
-  .rs-r input[type=range]{height:40px;touch-action:pan-y}
-  .rs-x{min-width:36px;min-height:40px}
   /* форма: фото сверху, поля на всю ширину */
   .pedit{display:block}
   .pedit>div:first-child{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 12px;align-content:start;margin-bottom:16px}
@@ -2285,8 +2280,8 @@ h1,h2,h3{letter-spacing:0}
 .fab:hover{transform:none}
 
 /* ---------- блоки: поверхность вместо рамок ---------- */
-.panel,.sbox,.ser,.cphase,.gcat,.rc,.uc,.cc,.thero,.bxa-hero,.bxa-ch,.bxa-ins>div,.bxa-card,.spl-c,.now-r,.pod,.usr,.acr,.actc,.frz,.pfpanel,.tbl-wrap,.rs-p,.bet,.ghint,.pgbox,.wpill{background:var(--card);border-color:transparent;border-radius:10px;box-shadow:none}
-.pgbox,.wpill,.rs-p,.ghint{background:color-mix(in srgb,var(--tx) 5%,transparent)}
+.panel,.sbox,.ser,.cphase,.gcat,.rc,.uc,.cc,.thero,.bxa-hero,.bxa-ch,.bxa-ins>div,.bxa-card,.spl-c,.now-r,.pod,.usr,.acr,.actc,.frz,.pfpanel,.tbl-wrap,.bet,.ghint,.pgbox,.wpill{background:var(--card);border-color:transparent;border-radius:10px;box-shadow:none}
+.pgbox,.wpill,.ghint{background:color-mix(in srgb,var(--tx) 5%,transparent)}
 .fpanel{background:var(--card);border-radius:10px;padding:18px 20px}
 .uc.planned{border-color:var(--line2)}
 .uc.miss{border-color:var(--line2);background:transparent}
@@ -2404,7 +2399,6 @@ dialog.pbg .dh{background:transparent;position:relative}
 .rtbl td.l{font-size:16px;color:var(--wc)}
 .rtbl input:focus{border-color:var(--wc,var(--ui));box-shadow:0 0 0 1px var(--wc,var(--ui))}
 .rtbl td.ovc input{font-size:16px;padding:12px 4px}
-.rs-r input[type=range]{accent-color:var(--wc,var(--ui))}
 .rres{justify-content:flex-start;margin-top:16px;gap:18px;font-size:15px;flex-wrap:wrap}
 #rTot{display:flex;align-items:center;gap:18px;flex:1 1 260px;order:-1}
 #rTot .dn{font-size:52px}
@@ -2476,7 +2470,6 @@ dialog.pbg .poster{box-shadow:none}
   .ptitle p{font-size:15px;margin-top:6px}
   .whead>div:first-child{display:flex;align-items:baseline;gap:12px}.whead p{margin:0}
   .sb-actions{border-bottom:0!important}
-  .rs-h b{color:var(--wc)}.rs-h{font-size:16px}
   .whead .dhead{flex-basis:100%;margin:0;max-width:none}
   .dhead .dn{font-size:44px}
   .grid{gap:24px 14px}
@@ -2602,6 +2595,7 @@ button.wnt:hover{background:color-mix(in srgb,var(--tx) 12%,transparent);color:v
   .noteadd{min-height:42px}
   .afav::before{content:"";position:absolute;inset:-9px}
   .lnk{padding:10px 0;margin:-10px 0}
+  .rdf .rsv{flex:1 1 150px;min-height:0}.rdf .btn{flex:1 1 auto;justify-content:center}.rdf #rDel{flex:none;padding:0 4px}.rdf #rAvg{flex-basis:100%}.rdf:not(:has(#rDel:not([hidden]))) .rsv{flex-basis:100%}.rdf .rsv .lnk2{min-height:40px;padding:0 4px}
   .rnotes>summary{min-height:44px;display:flex;align-items:center;gap:6px}
   .pedit .drop .btn,#ePick{color:var(--tx)}
   .form label,.f>label{font-size:14px}
@@ -3319,8 +3313,8 @@ function duoHTML(per){
   return`<span class="duo"${tip?` role="img" aria-label="${esc(tip)}" title="${esc(tip)}"`:""}>${DB.raters.map((n,i)=>duoBar(per[n],i)).join("")}</span>`;
 }
 /* то же, но с именем слева и цифрой справа */
-function duoRows(per,fmt=f1){
-  return`<div class="duor">${DB.raters.map((n,i)=>`<span class="dnm">${esc(n)}</span><span class="duo">${duoBar(per[n],i)}</span><b class="wc${i%4}">${isNum(per[n])?fmt(per[n]):"—"}</b>`).join("")}</div>`;
+function duoRows(per,fmt=f1,L=DB.raters){
+  return`<div class="duor">${L.map(n=>[n,DB.raters.indexOf(n)]).map(([n,i])=>`<span class="dnm">${esc(n)}</span><span class="duo">${duoBar(per[n],i)}</span><b class="wc${i%4}">${isNum(per[n])?fmt(per[n]):"—"}</b>`).join("")}</div>`;
 }
 /* итоговая цифра: цветной сдвиг растёт вместе с расхождением первых двух оценок */
 function duoNum(v,per,k=1){
@@ -3398,7 +3392,7 @@ async function saveRun(){saveT=null;
     if(await IDB.setMany(savePayload())){if(!saveT)TAB.dirty=false;TAB.bc&&TAB.bc.postMessage(TAB.rev)}})();
   try{await TAB.busy}finally{TAB.busy=null}}
 /* вкладку закрывают или сворачивают — дописываем сразу, не дожидаясь таймера */
-function saveFlush(){if(!TAB.dirty||!DB||!IDB._h)return;clearTimeout(saveT);saveT=null;TAB.dirty=false;
+function saveFlush(){if(DB&&DLGE.flush)DLGE.flush();if(!TAB.dirty||!DB||!IDB._h)return;clearTimeout(saveT);saveT=null;TAB.dirty=false;
   try{const tx=IDB._h.transaction("kv","readwrite"),st=tx.objectStore("kv"),o=savePayload();for(const k in o)st.put(o[k],k);if(tx.commit)tx.commit();TAB.bc&&TAB.bc.postMessage(TAB.rev)}catch(e){logErr("Сохранение при закрытии",e)}}
 async function tabPull(){
   if(!DB)return;const rev=await IDB.read("db.rev");if(rev===undefined||rev===TAB.rev)return;
@@ -7113,7 +7107,7 @@ function eplList(it,n){
 const eplCanRate=(it,n,x)=>DB.items.includes(it)&&(it.status==="watching"||it.status==="watched")&&!x.z&&eplAired(x)&&eplDone(it,n,x);
 function eplRateHTML(it,n,x,num){
   if(!eplCanRate(it,n,x))return"";
-  const k=epKey(it,n,x),P=DB.raters.filter(p=>watchedByHas(it,p)),open=EPL.rate===x.abs,any=P.some(p=>isNum(it.er&&it.er[p]&&it.er[p][k]));
+  const k=epKey(it,n,x),P=meFirst().filter(p=>watchedByHas(it,p)),open=EPL.rate===x.abs,any=P.some(p=>isNum(it.er&&it.er[p]&&it.er[p][k]));
   const val=p=>epLocked(it,k,p)?LOCK:f1(epVal(it,k,p));
   const btn=`<button type="button" class="ep-rb${any?" has":""}" data-eplrate="${x.abs}" aria-expanded="${open}" aria-label="Оценить серию ${num}">${any?P.map(p=>`<span class="wc${DB.raters.indexOf(p)%4}">${esc(p)} <b>${val(p)}</b></span>`).join(""):"Оценить серию"}</button>`;
   if(!open)return btn;
@@ -9190,6 +9184,9 @@ document.addEventListener("click",e=>{
 /* ============ dialogs ============ */
 /* Оценку, правку, теги и прогресс открывают поверх окна фильма, в том же окне. Запоминаем, откуда пришли, и при закрытии возвращаемся туда */
 const RET={at:null,sub:false,tok:0};
+/* окно оценки само дописывает последнее изменение, каким бы способом его ни закрыли */
+const DLGE={end:null,flush:null};
+function dlgEnd(){const f=DLGE.end;DLGE.end=DLGE.flush=null;if(f)f()}
 function dlgKeep(){
   const d=document.getElementById("dlg");RET.sub=true;
   if(!d.open)RET.at=null;else if(d.dataset.pid&&d.querySelector("#detShot"))RET.at={id:d.dataset.pid,s:d.dataset.season,y:d.scrollTop};
@@ -9200,12 +9197,12 @@ function dlgBack(){
   openDetail(r.id,r.s?+r.s:null);d.scrollTop=r.y;const y=d.scrollTop,t=RET.tok;
   if(y<r.y-4)setTimeout(()=>{if(d.open&&RET.tok===t&&d.scrollTop===y)d.scrollTop=r.y},300);   /* нижние блоки догружаются чуть позже */
 }
-function showDlg(html,id="dlg"){const d=document.getElementById(id);if(id==="dlg"){if(!RET.sub)RET.at=null;RET.sub=false;RET.tok++}d.classList.remove("pbg");d.style.removeProperty("--pcol");delete d.dataset.pid;if(d._ac)d._ac.abort();d._ac=new AbortController();d.onpaste=null;d.innerHTML=html;if(!d.open)d.showModal();d.tabIndex=-1;d.focus({preventScroll:true});d.scrollTop=0;return d}
-function closeDlg(id="dlg"){const d=document.getElementById(id);if(!d.open)return;
+function showDlg(html,id="dlg"){const d=document.getElementById(id);if(id==="dlg"){dlgEnd();if(!RET.sub)RET.at=null;RET.sub=false;RET.tok++}d.classList.remove("pbg");d.style.removeProperty("--pcol");delete d.dataset.pid;if(d._ac)d._ac.abort();d._ac=new AbortController();d.onpaste=null;d.innerHTML=html;if(!d.open)d.showModal();d.tabIndex=-1;d.focus({preventScroll:true});d.scrollTop=0;return d}
+function closeDlg(id="dlg"){const d=document.getElementById(id);if(!d.open)return;if(id==="dlg")dlgEnd();
   /* ждём конца обработчика: к этому моменту оценка уже записана, а если открылось следующее окно — возврат случится после него */
   if(id==="dlg"&&RET.at){const t=RET.tok;queueMicrotask(()=>{if(t===RET.tok&&RET.at)dlgBack()});return}
   d.close()}
-["dlg","dlg2"].forEach(id=>{const d=document.getElementById(id);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))closeDlg(id)});if(id==="dlg")d.addEventListener("cancel",e=>{if(e.target===d&&RET.at){e.preventDefault();closeDlg()}});d.addEventListener("close",()=>d.querySelectorAll("iframe").forEach(f=>f.remove()))});
+["dlg","dlg2"].forEach(id=>{const d=document.getElementById(id);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))closeDlg(id)});if(id==="dlg")d.addEventListener("close",()=>{if(!d.open)dlgEnd()});if(id==="dlg")d.addEventListener("cancel",e=>{if(e.target===d&&RET.at){e.preventDefault();closeDlg()}});d.addEventListener("close",()=>d.querySelectorAll("iframe").forEach(f=>f.remove()))});
 
 /* ---- заметки: it.notes = {имя: {t: текст, at}} ---- */
 const NOTE_MAX=2000;
@@ -9341,7 +9338,7 @@ function detPhone(d){
   $(".sp",df)?.remove();
 }
 function openDetail(id,season){
-  blindScan();
+  dlgEnd();blindScan();
   const it=itemById(id);if(!it)return;
   const cm=comicsMap()[it.id]||[];
   const sObj=season!=null?(it.seasons||[]).find(s=>s.n===season):null;
@@ -9509,8 +9506,10 @@ function resizeImage(file,maxW=500,maxH=750){
 
 /* rate */
 const notesFor=()=>propMe()?[propMe()]:DB.raters;
+/* при вводе оценки свои поля всегда первые; цвета остаются прежними */
+const meFirst=(L=DB.raters)=>{const me=propMe();return me&&L.includes(me)?[me,...L.filter(n=>n!==me)]:L};
 function openRate(id,opt={}){
-  blindScan();
+  dlgEnd();blindScan();
   const it=itemById(id);if(!it)return;dlgKeep();
   const ser=it.kind==="series";
   let season=opt.season;
@@ -9522,38 +9521,39 @@ function openRate(id,opt={}){
       ${isArc(it)?`<select class="inp" id="rSn" style="max-width:min(340px,100%)" ${season==null?"disabled":""}>${it.arcs.map(a=>`<option value="${a.n}" ${a.n===(season??1)?"selected":""}>${a.n}. ${esc(a.name)}${a.filler?" (филлер)":""} · эп. ${a.from}–${a.to||"…"}${(it.seasons||[]).some(s=>s.n===a.n&&hasRatings(s.ratings))?" ✓":""}</option>`).join("")}</select>`:`<input class="inp" id="rSn" type="number" min="1" style="width:80px" value="${season??1}" ${season==null?"disabled":""}>`}<span class="dim" id="rSnH" style="font-size:13px"></span></div>`:""}
     ${finish?`<div class="row" style="margin-bottom:12px"><label class="dim" style="font-size:13px">Дата просмотра</label><input class="inp" type="date" id="rDate" value="${todayStr()}"><label class="dim" style="font-size:13px">№ просмотра</label><input class="inp" type="number" id="rOrd" style="width:90px" value="${it.order||nextOrder()}"></div>
     <label class="chk" style="font-size:13px;font-weight:500;margin:-4px 0 12px"><input type="checkbox" id="rPast" ${it.past?"checked":""}><span>Смотрели давно — только оценить (не считать в «Лисьем годе» и «Истории»)</span></label>`:""}
-    <div class="row" style="margin-bottom:10px"><span class="dim" style="font-size:13px">Кто смотрел:</span>${DB.raters.map(n=>`<label class="chk" style="font-size:13px"><input type="checkbox" data-byr="${esc(n)}" ${watchedByHas(it,n)?"checked":""}> ${esc(n)}</label>`).join("")}</div>
+    <div class="row" style="margin-bottom:10px"><span class="dim" style="font-size:13px">Кто смотрел:</span>${meFirst().map(n=>`<label class="chk" style="font-size:13px"><input type="checkbox" data-byr="${esc(n)}" ${watchedByHas(it,n)?"checked":""}> ${esc(n)}</label>`).join("")}</div>
     ${finish?"":`<div class="rrew" id="rRew" hidden><label class="chk"><input type="checkbox" id="rRewC" ${opt.rewatch?"checked":""}><span>Это повторный просмотр — прежнюю оценку сохранить в истории</span></label><input class="inp" type="date" id="rRewD" value="${todayStr()}" max="${todayStr()}" aria-label="Дата повторного просмотра"></div>`}
     ${ser?`<p class="repl" id="rEp" hidden></p>`:""}
     <table class="rtbl"><thead><tr><th></th>${CATS.map(c=>`<th data-ch="${c.k}">${c.ic} ${c.n}<button type="button" class="q" data-q-ch="${c.k}" aria-label="Что значит: ${c.n}" title="Что значит «${c.n}»">?</button></th>`).join("")}<th title="Не хотите оценивать по категориям — поставьте только итоговую оценку. Если категории заполнены, итог считается из них">Итог сразу</th><th>Среднее</th></tr></thead>
       <tbody id="rBody"></tbody></table>
-    <div class="rsl" id="rSl"></div>
     <details class="rnotes"${notesFor(it).some(n=>noteOf(it,n))?" open":""}><summary>${notesFor(it).length>1?"Заметки":"Заметка"} <span class="dim">· необязательно</span></summary>${notesFor(it).map(n=>`<label>${notesFor(it).length>1?`<span class="dim">${esc(n)}</span>`:""}<textarea class="inp" data-rnote="${esc(n)}" rows="2" maxlength="${NOTE_MAX}" aria-label="Заметка: ${esc(n)}" placeholder="Что понравилось, что нет, любимая сцена…">${esc((noteOf(it,n)||{}).t||"")}</textarea></label>`).join("")}</details>
     <div class="rres"><span class="dim" id="rAt" style="font-weight:400;font-size:12.5px;"></span>${"<span id='rTot'></span>"}</div>
     <div class="qp" id="rQp" title="Быстрый ввод в активную клетку">${["-",1,1.5,2,2.5,3,3.5,4,4.5,5].map(v=>`<button data-q="${v}">${v==="-"?"—":v}</button>`).join("")}</div>
     <div class="ghint" id="rHint"><span class="dim">Шкала 0–5, можно дробные. «-» — категория неприменима и не учитывается в среднем. Пустая строка — оценщик ещё не оценил. Не хотите оценивать по категориям — впишите только «Итог сразу». Нажмите «?» у категории или выберите поле — здесь появятся пояснения и ориентиры.</span></div>
   </div>
-  <div class="df">${!finish&&(season!=null?(it.seasons||[]).some(s=>s.n===season):hasRatings(it.ratings))&&!hidWho(it,season).length?`<button class="btn danger ghost" id="rDel">Очистить оценку</button>`:""}<div class="sp"></div>${finish?`<button class="btn" id="rSkip">Без оценки</button>`:""}${ser?`<button class="btn" id="rAvg" hidden>Взять среднее по сериям</button>`:""}<button class="btn" data-close>Отмена</button><button class="btn pri" id="rSave">Сохранить</button></div>`;
+  <div class="df rdf"><div class="rsv" id="rSt" role="status"><span>Оценки сохраняются сразу</span><button type="button" class="lnk2" id="rUndo" hidden>Отменить</button></div>${finish?"":`<button class="btn danger ghost" id="rDel" hidden>Очистить оценку</button>`}${ser?`<button class="btn" id="rAvg" hidden>Взять среднее по сериям</button>`:""}${ser&&!finish?`<button class="btn" id="rNext" hidden>${isArc(it)?"Следующая арка":"Следующий сезон"} →</button>`:""}<button class="btn pri" id="rSave">Готово</button></div>`;
   const d=showDlg(html,"dlg");
   const getR=()=>season==null?it.ratings:((it.seasons||[]).find(s=>s.n===season)||{}).ratings||{};
   let hidN=new Set();   /* чьи оценки здесь скрыты: их не показываем и не меняем */
-  let init={};   /* что было в базе, когда окно открыли: по нему видно, чьи оценки меняли здесь */
-  const fill=()=>{const R=getR();init=clone(R);hidN=new Set(hidWho(it,season));
+  let init={},row0=null,wrote=null,cleared=false;   /* init, row0 — что было, когда открыли этот сезон; wrote — что записали отсюда последним */
+  const rowH=(n,ri,R)=>hidN.has(n)?`<tr class="hidr"><td class="l">${esc(n)}</td><td colspan="${CATS.length+1}">${LOCK} Оценка уже есть. Откроется, когда поставите свою и закроете окно.</td><td class="av" data-av="${esc(n)}"></td></tr>`:`<tr class="wc${ri%4}"><td class="l">${esc(n)}</td>${CATS.map(c=>{const v=R[n]?.[c.k];const has=R[n]&&c.k in R[n];return `<td><label class="rfld"><span class="rlab">${c.ic} ${c.n}</span><input data-r="${esc(n)}" data-k="${c.k}" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="" aria-label="${esc(n)}: ${c.n}" value="${isNum(v)?v:(has&&R[n]&&hasAny(R[n])?"-":"")}"></label></td>`}).join("")}<td class="ovc"><label class="rfld"><span class="rlab">⭐ Итог сразу</span><input data-ovr="${esc(n)}" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="итог" aria-label="${esc(n)}: итог сразу" value="${isNum(R[n]?.ov)&&!hasAny(R[n])?R[n].ov:""}"></label></td><td class="av" data-av="${esc(n)}"></td></tr>`;
+  const fill=()=>{const R=getR();init=clone(R);row0=clone(rowOf());wrote=null;cleared=false;if(!ses.rows.has(segK()))ses.rows.set(segK(),season==null?clone(R):clone(row0));hidN=new Set(hidWho(it,season));
     {const rw=$("#rRew",d);if(rw)rw.hidden=!hasVisible(R)}
-    if(ser){const q=season!=null?epSums(it)[season]:null,own=hasRatings(R),P=season!=null?DB.raters.filter(n=>q&&q[n]):[],SS=season==null?effSegs(it):[],el=$("#rEp",d);
-      el.hidden=!P.length&&!SS.length;$("#rAvg",d).hidden=!P.length||own;
-      el.innerHTML=season!=null?`По сериям выходит: ${P.map(n=>`${esc(n)} ${f1(q[n].a)} (${q[n].c} ${plural(q[n].c,"серия","серии","серий")})`).join(", ")}.${own?"":` Можно ничего не ставить и взять это среднее.`}`:`Среднее по ${isArc(it)?"аркам":"сезонам"}: ${DB.raters.map(n=>{const v=avg(SS.map(s=>personScore(s.ratings[n])));return isNum(v)?`${esc(n)} ${f1(v)}`:""}).filter(Boolean).join(", ")||"—"}. Своя оценка заменит его в итоге, переключить обратно можно в окне ${isArc(it)?"аниме":"сериала"}.`}
-    $("#rBody",d).innerHTML=DB.raters.map((n,ri)=>hidN.has(n)?`<tr class="hidr"><td class="l">${esc(n)}</td><td colspan="${CATS.length+1}">${LOCK} Оценка уже есть. Откроется, когда сохраните свою.</td><td class="av" data-av="${esc(n)}"></td></tr>`:`<tr class="wc${ri%4}"><td class="l">${esc(n)}</td>${CATS.map(c=>{const v=R[n]?.[c.k];const has=R[n]&&c.k in R[n];return `<td><input data-r="${esc(n)}" data-k="${c.k}" inputmode="decimal" placeholder="" value="${isNum(v)?v:(has&&R[n]&&hasAny(R[n])?"-":"")}"></td>`}).join("")}<td class="ovc"><input data-ovr="${esc(n)}" inputmode="decimal" placeholder="итог" aria-label="${esc(n)}: итог сразу" value="${isNum(R[n]?.ov)&&!hasAny(R[n])?R[n].ov:""}"></td><td class="av" data-av="${esc(n)}"></td></tr>`).join("");
+    if(ser){const q=season!=null?epSums(it)[season]:null,own=hasRatings(R),P=season!=null?meFirst().filter(n=>q&&q[n]):[],SS=season==null?effSegs(it):[],el=$("#rEp",d);
+      el.hidden=!P.length&&!SS.length;$("#rAvg",d).hidden=!P.length||own||!!row0;
+      el.innerHTML=season!=null?`По сериям выходит: ${P.map(n=>`${esc(n)} ${f1(q[n].a)} (${q[n].c} ${plural(q[n].c,"серия","серии","серий")})`).join(", ")}.${own?"":` Можно ничего не ставить и взять это среднее.`}`:`Среднее по ${isArc(it)?"аркам":"сезонам"}: ${meFirst().map(n=>{const v=avg(SS.map(s=>personScore(s.ratings[n])));return isNum(v)?`${esc(n)} ${f1(v)}`:""}).filter(Boolean).join(", ")||"—"}. Своя оценка заменит его в итоге, переключить обратно можно в окне ${isArc(it)?"аниме":"сериала"}.`}
+    $("#rBody",d).innerHTML=meFirst().map(n=>rowH(n,DB.raters.indexOf(n),R)).join("");
     if(ser){const ex=(it.seasons||[]).some(s=>s.n===season);const a=isArc(it);$("#rSnH",d).textContent=season==null?"":(ex?(a?"арка уже оценена — правка":"сезон уже оценён — правка"):(a?"новая оценка":"новый сезон"))+(it.seasonsTotal&&!a?` · всего ${it.seasonsTotal}`:"")}
     const R2=getR(),ats=DB.raters.map(n=>R2[n]?.at?`${esc(n)}: ${fmtAt(R2[n].at)}`:null).filter(Boolean);
     $("#rAt",d).innerHTML=ats.length?"🕓 Оценено — "+ats.join(" · "):"";
-    calc()};
+    calc();btns()};
   const hasAny=r=>CATS.some(c=>isNum(r[c.k]));
-  const parse=s=>{s=String(s).trim().replace(",",".");if(s===""||s==="-"||s==="—")return null;const n=parseFloat(s);return isFinite(n)?Math.max(0,Math.min(5,n)):null};
+  const parse=s=>{s=String(s).trim().replace(",",".");if(s===""||s==="-"||s==="—")return null;if(/^[1-4][1-9]$/.test(s))s=s[0]+"."+s[1];   /* запятой на шкале 0–5 можно не ставить */
+    const n=parseFloat(s);return isFinite(n)?Math.max(0,Math.min(5,n)):null};
   const calc=()=>{const per=[];DB.raters.forEach(n=>{const vs=$$(`input[data-r="${CSS.escape(n)}"]`,d).map(i=>parse(i.value));let a=avg(vs);
     const ovI=$(`input[data-ovr="${CSS.escape(n)}"]`,d);
-    if(ovI){const hc=a!=null;ovI.disabled=hc||!byOn(n);if(hc&&ovI.value)ovI.value="";ovI.placeholder=hc?"= среднее":"итог";if(!hc)a=parse(ovI.value)}
-    per.push(a);$(`[data-av="${CSS.escape(n)}"]`,d).innerHTML=scBadge(a)});{const pm=Object.fromEntries(DB.raters.map((n,i)=>[n,per[i]]));$("#rTot",d).innerHTML=duoNum(avg(per),pm,1.4)+duoRows(pm)}};
+    if(ovI){const hc=a!=null;ovI.disabled=hc||!byOn(n);if(hc&&ovI.value)ovI.value="";ovI.placeholder=wPhone.matches?(hc?"авто":""):hc?"= среднее":"итог";if(!hc)a=parse(ovI.value)}
+    per.push(a);$(`[data-av="${CSS.escape(n)}"]`,d).innerHTML=scBadge(a)});{const pm=Object.fromEntries(DB.raters.map((n,i)=>[n,per[i]]));$("#rTot",d).innerHTML=duoNum(avg(per),pm,1.4)+duoRows(pm,f1,meFirst())}};
   let active=null;
   const H={k:null,sub:null,pin:false,who:null};
   const hintShow=()=>{if(H.k)$("#rHint",d).innerHTML=guideHint(H.k,{sub:H.sub,pinned:H.pin,rater:H.who,exceptId:it.id})};
@@ -9569,85 +9569,133 @@ function openRate(id,opt={}){
   d.addEventListener("click",e=>{const q=e.target.closest("[data-q-ch]");if(!q)return;e.preventDefault();const k=q.dataset.qCh;
     if(H.pin&&H.k===k){H.pin=false}else{H.pin=false;H.k=null;hintSet(k);H.pin=true}hintShow()},{signal:d._ac.signal});
   $("#rBody",d)?.addEventListener("input",e=>{const i=e.target;if(/[^\d.,\-—]/.test(i.value))i.value=i.value.replace(/[^\d.,\-—]/g,"");calc()});
-  d.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-k],input[data-ovr]")){e.preventDefault();const all=$$(NAVI,d);const ix=all.indexOf(e.target);if(all[ix+1])all[ix+1].focus();else $("#rSave",d).focus()}},{signal:d._ac.signal});
+  $("#rBody",d).addEventListener("change",e=>{const v=parse(e.target.value);if(isNum(v))e.target.value=String(v)});
+  if(wPhone.matches)$("#rBody",d).addEventListener("focusin",e=>{if(e.target.value)setTimeout(()=>{if(document.activeElement===e.target)e.target.select()},0)});   /* новая цифра заменяет старую */
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-k],input[data-ovr]")){e.preventDefault();
+    /* на телефоне итог стоит первым: после него идём к следующему человеку, а не в категории, иначе они его сотрут */
+    const ph=wPhone.matches,all=$$(ph&&e.target.dataset.ovr?"input[data-ovr]:not(:disabled)":NAVI,d);const ix=all.indexOf(e.target);if(all[ix+1])all[ix+1].focus();else if(ph)e.target.blur();else $("#rSave",d).focus()}},{signal:d._ac.signal});
   $$("th[data-ch]",d).forEach(h=>h.addEventListener("mouseenter",()=>hintSet(h.dataset.ch)));
   $("#rQp",d).addEventListener("mousedown",e=>e.preventDefault());
-  $("#rQp",d).addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;if(!active)active=$("input[data-k]",d);if(active.disabled)return;active.value=b.dataset.q;calc();const all=$$(NAVI,d);const ix=all.indexOf(active);if(all[ix+1])all[ix+1].focus()});
+  $("#rQp",d).addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;if(!active)active=$("input[data-k]",d);if(active.disabled)return;active.value=b.dataset.q;calc();touch();const all=$$(NAVI,d);const ix=all.indexOf(active);if(all[ix+1])all[ix+1].focus()});
   if(ser){
-    $("#rTgt",d).addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;$$("#rTgt button",d).forEach(x=>x.classList.toggle("on",x===b));const w=b.dataset.v==="w";$("#rSn",d).disabled=w;season=w?null:(+$("#rSn",d).value||1);fill()});
-    ["input","change"].forEach(ev=>$("#rSn",d).addEventListener(ev,()=>{season=+$("#rSn",d).value||1;fill()}));
+    $("#rTgt",d).addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;$$("#rTgt button",d).forEach(x=>x.classList.toggle("on",x===b));const w=b.dataset.v==="w";$("#rSn",d).disabled=w;go(w?null:(+$("#rSn",d).value||1))});
+    ["input","change"].forEach(ev=>$("#rSn",d).addEventListener(ev,()=>{const n=+$("#rSn",d).value;if(n>0&&n!==season)go(n)}));
   }
   const byOn=n=>{const c=$(`[data-byr="${CSS.escape(n)}"]`,d);return !c||c.checked};
-  const buildSl=()=>{
-    const box=$("#rSl",d);if(!box)return;
-    box.innerHTML=DB.raters.map(n=>{const on=byOn(n);
-      if(hidN.has(n))return `<div class="rs-p rs-hid">${LOCK}<span><b>${esc(n)}</b> — оценка уже есть. Откроется, когда сохраните свою.</span></div>`;
-      const rows=CATS.map(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp?inp.value:"");const st=isNum(v);
-        return `<div class="rs-r" data-rr="${esc(n)}" data-rk="${c.k}"><span class="rs-n">${c.ic} ${c.n}</span><input type="range" min="1" max="5" step="0.5" value="${st?v:3}" class="${st?"":"unset"}" ${on?"":"disabled"} aria-label="${esc(n)}: ${c.n}"><b class="rs-v">${st?f1(v):"—"}</b><button type="button" class="rs-x" ${on?"":"disabled"} aria-label="Не оценивать" title="Не оценивать">✕</button></div>`}).join("");
-      const oi=$(`input[data-ovr="${CSS.escape(n)}"]`,d),ov=parse(oi?oi.value:""),so=isNum(ov);
-      const rowOv=`<div class="rs-r rs-ov" data-rr="${esc(n)}" data-rk="ov"><span class="rs-n">⭐ Итог сразу</span><input type="range" min="1" max="5" step="0.5" value="${so?ov:3}" class="${so?"":"unset"}" disabled aria-label="${esc(n)}: итог сразу"><b class="rs-v">${so?f1(ov):"—"}</b><button type="button" class="rs-x" aria-label="Не оценивать" title="Сбросить" disabled>✕</button></div>`;
-      return `<div class="rs-p wc${DB.raters.indexOf(n)%4}${on?"":" off"}"><div class="rs-h"><b>${esc(n)}</b><span data-av2="${esc(n)}"></span></div>${rows}<div class="rs-sep"></div>${rowOv}</div>`}).join("");
-    slAv();
-  };
-  const slAv=()=>DB.raters.forEach(n=>{const ca=avg($$(`input[data-r="${CSS.escape(n)}"]`,d).map(i=>parse(i.value)));
-    const oi=$(`input[data-ovr="${CSS.escape(n)}"]`,d),ov=parse(oi?oi.value:""),a=ca!=null?ca:ov;
-    const el=$(`[data-av2="${CSS.escape(n)}"]`,d);if(el)el.innerHTML=scBadge(a);
-    const row=$(`.rs-ov[data-rr="${CSS.escape(n)}"]`,d);if(row){const hc=ca!=null,off=hc||!byOn(n),rg=$("input[type=range]",row);
-      rg.disabled=off;$(".rs-x",row).disabled=off;row.style.opacity=hc?".5":"";
-      if(hc){rg.classList.add("unset");$(".rs-v",row).textContent="авто"}else{rg.classList.toggle("unset",!isNum(ov));$(".rs-v",row).textContent=isNum(ov)?f1(ov):"—"}}});
-  const slSet=(row,val)=>{const n=row.dataset.rr,k=row.dataset.rk,inp=k==="ov"?$(`input[data-ovr="${CSS.escape(n)}"]`,d):$(`input[data-r="${CSS.escape(n)}"][data-k="${k}"]`,d);if(!inp)return;
-    inp.value=val;inp.dispatchEvent(new Event("input",{bubbles:true}));
-    const rg=$("input[type=range]",row),v=parse(val);rg.classList.toggle("unset",!isNum(v));$(".rs-v",row).textContent=isNum(v)?f1(v):"—";slAv()};
-  $("#rSl",d)?.addEventListener("input",e=>{const rg=e.target.closest("input[type=range]");if(!rg)return;slSet(rg.closest(".rs-r"),String(rg.value))});
-  $("#rSl",d)?.addEventListener("click",e=>{const x=e.target.closest(".rs-x");if(!x)return;const r=x.closest(".rs-r");slSet(r,r.dataset.rk==="ov"?"":"-")});
-  $("#rSl",d)?.addEventListener("pointerdown",e=>{const r=e.target.closest(".rs-r");if(r&&r.dataset.rk!=="ov")hintSet(r.dataset.rk,r.dataset.rr)});
   const rBody=$("#rBody",d);
-  const applyBy=()=>{if(!rBody.isConnected)return;DB.raters.forEach(n=>{const on=byOn(n);$$(`input[data-r="${CSS.escape(n)}"],input[data-ovr="${CSS.escape(n)}"]`,d).forEach(i=>{if(i.matches("[data-ovr]")){if(!on){i.disabled=true;i.value=""}}else{i.disabled=!on;if(!on)i.value=""}});const tr=$(`input[data-r="${CSS.escape(n)}"]`,d)?.closest("tr");if(tr){tr.style.opacity=on?"":".4";tr.title=on?"":n+" это не смотрел(а)"}});calc();buildSl()};
-  $$("[data-byr]",d).forEach(c=>c.addEventListener("change",applyBy));
+  const applyBy=()=>{if(!rBody.isConnected)return;DB.raters.forEach(n=>{const on=byOn(n);$$(`input[data-r="${CSS.escape(n)}"],input[data-ovr="${CSS.escape(n)}"]`,d).forEach(i=>{if(i.matches("[data-ovr]")){if(!on){i.disabled=true;i.value=""}}else{i.disabled=!on;if(!on)i.value=""}});const tr=$(`input[data-r="${CSS.escape(n)}"]`,d)?.closest("tr");if(tr){tr.style.opacity=on?"":".4";tr.title=on?"":n+" это не смотрел(а)"}});calc()};
+  /* сняли галочку и передумали: возвращаем то, что было в полях */
+  const memo={};$$("[data-byr]",d).forEach(c=>c.addEventListener("change",()=>{const n=c.dataset.byr,L=inpsOf(n);
+    if(!c.checked)memo[n]=[segK(),...L.map(i=>i.value)];else if(memo[n]&&memo[n][0]===segK())L.forEach((i,j)=>{i.value=memo[n][j+1]});
+    applyBy();touch()}));
   new MutationObserver(applyBy).observe($("#rBody",d),{childList:true});
-  fill();applyBy();
-  const finishMeta=()=>{if(!finish)return;delete it.progress;delete it.want;it.status="watched";it.order=+$("#rOrd",d).value||nextOrder();it.watchedAt=$("#rDate",d).value||null;if($("#rPast",d)?.checked)it.past=true;else delete it.past;if(!it.past)wlog(it,season!=null?"s":"f",season,null,it.watchedAt||todayStr())};
-  $("#rSave",d).onclick=()=>{
-    const res={};let any=false;const prev=getR(),now=new Date().toISOString(),logs=[];
-    const rv=r=>r?CATS.map(c=>r[c.k]??null).concat(r.ov??null).join("|"):"";
+  /* ---- сохраняем на ходу. Каждый раз считаем от оценки, которая была при открытии (init), поэтому повторные записи не плодят
+     ни историю, ни журнал. ses — всё, что изменили за это открытие окна: по нему работает «Отменить» ---- */
+  const S0=clone(it),ses={rows:new Map(),pend:new Map(),logs:[],any:false,meta:null,after:false,dirty:false,t:0};
+  const segK=()=>season==null?"w":season,rowOf=()=>season==null?null:(it.seasons||[]).find(s=>s.n===season)||null;
+  const rv=r=>r?CATS.map(c=>r[c.k]??null).concat(r.ov??null).join("|"):"";
+  const inpsOf=n=>[...$$(`input[data-r="${CSS.escape(n)}"]`,d),$(`input[data-ovr="${CSS.escape(n)}"]`,d)].filter(Boolean);
+  const stat=(t,un=ses.any)=>{$("#rSt span",d).textContent=t;$("#rUndo",d).hidden=!un};
+  const setRow=row=>{it.seasons=(it.seasons||[]).filter(s=>s.n!==season);if(row){it.seasons.push(row);it.seasons.sort((a,b)=>a.n-b.n)}};
+  const unlog=w=>{if(w&&w.added&&it.wl){const i=it.wl.findIndex(x=>x.d===w.d&&x.k===w.k&&(x.s??null)===(w.s??null)&&x.e==null);if(i>=0)it.wl.splice(i,1);if(!it.wl.length)delete it.wl}};
+  const log1=(k,s,dt)=>{const n=(it.wl||[]).length;wlog(it,k,s,null,dt);return{d:dt,k,s,added:(it.wl||[]).length>n}};
+  const btns=()=>{
+    const has=hasRatings(getR()),nx=$("#rNext",d),del=$("#rDel",d);
+    if(del)del.hidden=!has||!!hidN.size;
+    if(nx)nx.hidden=season==null||!(isArc(it)?arcOf(it,season+1):it.seasonsTotal&&season<it.seasonsTotal);
+    if(finish)$("#rSave",d).textContent=ses.meta?"Готово":"Просмотрено, без оценки";
+    if(season!=null){const o=$(`#rSn option[value="${season}"]`,d);if(o)o.textContent=o.textContent.replace(/ ✓$/,"")+(has?" ✓":"")}
+  };
+  const finishMeta=()=>{
+    if(!finish)return;const key=[$("#rDate",d).value,$("#rOrd",d).value,$("#rPast",d)?.checked].join("|");if(ses.meta&&ses.meta.key===key)return;
+    if(ses.meta)unlog(ses.meta.w);
+    delete it.progress;delete it.want;it.status="watched";it.order=+$("#rOrd",d).value||(ses.meta?it.order:nextOrder());it.watchedAt=$("#rDate",d).value||null;
+    if($("#rPast",d)?.checked)it.past=true;else delete it.past;
+    const s=ses.meta?ses.meta.s:season;ses.meta={key,s,w:it.past?null:log1(s!=null?"s":"f",s,String(it.watchedAt||todayStr()).slice(0,10))}};
+  const after=()=>{if(opt.onSaved&&!ses.after&&season===opt.season){ses.after=true;opt.onSaved()}};
+  /* оценку этого человека поменяли на другом устройстве, а здесь её не трогали: берём ту */
+  const take=n=>{blindScan();if(hidWho(it,season).includes(n))hidN.add(n);
+    const c=$(`[data-byr="${CSS.escape(n)}"]`,d);if(c&&getR()[n])c.checked=true;
+    const tr=$(`[data-av="${CSS.escape(n)}"]`,d).closest("tr");tr.outerHTML=rowH(n,DB.raters.indexOf(n),getR())};
+  const apply=()=>{
+    clearTimeout(ses.t);if(!ses.dirty)return;ses.dirty=false;
+    const R=getR(),ref=wrote||init,now=new Date().toISOString(),res={},mine=[],ext=[];let any=false;
     const rew=!finish&&!!$("#rRewC",d)?.checked&&!$("#rRew",d).hidden,rewD=$("#rRewD",d)?.value||todayStr();
-    DB.raters.forEach(n=>{
-      if(hidN.has(n)){if(prev[n])res[n]=prev[n];return}   /* скрытую оценку сохраняем как есть */
-      if(rv(prev[n])!==rv(init[n])){ /* пока окно было открыто, оценка пришла из облака или другой вкладки */
-        const touched=[...$$(`input[data-r="${CSS.escape(n)}"]`,d),$(`input[data-ovr="${CSS.escape(n)}"]`,d)].filter(Boolean);
-        const was=init[n],same=touched.every(i=>{const v=parse(i.value),k=i.dataset.k;return (v??null)===((k?was?.[k]:(was&&!hasAny(was)?was.ov:null))??null)});
-        if(same){if(prev[n]){res[n]=prev[n];any=true;const c=$(`[data-byr="${CSS.escape(n)}"]`,d);if(c)c.checked=true}return}
-      }
-      if(!byOn(n))return;const o={};let h=false;CATS.forEach(c=>{const inp=$(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d);const v=parse(inp.value);o[c.k]=v;if(isNum(v))h=true});
+    for(const n of DB.raters){
+      if(hidN.has(n)){if(R[n])res[n]=R[n];continue}   /* скрытую оценку оставляем как есть */
+      if(rv(R[n])!==rv(ref[n])){const was=ref[n];
+        if(inpsOf(n).every(i=>{const k=i.dataset.k;return(parse(i.value)??null)===((k?was?.[k]:(was&&!hasAny(was)?was.ov:null))??null)})){if(R[n]){res[n]=R[n];any=true}ext.push(n);continue}}
+      if(!byOn(n))continue;
+      const o={},p=init[n],w=wrote&&wrote[n];let h=false;
+      CATS.forEach(c=>{const v=parse($(`input[data-r="${CSS.escape(n)}"][data-k="${c.k}"]`,d).value);o[c.k]=v;if(isNum(v))h=true});
       if(!h){const ov=parse($(`input[data-ovr="${CSS.escape(n)}"]`,d)?.value);if(isNum(ov)){o.ov=ov;h=true}}
-      if(h){
-      const p=prev[n],same=p&&CATS.every(c=>(p[c.k]??null)===(o[c.k]??null))&&(p.ov??null)===(o.ov??null);
-      if(same){if(p.at)o.at=p.at;if(p.first)o.first=p.first}   /* чужую нетронутую оценку не помечаем новой */
-      else{o.at=now;const fst=p&&p.first?p.first:p&&p.at?p.at:(p&&hasAnyR(p)?null:now);if(fst)o.first=fst;logs.push({t:now,id:it.id,s:season,r:n,v:Math.round(personScore(o)*100)/100,edit:!!(p&&hasAnyR(p))})}
+      if(!h)continue;any=true;
+      if(p&&rv(p)===rv(o)){res[n]=clone(p);continue}   /* нетронутую оценку не помечаем новой */
+      o.at=w&&w.at&&rv(w)===rv(o)?w.at:now;const fst=p&&p.first?p.first:p&&p.at?p.at:(p&&hasAnyR(p)?null:o.at);if(fst)o.first=fst;
       if(p&&p.h)o.h=p.h;if(p&&p.d)o.d=p.d;
-      if(rew&&p&&hasAnyR(p)&&!same){const old={id:uid("h"),d:p.d||p.at||(season==null?it.watchedAt:null)||null};CATS.forEach(c=>{if(isNum(p[c.k]))old[c.k]=p[c.k]});if(isNum(p.ov))old.ov=p.ov;o.h=[...(p.h||[]),old].slice(-20);o.d=rewD}
-      res[n]=o;any=true}});
-    if(!any&&!finish){toast("Введите хотя бы одну оценку");return}
-    DB.log.push(...logs);
-    if(season==null){it.ratings=res;delete it.sm}
-    else{it.seasons=it.seasons||[];let s=it.seasons.find(s=>s.n===season);if(!s){s={n:season,ratings:{},order:it.seasons.length+1,watchedAt:finish?($("#rDate",d)?.value||null):todayStr()};it.seasons.push(s);it.seasons.sort((a,b)=>a.n-b.n);wlog(it,"s",season,null,s.watchedAt||todayStr())}
-      if(any||Object.keys(res).length)s.ratings=res;else it.seasons=it.seasons.filter(x=>x!==s);
-      if(it.seasonsTotal&&season>it.seasonsTotal)it.seasonsTotal=season}
-    finishMeta();
-    if(rew)wlog(it,"r",season,null,rewD);
-    $$("[data-rnote]",d).forEach(x=>setNote(it,x.dataset.rnote,x.value));
-    {const on=DB.raters.filter(byOn);if(on.length&&on.length<DB.raters.length)it.by=on;else delete it.by}
-    if(opt.onSaved)opt.onSaved();
-    closeDlg();commit();toast(finish?"Отмечено как просмотренное":rew?"Повторный просмотр сохранён":hidN.size?"Оценка сохранена — теперь видно и вторую":"Оценка сохранена");foxRated(it,res,finish);
+      if(rew&&p&&hasAnyR(p)){const old={id:"h"+h53(it.id+"|"+segK()+"|"+(p.at||"")),d:p.d||p.at||(season==null?it.watchedAt:null)||null};CATS.forEach(c=>{if(isNum(p[c.k]))old[c.k]=p[c.k]});if(isNum(p.ov))old.ov=p.ov;o.h=[...(p.h||[]),old].slice(-20);o.d=rewD}
+      res[n]=o;mine.push(n)}
+    let msg="Сохранено",ch=DB.raters.some(n=>sj(res[n])!==sj(R[n]));
+    $$("[data-rnote]",d).forEach(x=>{if(setNote(it,x.dataset.rnote,x.value))ch=true});
+    const lk=n=>segK()+"|"+n;DB.raters.forEach(n=>ses.pend.delete(lk(n)));
+    if(ses.rw){unlog(ses.rw);ses.rw=null}
+    if(any){
+      const on=DB.raters.filter(byOn),by=on.length&&on.length<DB.raters.length?on:undefined;if(sj(by)!==sj(it.by)){ch=true;if(by)it.by=by;else delete it.by}
+      cleared=false;
+      if(season==null){it.ratings=res;if(mine.length)delete it.sm}
+      else{
+        let s=rowOf();if(!s){s={n:season,ratings:{},order:(it.seasons||[]).length+1,watchedAt:finish?($("#rDate",d)?.value||null):todayStr()};setRow(s);ses.sw=log1("s",season,s.watchedAt||todayStr());ch=true}
+        s.ratings=res;if(it.seasonsTotal&&season>it.seasonsTotal)it.seasonsTotal=season}
+      if(finish&&(!ses.meta||ses.meta.key!==[$("#rDate",d).value,$("#rOrd",d).value,$("#rPast",d)?.checked].join("|")))ch=true;
+      finishMeta();
+      if(rew){ses.rw=log1("r",season,rewD);if(ses.rw.added)ch=true}
+      for(const n of mine)ses.pend.set(lk(n),{t:now,id:it.id,s:season,r:n,v:Math.round(rawScore(res[n])*100)/100,edit:!!(init[n]&&hasAnyR(init[n]))});
+      if(hidN.size&&mine.includes(propMe()))msg="Сохранено. Вторая оценка откроется, когда закроете это окно";
+      if(mine.length)after();
+    }else if(cleared){
+      if(season==null)it.ratings={};else if(epSums(it)[season]){const s=rowOf();if(s)s.ratings={}}else setRow(null);
+      if(ses.sw&&!row0){unlog(ses.sw);ses.sw=null}
+      msg="Оценка очищена";ch=true;
+    }else if(wrote||hasRatings(init)){   /* всё стёрли: возвращаем как было до этого окна */
+      if(season==null)it.ratings=clone(init);else setRow(clone(row0));
+      if(ses.sw&&!row0){unlog(ses.sw);ses.sw=null}
+      if(wrote)ch=true;else ch=false;if(hasRatings(init)){msg="Поля пустые, осталась прежняя оценка";stat(msg)}else msg="Оценка убрана";
+    }
+    wrote=clone(getR());ext.forEach(take);
+    if(ch){ses.any=true;save();stat(msg)}
+    btns();
   };
+  const touch=()=>{ses.dirty=true;clearTimeout(ses.t);ses.t=setTimeout(apply,300)};
+  const stash=()=>{ses.logs.push(...ses.pend.values());ses.pend.clear()};
+  const flush=()=>{apply();stash();if(ses.logs.length){DB.log.push(...ses.logs);ses.logs=[];save()}};
+  const go=n=>{apply();stash();ses.sw=ses.rw=null;season=n;blindScan();fill();$("#rRewC",d)&&($("#rRewC",d).checked=false);stat("Оценки сохраняются сразу")};
+  DLGE.flush=flush;
+  DLGE.end=()=>{flush();if(!ses.any){if(ses.undone)render();return}render();toast(ses.meta?"Отмечено как просмотренное":"Оценка сохранена");foxRated(it,getR(),finish)};
+  fill();applyBy();
+  $("#rBody",d).addEventListener("input",touch);
+  $$("[data-rnote]",d).forEach(x=>x.addEventListener("input",touch));
+  ["#rRewC","#rRewD"].forEach(q=>$(q,d)?.addEventListener("change",touch));
+  ["#rDate","#rOrd","#rPast"].forEach(q=>$(q,d)?.addEventListener("change",()=>{if(ses.meta)touch()}));
+  $("#rSave",d).onclick=()=>{
+    apply();
+    if(finish&&!ses.meta){finishMeta();ses.any=true;save()}
+    else if(opt.onSaved&&!ses.after&&hasRatings(getR())){after();if(ses.after){ses.any=true;save()}}
+    closeDlg()};
+  $("#rNext",d)&&($("#rNext",d).onclick=()=>{const n=season+1;$("#rSn",d).value=n;go(n);d.scrollTop=0});
   /* своей оценки у сезона нет — действует среднее по сериям, но сезон считается оценённым */
-  if($("#rAvg",d))$("#rAvg",d).onclick=()=>{
-    it.seasons=it.seasons||[];if(!it.seasons.some(s=>s.n===season)){it.seasons.push({n:season,ratings:{},order:it.seasons.length+1,watchedAt:todayStr()});it.seasons.sort((a,b)=>a.n-b.n);wlog(it,"s",season,null,todayStr())}
-    finishMeta();if(opt.onSaved)opt.onSaved();closeDlg();commit();toast("Взяли среднее по сериям");
-  };
-  $("#rSkip",d)&&($("#rSkip",d).onclick=()=>{finishMeta();closeDlg();commit();toast("Отмечено как просмотренное")});
-  $("#rDel",d)&&($("#rDel",d).onclick=()=>{if(!confirm("Очистить эту оценку?"))return;removeRating(it,season,"Оценка очищена")});
-  setTimeout(()=>{const a=document.activeElement;if(!a||a===d||!d.contains(a)||!a.matches("input,textarea,select"))$("input[data-k]",d)?.focus()},60);
+  $("#rAvg",d)&&($("#rAvg",d).onclick=()=>{
+    apply();if(!rowOf()){setRow({n:season,ratings:{},order:(it.seasons||[]).length+1,watchedAt:todayStr()});ses.sw=log1("s",season,todayStr())}
+    finishMeta();after();ses.any=true;save();fill();stat("Взяли среднее по сериям")});
+  $("#rDel",d)&&($("#rDel",d).onclick=()=>{DB.raters.forEach(n=>inpsOf(n).forEach(i=>{i.value=""}));calc();cleared=true;ses.dirty=true;apply()});
+  $("#rUndo",d).onclick=()=>{
+    clearTimeout(ses.t);ses.dirty=false;
+    for(const[k,b]of ses.rows){if(k==="w")it.ratings=clone(b);else{it.seasons=(it.seasons||[]).filter(s=>s.n!==k);if(b)it.seasons.push(clone(b));it.seasons.sort((a,z)=>a.n-z.n)}}
+    for(const f of["status","progress","progressAt","order","watchedAt","past","want","by","seasonsTotal","wl","sm","notes"])if(f in S0)it[f]=clone(S0[f]);else delete it[f];
+    Object.assign(ses,{meta:null,after:false,sw:null,rw:null,logs:[],any:false});ses.pend.clear();ses.rows.clear();
+    $$("[data-byr]",d).forEach(c=>{c.checked=watchedByHas(it,c.dataset.byr)});$$("[data-rnote]",d).forEach(x=>{x.value=(noteOf(it,x.dataset.rnote)||{}).t||""});
+    if($("#rRewC",d))$("#rRewC",d).checked=false;
+    save();blindScan();fill();stat("Изменения отменены");ses.undone=true};
+  if(!wPhone.matches)setTimeout(()=>{const a=document.activeElement;if(!a||a===d||!d.contains(a)||!a.matches("input,textarea,select"))$("input[data-k]",d)?.focus()},60);
 }
 
 /* catalog entry edit/link */
