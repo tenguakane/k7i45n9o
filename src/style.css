@@ -800,6 +800,9 @@ table.t td.c .sc,.ctbl td .sc,.rtbl td.av .sc{margin:0 auto}
 .ppi:hover{border-color:var(--ui)}
 .ppi img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
 .ppi span{font-size:12px;padding:2px 8px 6px;color:var(--tx3)}
+.ppi>.ph{width:100%;aspect-ratio:2/3;position:relative}.ppi span small{display:block;font-size:12px}
+.ppi.gen img,.ppi.gen>.ph{opacity:.45}.ppi.gen:hover img{opacity:.8}
+.spm-p{margin:0 0 12px;max-width:70ch}.spm-b{gap:8px;flex-wrap:wrap;margin-bottom:14px}.spm-a{margin:16px 0 0}.spm-m{margin:0 0 12px;color:var(--ok)}
 .ico-quiz{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%223%22 width=%2218%22 height=%2218%22 rx=%224%22/%3E%3Ccircle cx=%228.5%22 cy=%228.5%22 r=%221%22/%3E%3Ccircle cx=%2215.5%22 cy=%228.5%22 r=%221%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221%22/%3E%3Ccircle cx=%228.5%22 cy=%2215.5%22 r=%221%22/%3E%3Ccircle cx=%2215.5%22 cy=%2215.5%22 r=%221%22/%3E%3C/svg%3E")}
 /* ===== викторина ===== */
 .c0{--qc:var(--ui)}.c1{--qc:var(--ui2)}.c2{--qc:#d4a320}
@@ -1828,7 +1831,6 @@ select.inp option,select.inp optgroup,select option{background-color:var(--bg2);
 .now-ch h3{margin:2px 10px 6px;font-size:14px}
 .now-lg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 12px 2px;font-size:12px;color:var(--tx2)}
 .now-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:baseline}
-.now-wk{fill:var(--tx);opacity:.05}
 .now-l{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .now-r{display:grid;grid-template-columns:24px 38px minmax(0,1.7fr) repeat(3,minmax(0,1fr)) 118px;gap:6px 12px;align-items:center;padding:9px 12px;border:1px solid var(--line)}
 .now-r .mini{width:38px;height:54px}
@@ -2611,6 +2613,7 @@ button.wnt:hover{background:color-mix(in srgb,var(--tx) 12%,transparent);color:v
   .catbar:has(.chk)+*:has(.grid-sizer),.catbar:has(.chk)+.grid-sizer{margin:-40px 0 8px auto;height:40px;width:140px;position:relative}
   .awmore summary{min-height:40px;padding:10px 0}
   .cmsw{width:100%}.cmsw .seg{flex:1 1 auto}.cmsw .seg button{flex:1;min-height:40px}
+  .cmsw:has([data-ui="cGroup"]) .seg{flex:1 1 calc(50% - 4px)}.cmsw .seg button{padding-inline:6px;white-space:nowrap}.cmsw:has([data-ui="cGroup"]) [data-ui="cOrder"]{order:3;flex-basis:100%}
   .cmgrid{padding:12px;gap:16px 10px}.cmc .cced{display:none}
   .cc [data-csimk]{display:none}
   /* люди: один ряд вместо трёх */
@@ -2688,6 +2691,28 @@ button.wnt:hover{background:color-mix(in srgb,var(--tx) 12%,transparent);color:v
 .smat tr.avg .cell,.smat.svt td.av .cell{box-shadow:none}
 .smat.svt td.av,.smat.svt thead th:last-child{padding-left:10px}
 @media (max-width:820px){.smat.svt td:not(.l):not(.n){width:48px}.smat .cell{min-width:44px;height:40px}.smat.svt thead th{padding:0 2px 8px}.smat.svt td.av,.smat.svt thead th:last-child{padding-left:4px}}
+/* ---------- график «Весь прокат по дням» ---------- */
+:root{--nm1:#f1f2f6;--nm2:#aeb3c2;--nm3:#3d8bdb;--nm4:#46a866;--nm0:#585962}
+:root[data-theme="light"]{--nm1:#2b2633;--nm2:#857f93;--nm3:#1a63b8;--nm4:#2c9350;--nm0:#c8c3d2}
+.now-ch.nm{border:0;border-radius:10px;background:var(--card);padding:20px 22px 14px;margin-top:16px}
+.nm-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px}
+.now-ch.nm h3{margin:0;font-family:var(--dfont);font-size:26px;line-height:1.05}
+.nm-h p{margin:0;font-size:15px;color:var(--tx2)}
+.nm .now-lg{padding:10px 0 6px;gap:6px 18px;font-size:14px}
+.nm .now-lg i{width:11px;height:11px;border-radius:3px;vertical-align:-1px}
+.nm-s1{fill:var(--nm1);background:var(--nm1)}.nm-s2{fill:var(--nm2);background:var(--nm2)}.nm-s3{fill:var(--nm3);background:var(--nm3)}.nm-s4{fill:var(--nm4);background:var(--nm4)}.nm-s0{fill:var(--nm0);background:var(--nm0)}
+.nm-gl{stroke:color-mix(in srgb,var(--tx) 17%,transparent);stroke-width:1;shape-rendering:crispEdges}
+.nm-yt{fill:var(--tx2);font-size:14px;text-anchor:end;dominant-baseline:middle}
+.nm-xt{fill:var(--tx3);font-size:14px;text-anchor:middle}
+.nm-c.we .nm-xt{fill:var(--tx2)}
+.nm-xt.wd{font-size:12px}
+.nm-v,.nm-xt{pointer-events:none}
+.nm-v{fill:var(--tx);font-family:var(--dfont);font-size:20px;opacity:0;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.nm-c.on .nm-v,.nm-c:hover .nm-v{opacity:1}
+.nm-c.on .nm-xt,.nm-c:hover .nm-xt{fill:var(--tx)}
+.nm svg:hover .nm-c.on:not(:hover) .nm-v{opacity:0}
+.nm svg:hover .nm-c.on:not(:hover) .nm-xt{fill:var(--tx3)}
+@media (max-width:820px){.now-ch.nm{padding:16px 14px 10px}}
 /* ---------- трофеи ---------- */
 .tro{--ta:#ffe08a;--tb:#e0a92e;--tc:#93660f;flex:none;width:42px;height:56px}
 .tro .a{fill:var(--ta)}.tro .b{fill:var(--tb)}.tro .c{fill:var(--tc)}
@@ -2724,6 +2749,7 @@ button.wnt:hover{background:color-mix(in srgb,var(--tx) 12%,transparent);color:v
 @media (max-width:820px){.troz{grid-template-columns:repeat(2,minmax(0,1fr))}.troc{padding:10px;gap:9px}.troc .tro{width:33px;height:44px}.troc b{font-size:15px;line-height:1.2}#actAw{clear:both}}
 /* ---------- кинокомиксы сеткой ---------- */
 .cmsw{gap:8px;flex-wrap:wrap}
+.cmall{justify-content:flex-end;gap:8px;margin:0 0 10px}
 .cmgrid{padding:16px;gap:20px 14px}
 .cmc .cpi,.cmc .cpi img,.cmc .cpi .ph{position:absolute;inset:0;display:block;width:100%;height:100%}
 .cmc .cpi .ph{display:grid;place-items:center}.cmc .cpi .ini{font-size:34px}
