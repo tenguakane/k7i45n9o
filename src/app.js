@@ -3052,11 +3052,24 @@ function picsOff(i){if(typeof i.poster==="string"&&i.poster.startsWith("data:"))
   if(i.sp){for(const k in i.sp)if(String(i.sp[k]).startsWith("data:"))delete i.sp[k];if(!Object.keys(i.sp).length)delete i.sp}}
 function picsBack(i,cur){if(!cur)return;if(!i.poster&&cur.poster)i.poster=cur.poster;
   for(const k in cur.sp||{})if(!(i.sp&&i.sp[k])&&String(cur.sp[k]).startsWith("data:"))i.sp={...i.sp,[k]:cur.sp[k]}}
+/* сначала русские, потом без текста, потом английские */
+const sortPosters=a=>{const r=l=>l==="ru"?0:!l?1:l==="en"?2:3;return(a||[]).slice().sort((a,b)=>r(a.iso_639_1)-r(b.iso_639_1)||(b.vote_average||0)-(a.vote_average||0))};
 /* готовые постеры сезонов: TMDB по номеру; если TMDB склеил сезоны аниме — обложки частей из AniList */
-async function segAuto(it){
-  const ref=castRef(it),N=segCnt(it),out={src:"tmdb",m:{}};if(!N||isArc(it)||!ref||ref.type!=="tv")return out;
+async function segAuto(it,pools){
+  const ref=castRef(it),N=segCnt(it),out={src:"tmdb",m:{},tn:{}};if(!N||!ref||ref.type!=="tv")return out;
   const ck="sgp:"+ref.id;let c=await cacheGet(ck,3*864e5);
   if(!c){const d=await tmdbGet("/tv/"+ref.id,{language:"ru-RU"});c={S:(d.seasons||[]).filter(s=>s.season_number>0).map(s=>[s.season_number,s.poster_path||""])};cachePut(ck,c)}
+  if(isArc(it)){
+    /* арка → сезон TMDB, в который попадает её середина. Если в сезон входит несколько арок, раздаём им разные постеры этого сезона */
+    const post=new Map(c.S),by=new Map();let k=0;
+    const R=(await tvAirGet(ref)).S.slice().sort((a,b)=>a.n-b.n).map(s=>({n:s.n,f:k+1,t:k+=s.c}));
+    for(const a of it.arcs){const e=a.to?Math.floor((a.from+a.to)/2):a.from,r=R.find(r=>e>=r.f&&e<=r.t);if(!r)continue;out.tn[a.n]=r.n;(by.get(r.n)||by.set(r.n,[]).get(r.n)).push(a.n)}
+    const Q=[...by],work=async()=>{for(let q;(q=Q.shift());){const[n,A]=q;let P=[post.get(n)].filter(Boolean);
+      if(pools&&(A.length>1||!P.length))P=[...new Set([...P,...sortPosters((await tmdbGet(`/tv/${ref.id}/season/${n}/images`,{include_image_language:"ru,en,null"}).catch(()=>({}))).posters).map(p=>p.file_path)])];
+      if(P.length)A.forEach((a,i)=>{out.m[a]=tmdbImg(P[i%P.length])})}};
+    await Promise.all([work(),work(),work()]);
+    return out;
+  }
   if(it.type==="Аниме"&&c.S.length<N){
     try{
       const G=await alGroups(it,await tvAirGet(ref)),ids=G.map(g=>g.p&&g.p[0]&&g.p[0].mal||0);
@@ -3069,28 +3082,31 @@ async function segAuto(it){
     }catch(e){logErr("AniList: обложки сезонов",e,1)}
     return out;   /* номера не совпадают: чужой постер хуже общего */
   }
-  for(const[n,p]of c.S)if(p&&n<=N)out.m[n]=tmdbImg(p);
+  for(const[n,p]of c.S)if(p&&n<=N){out.m[n]=tmdbImg(p);out.tn[n]=n}
   return out;
 }
 /* заполняем только пустые: выбранное руками не трогаем */
-async function segFill(it){const a=await segAuto(it),cur=itemById(it.id);let k=0;if(cur)for(const n in a.m)if(!segPoster(cur,+n)){setSegPoster(cur,+n,a.m[n]);k++}return k}
+async function segFill(it){const a=await segAuto(it,true),cur=itemById(it.id);let k=0;if(cur)for(const n in a.m)if(!segPoster(cur,+n)){setSegPoster(cur,+n,a.m[n]);k++}return k}
 const SEGP={busy:false};
 function segManager(id,msg){
-  const it=itemById(id);if(!it)return;const N=segCnt(it),arc=isArc(it),L=Array.from({length:N},(_,i)=>i+1),own=L.filter(n=>segPoster(it,n)).length,can=!arc&&apiKey("tmdb")&&castRef(it);
+  const it=itemById(id);if(!it)return;const N=segCnt(it),arc=isArc(it),L=Array.from({length:N},(_,i)=>i+1),own=L.filter(n=>segPoster(it,n)).length,ref=castRef(it),key=!!apiKey("tmdb"),can=key&&ref&&ref.type==="tv",
+    why=own>=N||can?"":!key?`Чтобы подставлять постеры автоматически, нужен ключ TMDB в этом браузере. <button type="button" class="lnk2" data-spm="key">Добавить ключ</button>`:`Чтобы подставлять постеры автоматически, свяжите запись с сериалом в TMDB: в окне правки нажмите «найти данные». <button type="button" class="lnk2" data-spm="edit">Открыть правку</button>`;
   const d=showDlg(`<div class="dh"><h2>Постеры ${arc?"арок":"сезонов"}</h2><button class="btn icon ghost" data-close aria-label="Закрыть">✕</button></div>
     <div class="db"><p class="muted spm-p">«${esc(it.title)}». Нажмите на ${arc?"арку":"сезон"}, чтобы выбрать постер. Где своего нет, стоит общий.</p>
-    ${msg?`<p class="spm-m" role="status">${esc(msg)}</p>`:""}${can||own?`<div class="row spm-b">${can&&own<N?`<button type="button" class="btn pri" data-spm="fill">Подставить ${own?"недостающие":"все"} автоматически</button>`:""}${own?`<button type="button" class="btn" data-spm="clear">Вернуть всем общий</button>`:""}</div>`:""}
+    ${msg?`<p class="spm-m" role="status">${esc(msg)}</p>`:""}${why?`<p class="muted spm-p">${why}</p>`:""}${can||own?`<div class="row spm-b">${can&&own<N?`<button type="button" class="btn pri" data-spm="fill">Подставить ${own?"недостающие":"все"} автоматически</button>`:""}${own?`<button type="button" class="btn" data-spm="clear">Вернуть всем общий</button>`:""}</div>`:""}
     <div class="ppgrid">${L.map(n=>`<button type="button" class="ppi${segPoster(it,n)?"":" gen"}" data-spm="pick" data-n="${n}">${posterHTML(segIt(it,n),false)}<span>${esc(arc?`${n}. ${segName(it,n)}`:spName(it,n))}${segPoster(it,n)?"":"<small>общий</small>"}</span></button>`).join("")}</div>
-    ${can?`<p class="dim spm-a" id="spmAll"><button type="button" class="lnk2" data-spm="all">Подставить сезонам всех сериалов</button></p>`:""}</div>`,"dlg2");
+    ${can?`<p class="dim spm-a" id="spmAll"><button type="button" class="lnk2" data-spm="all">Подставить сезонам и аркам всех сериалов</button></p>`:""}</div>`,"dlg2");
   const det=document.getElementById("dlg"),back=m=>{commit();segManager(id,m);if(det.open&&det.dataset.pid===id)detPosterPaint(id)};
   d.onclick=async e=>{
     const b=e.target.closest("[data-spm]");if(!b)return;const v=b.dataset.spm;
+    if(v==="key"){RET.at=null;closeDlg("dlg2");closeDlg();UI.dataSub="keys";saveUI();if(UI.tab==="data")render(true);else{dataKeep=true;location.hash="data"}return}
+    if(v==="edit"){closeDlg("dlg2");openEdit(id);return}
     if(v==="pick"){segPick(id,+b.dataset.n,()=>back(),()=>segManager(id));return}
     if(v==="clear"){if(confirm(`Вернуть всем ${arc?"аркам":"сезонам"} общий постер?`)){delete itemById(id).sp;back("У всех снова общий постер.")}return}
     if(SEGP.busy)return;SEGP.busy=true;b.disabled=true;let say="";
     try{
       if(v==="fill"){b.textContent="Ищу постеры…";const n=await segFill(it);if(n)commit();
-        say=n?`Подставлено: ${n} ${plural(n,"постер","постера","постеров")}.`:"Отдельных постеров для сезонов не нашлось, выберите вручную."}
+        say=n?`Подставлено: ${n} ${plural(n,"постер","постера","постеров")}.`:`Отдельных постеров для ${arc?"арок":"сезонов"} в TMDB не нашлось, выберите вручную.`}
       else say=await segFillAll(b);
     }catch(x){say=x.message==="Failed to fetch"?"Нет связи с TMDB, попробуйте ещё раз.":"Не получилось: "+x.message}
     finally{SEGP.busy=false}
@@ -3098,7 +3114,7 @@ function segManager(id,msg){
   };
 }
 async function segFillAll(b){
-  const L=DB.items.filter(i=>segCnt(i)>1&&!isArc(i)&&castRef(i)&&castRef(i).type==="tv").map(i=>i.id);
+  const L=DB.items.filter(i=>segCnt(i)>1&&castRef(i)&&castRef(i).type==="tv").map(i=>i.id);
   if(!confirm(`Подставить постеры сезонов всем сериалам (${L.length})?\n\nПостеры, которые вы уже выбрали сезонам, не изменятся.`))return "";
   const was=new Map(L.map(i=>[i,itemById(i).sp]));let n=0,s=0,k=0,bad=0;const Q=L.slice();
   const work=async()=>{for(let i;bad<4&&(i=Q.shift());){try{const c=itemById(i),q=c?await segFill(c):0;if(q){n+=q;s++}}catch(e){bad++;if(/ключ/.test(e.message))bad=9}k++;b.textContent=`Ищу постеры: ${k} из ${L.length}`}};
@@ -3127,19 +3143,18 @@ function openPosterPicker(ref,title,year,onPick,sg){
     <div class="db">${sg?`<div class="row spm-b"><div class="seg" id="ppSrc"><button type="button" data-v="s" class="on">${isArc(sIt)?"Арка":"Сезон"}</button><button type="button" data-v="t">Весь сериал</button></div><button type="button" class="btn" id="ppFile">Своя картинка</button>${segPoster(sIt,sN)?`<button type="button" class="btn" id="ppOff">Вернуть общий</button>`:""}<input type="file" id="ppF" accept="image/*" hidden>${sg.back?`<button type="button" class="btn ghost" id="ppBack">← Все ${isArc(sIt)?"арки":"сезоны"}</button>`:""}</div>`:""}<div class="row" style="margin-bottom:12px"><input class="inp" id="ppQ" value="${esc(title||"")}" placeholder="Название для поиска" style="flex:1;min-width:180px" autocomplete="off"><button class="btn" id="ppGo">🔎 Найти</button></div><div id="ppBody"></div></div>`,"dlg2");
   const body=()=>d.querySelector("#ppBody");let turn=0;const say=(h,t)=>{if((t==null||t===turn)&&body())body().innerHTML=h};
   const NOKEY=`<p class="muted">Чтобы выбрать постер из TMDB, подключите ключ во вкладке «Данные». Свою картинку можно загрузить и без него.</p>`;
-  const rank=l=>l==="ru"?0:!l?1:l==="en"?2:3,sortP=a=>(a||[]).slice().sort((a,b)=>rank(a.iso_639_1)-rank(b.iso_639_1)||(b.vote_average||0)-(a.vote_average||0));
   const cell=(u,sm,lb,tt)=>`<button type="button" class="ppi" data-pp="${esc(u)}" title="${esc(tt||"")}"><img loading="lazy" src="${esc(sm)}" alt=""><span>${esc(lb)}</span></button>`;
   /* постеры именно этого сезона; если их нет — говорим об этом и показываем общие */
   const loadSeg=async()=>{
     const T=++turn;if(!apiKey("tmdb")){say(NOKEY);return}
     say(`<p class="muted">⏳ Загружаю постеры…</p>`);
     try{
-      const a=await segAuto(sIt).catch(()=>({src:"tmdb",m:{}})),u=a.m[sN];let ps=[];
-      if(a.src==="tmdb"&&u&&ref)ps=sortP((await tmdbGet(`/tv/${ref.id}/season/${sN}/images`,{include_image_language:"ru,en,null"}).catch(()=>({}))).posters);
+      const a=await segAuto(sIt).catch(()=>({src:"tmdb",m:{},tn:{}})),u=a.m[sN];let ps=[];
+      if(a.src==="tmdb"&&a.tn[sN]&&ref)ps=sortPosters((await tmdbGet(`/tv/${ref.id}/season/${a.tn[sN]}/images`,{include_image_language:"ru,en,null"}).catch(()=>({}))).posters);
       const f=u&&u.split("/").pop(),L=ps.map(p=>cell(tmdbImg(p.file_path),tmdbImg(p.file_path,"w342"),p.iso_639_1?p.iso_639_1.toUpperCase():"без текста",p.width+"×"+p.height));
       if(u&&!ps.some(p=>p.file_path==="/"+f))L.unshift(cell(u,u,a.src==="al"?"AniList":"TMDB"));
       if(T!==turn)return;
-      if(L.length)say(`<div class="ppgrid">${L.join("")}</div>`,T);
+      if(L.length)say(`${isArc(sIt)?`<p class="muted" style="margin:0 0 10px">Постеры ${a.tn[sN]} сезона TMDB, в который входит эта арка.</p>`:""}<div class="ppgrid">${L.join("")}</div>`,T);
       else await loadImages(ref&&ref.type,ref&&ref.id,"",`Отдельных постеров у ${isArc(sIt)?"арки":"этого сезона"} нет. Ниже постеры всего сериала.`);
     }catch(e){say(`<p class="rnote">⚠ ${esc(e.message==="Failed to fetch"?"нет связи с TMDB":e.message)}</p>`,T)}
   };
@@ -3149,7 +3164,7 @@ function openPosterPicker(ref,title,year,onPick,sg){
     say(`<p class="muted">⏳ Загружаю постеры…</p>`);
     try{
       const r=await tmdbGet(`/${t}/${id}/images`,{include_image_language:"ru,en,null"});
-      const ps=sortP(r.posters);if(T!==turn)return;
+      const ps=sortPosters(r.posters);if(T!==turn)return;
       say((note?`<p class="muted" style="margin:0 0 10px">${esc(note)}</p>`:"")+(ps.length?`${name?`<p class="muted" style="margin:0 0 10px">${esc(name)} · постеров: ${ps.length}. Нажмите на понравившийся.</p>`:""}<div class="ppgrid">${ps.map(p=>cell(tmdbImg(p.file_path,"w500"),tmdbImg(p.file_path,"w342"),p.iso_639_1?p.iso_639_1.toUpperCase():"без текста",p.width+"×"+p.height)).join("")}</div>`:`<div class="empty">У этой записи в TMDB нет постеров.</div>`),T);
     }catch(e){say(`<p class="rnote">⚠ ${esc(e.message==="Failed to fetch"?"нет связи с TMDB":e.message)}</p>`,T)}
   };
