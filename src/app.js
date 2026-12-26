@@ -162,7 +162,7 @@ function removeItem(it,msg){
 /* очистка оценки: возвращаем только то, что за это время не поставили заново */
 function removeRating(it,season,msg){
   const id=it.id,old=season==null?clone(it.ratings||{}):clone(it.seasons.find(s=>s.n===season)||null);
-  if(season==null)it.ratings={};else it.seasons=it.seasons.filter(s=>s.n!==season);
+  if(season==null)it.ratings={};else if(epSums(it)[season]){const s=it.seasons.find(s=>s.n===season);if(s)s.ratings={}}else it.seasons=it.seasons.filter(s=>s.n!==season);
   closeDlg();commit();
   toastUndo(msg,()=>{const x=DB.items.find(i=>i.id===id);if(!x||!old)return;
     if(season==null){x.ratings=Object.assign({},old,x.ratings);return}
@@ -547,6 +547,8 @@ function normalize(db){
     return i});
   for(const i of db.items){
     if(i.notes!==undefined){const o={};if(isObj(i.notes))for(const n in i.notes){const x=i.notes[n];if(x&&typeof x.t==="string"&&x.t.trim())o[n]={t:x.t.slice(0,2000),at:typeof x.at==="string"?x.at:null}}if(Object.keys(o).length)i.notes=o;else delete i.notes}
+    if(i.er!==undefined){const o={};if(isObj(i.er))for(const n in i.er){if(!isObj(i.er[n]))continue;const q={};for(const k in i.er[n])if(/^(a\d+|\d+:\d+)$/.test(k)&&isNum(i.er[n][k])&&i.er[n][k]>=0&&i.er[n][k]<=5)q[k]=i.er[n][k];if(Object.keys(q).length)o[n]=q}if(Object.keys(o).length)i.er=o;else delete i.er}
+    if(i.sm!==undefined&&i.sm!=="avg")delete i.sm;
     if(i.want!==undefined&&(!isObj(i.want)||!Object.keys(i.want).length))delete i.want}
   db.catalog=db.catalog||[];
   { /* id попадают в разметку: из чужого файла туда мог бы попасть код */
@@ -574,7 +576,8 @@ const vis=r=>r&&HID.has(r)?undefined:r;
 function blindScan(){
   HID=new WeakSet();if(!DB||!blindOn())return;const me=propMe();
   for(const it of DB.items){if(REVEAL.has(it.id)||!watchedByHas(it,me))continue;
-    for(const rs of[it.ratings,...(it.seasons||[]).map(s=>s.ratings)]){if(!rs||isNum(rawScore(rs[me])))continue;for(const n of DB.raters)if(n!==me&&isNum(rawScore(rs[n])))HID.add(rs[n])}}
+    const mine=it.er&&it.er[me]?new Set(Object.keys(it.er[me]).map(k=>epSegOf(it,k))):null;
+    for(const [sn,rs] of[[null,it.ratings],...(it.seasons||[]).map(s=>[s.n,s.ratings])]){if(!rs||isNum(rawScore(rs[me]))||mine&&sn!=null&&mine.has(sn))continue;for(const n of DB.raters)if(n!==me&&isNum(rawScore(rs[n])))HID.add(rs[n])}}
 }
 /* чьи оценки сейчас скрыты: season — номер, null — целиком, undefined — где угодно */
 function hidWho(it,season){
@@ -590,18 +593,43 @@ function personScore(r){return r&&HID.has(r)?null:rawScore(r)}
 function overallOf(ratings){if(!ratings)return null;return avg(DB.raters.map(n=>personScore(ratings[n])))}
 function hasRatings(r){return r&&DB.raters.some(n=>isNum(rawScore(r[n])))}
 function hasVisible(r){return !!r&&DB.raters.some(n=>isNum(personScore(r[n])))}
-function seasonsRated(it){return (it.seasons||[]).filter(s=>hasRatings(s.ratings))}
-/* whole-item score: explicit "целиком" ratings, otherwise average of seasons */
+/* ---- оценки по сериям ----
+   it.er={имя:{"сезон:серия"|"aСКВОЗНОЙ_НОМЕР":балл}}. У арок ключ — сквозной номер: он не сдвинется, если границы арок поправят.
+   Сезон без своей оценки берёт среднее по сериям; итог — среднее по сезонам либо своя оценка (it.sm==="avg" — всегда среднее). */
+const epKey=(it,n,x)=>isArc(it)?"a"+x.abs:n+":"+x.k;
+const epSegOf=(it,k)=>{if(k[0]!=="a")return parseInt(k,10);const e=+k.slice(1),a=(it.arcs||[]).find(a=>e>=a.from&&(!a.to||e<=a.to));return a?a.n:null};
+/* чужая оценка серии скрыта, пока своей нет */
+const epLocked=(it,k,n)=>{const me=blindOn()&&!REVEAL.has(it.id)?propMe():null;return !!me&&n!==me&&watchedByHas(it,me)&&isNum(it.er&&it.er[n]&&it.er[n][k])&&!isNum(it.er[me]&&it.er[me][k])};
+const epVal=(it,k,n)=>{const v=it.er&&it.er[n]&&it.er[n][k];return isNum(v)&&!epLocked(it,k,n)?v:null};
+/* {сезон:{имя:{a — среднее, c — сколько серий}}} */
+function epSums(it){
+  const o={};if(!it.er)return o;
+  for(const n of DB.raters)for(const k in it.er[n]||{}){const v=epVal(it,k,n);if(v==null)continue;const s=epSegOf(it,k);if(s==null)continue;const q=(o[s]=o[s]||{}),z=(q[n]=q[n]||{t:0,c:0});z.t+=v;z.c++;z.a=z.t/z.c}
+  return o;
+}
+/* сезоны и арки с действующими оценками: своя, а где её нет — среднее по сериям */
+function effSegs(it){
+  const own=(it.seasons||[]).filter(s=>hasRatings(s.ratings));if(!it.er)return own;
+  const E=epSums(it),S=new Map((it.seasons||[]).map(s=>[s.n,s]));
+  return[...new Set([...own.map(s=>s.n),...Object.keys(E).map(Number)])].sort((a,b)=>a-b).map(n=>{
+    const s=S.get(n),r={...(s&&s.ratings)};
+    for(const p of DB.raters)if(!isNum(rawScore(r[p]))&&E[n]&&E[n][p])r[p]={ov:E[n][p].a,auto:E[n][p].c};
+    return{...(s||{n,order:null,watchedAt:null}),ratings:r,real:!!s};
+  });
+}
+function seasonsRated(it){return it.er?effSegs(it).filter(s=>s.real):(it.seasons||[]).filter(s=>hasRatings(s.ratings))}
+const useAvg=it=>it.kind==="series"&&(!hasVisible(it.ratings)||it.sm==="avg"&&effSegs(it).length>0);
+/* итог: своя оценка «целиком» или среднее по сезонам и аркам */
 function itemScore(it,rater){
-  if(it.kind==="series"&&!hasVisible(it.ratings)){
-    const ss=seasonsRated(it);if(!ss.length)return null;
+  if(useAvg(it)){
+    const ss=effSegs(it);if(!ss.length)return null;
     return avg(ss.map(s=>rater?personScore(s.ratings[rater]):overallOf(s.ratings)));
   }
   return rater?personScore(it.ratings[rater]):overallOf(it.ratings);
 }
 function itemCats(it,rater){ // average per category
   let srcs=[];
-  if(it.kind==="series"&&!hasVisible(it.ratings))srcs=seasonsRated(it).map(s=>s.ratings);else srcs=[it.ratings];
+  if(useAvg(it))srcs=effSegs(it).map(s=>s.ratings);else srcs=[it.ratings];
   const o={};for(const c of CATS){o[c.k]=avg(srcs.flatMap(r=>(rater?[rater]:DB.raters).map(n=>vis(r[n])?.[c.k])))}return o;
 }
 function totalMinutes(it){
@@ -3586,7 +3614,7 @@ async function eplFind(x){
   EPL.busy.delete(bk);if(here())eplPaint();
 }
 const eplNoText=(it,x,key,num)=>{
-  const busy=EPL.busy.get(key+":"+x.abs);
+  if(x.st)return"";const busy=EPL.busy.get(key+":"+x.abs);
   if(busy)return`<div class="ep-x" role="status">${esc(busy)}</div>`;
   if(x.no&&x.no!=="!"||it.type!=="Аниме"||isArc(it)||x.z)return`<span class="ep-m">${x.no&&x.no!=="!"?x.no:"Описания в TMDB нет"}</span>`;
   return`<div class="ep-x"><span>${x.no?"MyAnimeList сейчас не отвечает.":"Описания в TMDB нет"}</span><button type="button" class="lnk" data-eplfind="${x.abs}" aria-label="Поискать описание серии ${num} в MyAnimeList">${x.no?"Повторить":"Поискать описание"}</button></div>`;
@@ -3693,7 +3721,7 @@ function eplDefault(it){
 }
 function eplBox(it,season){
   if(it.kind!=="series")return"";
-  if(EPL.id!==it.id||season!=null&&EPL.seg!==season){Object.assign(EPL,{id:it.id,seg:season!=null?season:eplDefault(it),all:false,undo:null});EPL.shown.clear();EPL.full.clear();EPL.orig.clear();EPL.trErr.clear()}
+  if(EPL.id!==it.id||season!=null&&EPL.seg!==season){Object.assign(EPL,{id:it.id,seg:season!=null?season:eplDefault(it),all:false,undo:null,rate:null});EPL.shown.clear();EPL.full.clear();EPL.orig.clear();EPL.trErr.clear()}
   return `<section class="dsec epl" id="epl" data-noshot>${eplInner(it)}</section>`;
 }
 function eplInner(it){
@@ -3707,21 +3735,24 @@ function eplInner(it){
   else if(!L&&!apiKey("tmdb"))body=`<p class="epl-m">Названия и описания серий приходят из TMDB. Добавьте бесплатный ключ во вкладке <a href="#data" data-eplgo>«Данные»</a>.</p>`;
   else if(!L)body=`<p class="epl-m" role="status">Загружаю серии…</p>`;
   else if(!L.length)body=`<p class="epl-m">${L.soon!=null?`Этот сезон ещё не вышел${L.soon?`, начало ${fmtD(L.soon)}`:""}.`:`В TMDB пока нет серий ${arc?"этой арки":"этого сезона"}.`}</p>`;
-  else{
-    const mark=eplCanMark(it)&&!L.loose,{rows,a,b,cur,LIM}=eplView(it,n,L),A=EPL.all2&&EPL.all2.key===key?EPL.all2:null,q=eplNeed(it,n,rows).length;
+  /* без TMDB показываем просто номера: отмечать и оценивать серии можно и так */
+  const busy=!L&&!err&&ref&&ref.type==="tv"&&apiKey("tmdb"),X=L&&L.length?L:busy?null:eplList(it,n);
+  if(X&&X.length){
+    const L=X,mark=eplCanMark(it)&&!L.loose,{rows,a,b,cur,LIM}=eplView(it,n,L),A=EPL.all2&&EPL.all2.key===key?EPL.all2:null,q=eplNeed(it,n,rows).length;
     if(A||q>1)body0=A?`<p class="epl-m" role="status">Перевожу описания: ${A.i} из ${A.n}</p>`:`<button type="button" class="btn sm epl-tr" data-epltrall>Перевести описания (${q})</button>`;
+    if(L[0].st)body0=body;
     if(L.loose)body0=`<p class="epl-m">В TMDB этот сериал разбит на сезоны иначе, и найти границы ${n} сезона не удалось. Ниже все серии подряд. Чтобы разделить их точно, впишите «Серий по сезонам» в «Изменить».</p>`+body0;
     body=body0+`<ol class="eps">${rows.map((x,j)=>eplRow(it,n,x,a+j===cur,mark)).join("")}</ol>`+
       (b-a<L.length?`<button type="button" class="btn epl-all" data-eplall>Показать все ${L.length} ${plural(L.length,"серию","серии","серий")}</button>`:EPL.all&&L.length>LIM+2?`<button type="button" class="btn epl-all" data-eplall>Свернуть список</button>`:"");
   }
   const u=EPL.undo&&EPL.undo.id===it.id?`<p class="epl-u" role="status">${esc(EPL.undo.m)} <button type="button" class="lnk" data-eplundo>Вернуть как было</button></p>`:"";
-  return `<div class="epl-h"><h4>Серии</h4>${pick}${hidden?`<label class="chk" title="Без галочки скрыты описания серий, которые вы ещё не смотрели"><input type="checkbox" id="eplSp" ${UI.epSpoil?"checked":""}> Все описания</label>`:""}</div>${u}${body}`;
+  return `<div class="epl-h"><h4>Серии</h4>${pick}${hidden?`<label class="chk" title="Без галочки скрыты описания серий, которые вы ещё не смотрели"><input type="checkbox" id="eplSp" ${UI.epSpoil?"checked":""}> Все описания</label>`:""}</div>${eplAvgHTML(it,n)}${u}${body}`;
 }
 function eplRow(it,n,x,cur,mark){
   const done=eplDone(it,n,x),air=eplAired(x),num=isArc(it)||x.z?x.abs:x.k,key=it.id+":"+n,name=eplName(key,x)||`Серия ${num}`,tr=eplTr(key,x),ru=tr&&!EPL.orig.has(x.abs);
   const open=done||UI.epSpoil||EPL.shown.has(x.abs),meta=[x.d?(air?fmtD(x.d):"выйдет "+fmtD(x.d)):"",x.r?x.r+" мин":""].filter(Boolean).join(", ");
   return `<li class="ep${done?" done":""}${cur?" cur":""}${air?"":" fut"}"><span class="ep-n">${num}</span><div class="ep-b"><b class="ep-t">${esc(name)}</b>${meta?`<span class="ep-m">${meta}</span>`:""}${
-    !x.o?(air?eplNoText(it,x,key,num):""):open?`<p class="ep-o${EPL.full.has(x.abs)?" full":""}" data-eplfull="${x.abs}"${x.l&&!ru?` lang="${x.l}"`:""}>${esc(ru?tr.o:x.o)}</p>${x.l?eplTrRow(x,key,num,tr,ru):""}`:`<button type="button" class="lnk" data-eplshow="${x.abs}" aria-label="Показать описание серии ${num}">Показать описание</button>`}</div>${
+    !x.o?(air?eplNoText(it,x,key,num):""):open?`<p class="ep-o${EPL.full.has(x.abs)?" full":""}" data-eplfull="${x.abs}"${x.l&&!ru?` lang="${x.l}"`:""}>${esc(ru?tr.o:x.o)}</p>${x.l?eplTrRow(x,key,num,tr,ru):""}`:`<div><button type="button" class="lnk" data-eplshow="${x.abs}" aria-label="Показать описание серии ${num}">Показать описание</button></div>`}${eplRateHTML(it,n,x,num)}</div>${
     mark&&air?`<button type="button" class="ep-c" data-eplset="${x.k}" aria-pressed="${done}" title="${done?"Просмотрено":"Отметить просмотренной эту и все серии до неё"}" aria-label="${done?`Серия ${num} просмотрена`:`Отметить просмотренной серию ${num} и все до неё`}"><i class="ico ico-check"></i></button>`:""}</li>`;
 }
 /* строка под описанием: на каком языке текст, перевести, вернуть оригинал */
@@ -3734,7 +3765,9 @@ function eplTrRow(x,key,num,tr,ru){
 }
 function eplPaint(){
   const el=document.getElementById("epl"),it=el&&itemById(EPL.id);if(!it)return;
-  const f=document.activeElement,row=f&&el.contains(f)&&f.closest(".ep"),sel=row&&f.closest(".ep-x")?[...el.querySelectorAll(".ep")].indexOf(row):-1;
+  const f=document.activeElement,q=f&&el.contains(f)&&(f.dataset.eplv?`[data-eplv="${f.dataset.eplv}"][data-eplp="${CSS.escape(f.dataset.eplp)}"]`:f.dataset.eplrate?`[data-eplrate="${f.dataset.eplrate}"]`:"");
+  if(q){el.innerHTML=eplInner(it);const b=el.querySelector(q);if(b)(b.disabled?b.previousElementSibling:b).focus({preventScroll:true});return}
+  const row=f&&el.contains(f)&&f.closest(".ep"),sel=row&&f.closest(".ep-x")?[...el.querySelectorAll(".ep")].indexOf(row):-1;
   el.innerHTML=eplInner(it);
   if(sel>=0){const r=el.querySelectorAll(".ep")[sel],b=r&&r.querySelector(".ep-x .lnk");if(b)b.focus({preventScroll:true});else if(r){const w=r.querySelector(".ep-x");if(w){w.tabIndex=-1;w.focus({preventScroll:true})}}}
 }
@@ -3746,9 +3779,39 @@ async function eplOpened(it){
   if(EPL.id===it.id&&EPL.seg===n)eplPaint();
   epNextPatch();eplNames(it,n);
 }
+/* --- оценка серии прямо в списке --- */
+/* список серий для показа и отметок; без TMDB — просто номера, если известно, сколько их */
+function eplList(it,n){
+  const L=EPL.data.get(it.id+":"+n);if(L&&(L.length||L.soon!=null))return L;
+  const a=arcOf(it,n),c=a?(a.to?a.to-a.from+1:0):seasonEps(it,n);if(!c||c>400)return L||null;
+  let f=1;if(a)f=a.from;else for(let k=1;k<n;k++)f+=seasonEps(it,k)||0;
+  return Array.from({length:c},(_,i)=>({k:i+1,abs:f+i,n:"",o:"",l:"",d:"",r:null,st:1}));
+}
+const eplCanRate=(it,n,x)=>DB.items.includes(it)&&(it.status==="watching"||it.status==="watched")&&!x.z&&eplAired(x)&&eplDone(it,n,x);
+function eplRateHTML(it,n,x,num){
+  if(!eplCanRate(it,n,x))return"";
+  const k=epKey(it,n,x),P=DB.raters.filter(p=>watchedByHas(it,p)),open=EPL.rate===x.abs,any=P.some(p=>isNum(it.er&&it.er[p]&&it.er[p][k]));
+  const val=p=>epLocked(it,k,p)?LOCK:f1(epVal(it,k,p));
+  const btn=`<button type="button" class="ep-rb${any?" has":""}" data-eplrate="${x.abs}" aria-expanded="${open}" aria-label="Оценить серию ${num}">${any?P.map(p=>`<span class="wc${DB.raters.indexOf(p)%4}">${esc(p)} <b>${val(p)}</b></span>`).join(""):"Оценить серию"}</button>`;
+  if(!open)return btn;
+  return btn+`<div class="ep-rp">${P.map(p=>{const v=epVal(it,k,p),lk=epLocked(it,k,p);return`<div class="wc${DB.raters.indexOf(p)%4}"><span>${esc(p)}</span>${lk?`<em>${LOCK} Откроется, когда поставите свою</em>`:`<div class="ep-rs" role="group" aria-label="${esc(p)}: оценка серии ${num}">${[1,1.5,2,2.5,3,3.5,4,4.5,5].map(q=>`<button type="button" data-eplv="${q}" data-eplp="${esc(p)}" aria-pressed="${v===q}">${f1(q)}</button>`).join("")}<button type="button" data-eplv="0" data-eplp="${esc(p)}" ${v==null?"disabled":""} aria-label="Убрать оценку" title="Убрать оценку">✕</button></div>`}</div>`}).join("")}</div>`;
+}
+function eplRate(p,v){
+  const it=itemById(EPL.id),n=EPL.seg,L=it&&eplList(it,n),x=L&&L.find(q=>q.abs===EPL.rate);if(!it||!x||!DB.raters.includes(p)||!eplCanRate(it,n,x))return;
+  const k=epKey(it,n,x),er=clone(it.er||{}),was=er[p]&&er[p][k];
+  if(v&&v!==was)(er[p]=er[p]||{})[k]=v;else if(er[p])delete er[p][k];   /* повторное нажатие снимает оценку */
+  for(const q in er)if(!Object.keys(er[q]).length)delete er[q];
+  if(Object.keys(er).length)it.er=er;else delete it.er;
+  commit();detScorePaint(it);eplPaint();
+}
+/* среднее по сериям сезона для шапки списка */
+function eplAvgHTML(it,n){
+  const q=epSums(it)[n];if(!q)return"";
+  return`<p class="epl-a">По сериям: ${DB.raters.filter(p=>q[p]).map(p=>`<span class="wc${DB.raters.indexOf(p)%4}">${esc(p)} <b>${f1(q[p].a)}</b></span> <span class="dim">(${q[p].c} ${plural(q[p].c,"серия","серии","серий")})</span>`).join(", ")}</p>`;
+}
 /* отметка «посмотрели до этой серии»; повторное нажатие на последнюю отмеченную снимает её */
 function eplSet(k){
-  const it=itemById(EPL.id),n=EPL.seg,L=EPL.data.get(EPL.id+":"+n),x=L&&L.find(q=>q.k===k);if(!it||!x||!eplCanMark(it))return;
+  const it=itemById(EPL.id),n=EPL.seg,L=it&&eplList(it,n),x=L&&L.find(q=>q.k===k);if(!it||!x||!eplCanMark(it))return;
   const F=["status","progress","progressAt","wl","frozen","frozenAt"],snap={};for(const f of F)if(it[f]!==undefined)snap[f]=clone(it[f]);
   const p0=it.status==="watching"&&it.progress||{season:n,episode:0},flat=p0.season==null,val=flat?x.abs:k;
   const last=(flat||p0.season===n)&&(p0.episode||0)===val,ep=last?val-1:val,s=flat?null:n,from=(flat||p0.season===n)?(p0.episode||0):0;
@@ -3773,7 +3836,7 @@ function eplSync(it){
   if(pg&&!h)d.querySelector(".pgbox")?.remove();
   const cb=d.querySelector("#castBox[data-reached]");if(cb&&CASTUI.id===it.id&&+cb.dataset.reached!==castReached(it))castPaint(it);
   const st=d.querySelector(".meta .stt");if(st){st.className="stt "+(it.status==="watching"?"c":"p");st.textContent=it.status==="watching"?"Смотрим · "+progLabel(it,true):"В планах"}
-  eplPaint();
+  detScorePaint(it);eplPaint();
 }
 const pgHTML=it=>it.status==="watching"?`<div class="pgbox"><div class="row"><b>${esc(progLabel(it))}</b><span class="dim">${progPct(it)!=null?Math.round(progPct(it)*100)+"%":""}</span></div><div class="prog"><i style="width:${((progPct(it)||0)*100).toFixed(1)}%"></i></div><div class="row" style="justify-content:flex-start;gap:6px"><button class="btn sm pri" data-ep="${it.id}">＋1 серия</button>${it.progress?.season!=null?`<button class="btn sm" data-sdone="${it.id}">${segW(it,"done")}</button>`:""}<button class="btn sm ghost" data-prog="${it.id}">✎ Прогресс</button></div></div>`:"";
 /* полка «Продолжить просмотр»: как называется следующая серия */
@@ -3794,11 +3857,23 @@ async function eplWarm(){
   }
   epNextPatch();
 }
+/* источник итога и длинный список арок */
 document.addEventListener("click",e=>{
-  const t=e.target.closest&&e.target.closest("#epl [data-eplset],#epl [data-eplshow],#epl [data-eplfull],#epl [data-eplall],#epl [data-eplre],#epl [data-eplundo],#epl [data-eplgo],#epl [data-epltr],#epl [data-eplfind],#epl [data-eplorig],#epl [data-epltrall]");if(!t)return;const D=t.dataset;
+  const t=e.target.closest&&e.target.closest("#dScore [data-osrc],#dScore [data-segall]");if(!t)return;
+  const it=itemById(document.getElementById("dScore").dataset.id);if(!it)return;
+  if(t.dataset.segall){SEGALL.has(it.id)?SEGALL.delete(it.id):SEGALL.add(it.id);detScorePaint(it);document.querySelector("#dScore [data-segall]")?.focus({preventScroll:true});return}
+  const v=t.dataset.osrc;
+  if(v==="own"&&!hasRatings(it.ratings)){openRate(it.id,{season:null});return}
+  if(v==="avg")it.sm="avg";else delete it.sm;
+  commit();detScorePaint(it);document.querySelector(`#dScore [data-osrc="${v}"]`)?.focus({preventScroll:true});
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("#epl [data-eplset],#epl [data-eplshow],#epl [data-eplfull],#epl [data-eplall],#epl [data-eplre],#epl [data-eplundo],#epl [data-eplgo],#epl [data-epltr],#epl [data-eplfind],#epl [data-eplrate],#epl [data-eplv],#epl [data-eplorig],#epl [data-epltrall]");if(!t)return;const D=t.dataset;
   if(D.eplgo!==undefined){closeDlg();return}
   if(D.eplset){const k=+D.eplset;eplSet(k);document.querySelector(`#epl [data-eplset="${k}"]`)?.focus({preventScroll:true});return}
   if(D.eplfull){const a=+D.eplfull;if(String(getSelection()))return;EPL.full.has(a)?EPL.full.delete(a):EPL.full.add(a);t.classList.toggle("full");return}
+  if(D.eplv){eplRate(D.eplp,+D.eplv);return}
+  if(D.eplrate){EPL.rate=EPL.rate===+D.eplrate?null:+D.eplrate;eplPaint();return}
   if(D.eplfind){const L=EPL.data.get(EPL.id+":"+EPL.seg),x=L&&L.find(q=>q.abs===+D.eplfind);if(x)eplFind(x);return}
   if(D.epltr){const L=EPL.data.get(EPL.id+":"+EPL.seg),x=L&&L.find(q=>q.abs===+D.epltr);if(x)eplTranslate(EPL.id,EPL.seg,x);return}
   if(D.epltrall!==undefined){eplTranslateAll();return}
@@ -3811,7 +3886,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.id==="eplSp"){UI.epSpoil=e.target.checked;saveUI();eplPaint();document.getElementById("eplSp")?.focus()}
-  if(e.target.id==="eplSeg"){EPL.seg=+e.target.value;EPL.all=false;EPL.shown.clear();EPL.full.clear();EPL.orig.clear();EPL.trErr.clear();eplPaint();document.getElementById("eplSeg")?.focus();eplOpened(itemById(EPL.id))}
+  if(e.target.id==="eplSeg"){EPL.seg=+e.target.value;EPL.all=false;EPL.rate=null;EPL.shown.clear();EPL.full.clear();EPL.orig.clear();EPL.trErr.clear();eplPaint();document.getElementById("eplSeg")?.focus();eplOpened(itemById(EPL.id))}
 });
 
 /* --- окно «статья об актёре» --- */
@@ -5235,9 +5310,9 @@ function catStatus(c){
   if(!it)return{st:"n"};
   if(it.status==="planned")return{st:"p",it};
   if(it.status===PROP)return{st:"q",it};
-  if(it.status==="watching"){const s=c.link.season!=null?(it.seasons||[]).find(s=>s.n===c.link.season):null;
+  if(it.status==="watching"){const s=c.link.season!=null?seasonsRated(it).find(s=>s.n===c.link.season):null;
     if(!s||!hasRatings(s.ratings)){if(c.link.season==null&&(hasRatings(it.ratings)||seasonsRated(it).length)){}else return{st:"c",it}}}
-  if(c.link.season!=null){const s=(it.seasons||[]).find(s=>s.n===c.link.season);if(!s||!hasRatings(s.ratings))return{st:"p",it};
+  if(c.link.season!=null){const s=seasonsRated(it).find(s=>s.n===c.link.season);if(!s||!hasRatings(s.ratings))return{st:"p",it};
     const per={};DB.raters.forEach(n=>per[n]=personScore(s.ratings[n]));return{st:"w",it,score:overallOf(s.ratings),per}}
   const per={};DB.raters.forEach(n=>per[n]=itemScore(it,n));return{st:"w",it,score:itemScore(it),per};
 }
@@ -5572,7 +5647,7 @@ function guideHTML(g,c){
   return h;
 }
 function guideRateTarget(){
-  const rated=it=>hasRatings(it.ratings)||(it.seasons||[]).some(s=>hasRatings(s.ratings));
+  const rated=it=>!!it.er||hasRatings(it.ratings)||(it.seasons||[]).some(s=>hasRatings(s.ratings));
   const w=DB.items.filter(i=>i.status==="watching"&&!rated(i)),d=DB.items.filter(i=>i.status==="watched"&&!rated(i));
   return w[0]||d[d.length-1]||null;
 }
@@ -5776,7 +5851,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.sdone){e.stopPropagation();seasonDone(t.dataset.sdone);return}
   if(t.dataset.prog){e.stopPropagation();openProgress(t.dataset.prog);return}
   if(t.dataset.start){e.stopPropagation();if(t.closest("dialog"))closeDlg();startWatching(t.dataset.start,t.dataset.sn?+t.dataset.sn:null);return}
-  if(t.dataset.rate){e.stopPropagation();const s=t.dataset.season;openRate(t.dataset.rate,{season:s==="whole"?null:+s});return}
+  if(t.dataset.rate){e.stopPropagation();const s=t.dataset.season;openRate(t.dataset.rate,{season:s==="whole"?null:s==="next"?undefined:+s});return}
   if(t.dataset.finish){e.stopPropagation();openRate(t.dataset.finish,{finish:true,season:t.dataset.fseason?+t.dataset.fseason:undefined});return}
   if(t.dataset.edit){e.stopPropagation();openEdit(t.dataset.edit);return}
   if(t.dataset.cplan){const c=DB.catalog.find(x=>x.id===t.dataset.cplan);const it={id:uid("i"),title:c.title,type:"Фильм",kind:"movie",status:"planned",year:c.year||null,genres:["Кинокомикс"],synopsis:"",poster:"",duration:null,ratings:{},order:null,watchedAt:null,addedAt:Date.now()};DB.items.push(it);c.link={itemId:it.id,season:null};commit();toast("Добавлено в планы: "+c.title);return}
@@ -5852,22 +5927,60 @@ document.addEventListener("click",e=>{
 },true);
 
 /* detail */
+/* какую арку или сезон предложить оценить: текущую, если она ещё без оценки, иначе следующую */
+function segNext(it){
+  const R=new Set(seasonsRated(it).map(s=>s.n)),p=it.status==="watching"&&it.progress&&it.progress.season;
+  if(p){if(!(it.progress.episode>0)&&p>1&&!R.has(p-1))return p-1;if(!R.has(p))return p}
+  const m=Math.max(0,...(it.seasons||[]).map(s=>s.n));let n=m+1;
+  if(isArc(it)&&!arcOf(it,n))n=m;else if(!isArc(it)&&it.seasonsTotal&&n>it.seasonsTotal)n=Math.max(1,m);
+  return n;
+}
+/* из чего складывается итог */
+function srcHTML(it){
+  if(it.kind!=="series"||it.status==="planned"||isProp(it))return"";
+  const S=effSegs(it),own=hasRatings(it.ratings),A=S.length?avg(S.map(s=>overallOf(s.ratings))):null,O=overallOf(it.ratings),on=useAvg(it);
+  if(!S.length&&!own)return"";
+  const what=S.length&&S.every(s=>Object.values(s.ratings).every(r=>!r||r.auto))&&S.length<2?"сериям":isArc(it)?"аркам":"сезонам";
+  return`<div class="osrc" data-noshot><span>Итог:</span><div class="seg" role="group" aria-label="Из чего складывается итоговая оценка"><button type="button" data-osrc="avg" class="${on&&S.length?"on":""}" aria-pressed="${on&&S.length>0}" ${S.length?"":`disabled title="Сначала оцените хотя бы одну ${isArc(it)?"арку":"серию или сезон"}"`}>Среднее по ${what}${isNum(A)?` <b>${f1(A)}</b>`:""}</button><button type="button" data-osrc="own" class="${!on?"on":""}" aria-pressed="${!on}">${own?`Своя оценка${isNum(O)?` <b>${f1(O)}</b>`:""}`:"Поставить свою"}</button></div>${own&&!on?`<button type="button" class="lnk2" data-rate="${it.id}" data-season="whole">Изменить</button>`:""}</div>`;
+}
+/* блок оценок в окне: итог, категории, откуда он взялся, арки и сезоны */
+function detScore(it,season){
+  const sObj=season!=null?(it.seasons||[]).find(s=>s.n===season):null,ser=it.kind==="series",ue=!sObj&&useAvg(it);
+  const eff=sObj&&it.er&&effSegs(it).find(s=>s.n===season),R=sObj?(eff||sObj).ratings:it.ratings;
+  const hid=hidWho(it,sObj?season:ser?undefined:null),per=n=>sObj?personScore(R[n]):itemScore(it,n),tot=sObj?overallOf(R):itemScore(it);
+  const catVal=(n,k)=>{const v=ue?itemCats(it,n)[k]:vis(R[n])?.[k];return isNum(v)?v:null};
+  const any=it.status!=="planned"&&!isProp(it)&&(it.status==="watched"||hasRatings(it.ratings)||(it.er?effSegs(it):seasonsRated(it)).length);
+  const cats=CATS.map(c=>[c,Object.fromEntries(DB.raters.map(n=>[n,catVal(n,c.k)]))]),anyCat=!it.er||cats.some(([,cp])=>DB.raters.some(n=>isNum(cp[n])));
+  return`${any?`<div class="dscore"><div class="dtot">${isNum(tot)?duoNum(tot,Object.fromEntries(DB.raters.map(n=>[n,per(n)])),2):scCard({it,season:sObj?season:null},tot,"big")}<div class="dwho">${DB.raters.map((n,ri)=>`<div class="wc${ri%4}">${esc(n)}${isSolo(it)&&!watchedByHas(it,n)?`<small>не смотрел(а)</small>`:hid.includes(n)&&!isNum(per(n))?`<b title="${esc(lockTip([n]))}">${LOCK}</b>`:`<b>${f1(per(n))}</b>`}</div>`).join("")}</div></div>
+        ${anyCat?cats.map(([c,cp])=>`<div class="dc"><span>${c.n}</span>${duoHTML(cp)}<span class="dv">${DB.raters.map((n,ri)=>`<b class="wc${ri%4}" aria-label="${esc(n)}">${isNum(cp[n])?f1(cp[n]):"—"}</b>`).join("")}</span></div>`).join(""):""}
+      </div>${sObj?"":srcHTML(it)}${hid.length?`<p class="blindnote" data-noshot>${LOCK}<span><b>${esc(hid.join(" и "))}</b> — оценка уже есть. Откроется, когда поставите свою.</span><button type="button" class="lnk" data-reveal="${it.id}">Показать сейчас</button></p>`:""}${rewHTML(it,sObj)}${ue?"":(()=>{const o=DB.raters.filter(n=>vis(R[n])&&!R[n].auto&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(sObj?sObj.ratings:R,ue)}`:""}${ser&&!sObj?segTable(it):""}`;
+}
+/* оценку поменяли прямо в окне: перерисовываем только блок оценок */
+function detScorePaint(it){
+  const d=document.getElementById("dlg"),b=d.open&&d.querySelector("#dScore");if(!b||b.dataset.id!==it.id)return;
+  blindScan();const s=d.dataset.season;b.innerHTML=detScore(it,s?+s:null);
+}
+const SEGALL=new Set();
 function segTable(it){
-  const arc=isArc(it),S=it.seasons||[],nx=Math.max(0,...S.map(s=>s.n))+1;
-  const cell=(v,sn,tip,n)=>`<div class="cell ${isNum(v)?"":"na"}" ${isNum(v)?`style="background:${scoreColor(v)}"`:""} data-rate="${it.id}" data-season="${sn}" title="${esc(tip)}">${!isNum(v)&&n&&hidWho(it,sn).includes(n)?LOCK:f1(v)}</div>`;
-  const addTip=arc?"Оценить следующую арку":"Добавить сезон";
-  const h=`<div class="dsec"><h4>${arc?"Арки":"Сезоны"}${S.length?` <span class="dim" style="font-weight:600;text-transform:none;letter-spacing:0">· оценено ${S.length}${arc?" из "+it.arcs.length:it.seasonsTotal?" из "+it.seasonsTotal:""}</span>`:""}</h4>`;
+  const arc=isArc(it),real=it.seasons||[],E=new Map(effSegs(it).map(s=>[s.n,s]));
+  const S=[...new Set([...real.map(s=>s.n),...E.keys()])].sort((a,b)=>a-b).map(n=>E.get(n)||real.find(s=>s.n===n)),nx=segNext(it),isNew=!seasonsRated(it).some(s=>s.n===nx);
+  const auto=(sg,n)=>n?!!(sg.ratings[n]&&sg.ratings[n].auto):DB.raters.some(p=>sg.ratings[p])&&DB.raters.every(p=>!sg.ratings[p]||sg.ratings[p].auto);
+  const cell=(sg,n)=>{const v=n?personScore(sg.ratings[n]):overallOf(sg.ratings),au=isNum(v)&&auto(sg,n),c=au&&n?sg.ratings[n].auto:0;
+    return `<div class="cell ${isNum(v)?"":"na"}${au?" auto":""}" ${isNum(v)?`style="background:${scoreColor(v)}"`:""} data-rate="${it.id}" data-season="${sg.n}" title="${esc(segTip(it,sg.n)+(n?" · "+n:"")+(c?`: среднее по ${c} ${plural(c,"серии","сериям","сериям")}`:""))}">${!isNum(v)&&n&&hidWho(it,sg.n).includes(n)?LOCK:(au?"≈":"")+f1(v)}</div>`};
+  const total=arc?it.arcs.length:it.seasonsTotal,anyAuto=S.some(sg=>DB.raters.some(n=>auto(sg,n)));
+  const h=`<div class="dsec dseg-t"><h4>Оценки по ${arc?"аркам":"сезонам"}${S.length?` <span class="dim">${S.length}${total?" из "+total:""}</span>`:""}</h4>`,foot=anyAuto?`<p class="dim segn">≈ среднее по сериям: своей оценки у ${arc?"арки":"сезона"} ещё нет.</p>`:"";
+  const nm=n=>arc?(arcOf(it,n)?`${n}. ${arcOf(it,n).name}`:"Арка "+n):`${n} сезон`,add=isNew?`<button type="button" class="btn sm segadd" data-rate="${it.id}" data-season="${nx}" data-noshot>＋ Оценить: ${esc(nm(nx))}</button>`:"";
+  if(!S.length)return it.status==="planned"||isProp(it)?"":h+`<p class="dim segn">${arc?"Каждую арку":"Каждый сезон"} можно оценить отдельно, а каждую серию — в списке серий ниже.</p>${add}</div>`;
   if(arc||S.length>8){ // вертикально: по строке на арку/сезон
-    const nxName=arc?(arcOf(it,nx)?`${nx}. ${arcOf(it,nx).name}`:""):`${nx} сезон`;
+    const LIM=5,cut=S.length>LIM+2&&!SEGALL.has(it.id),L=cut?S.slice(-LIM):S;
     return h+`<div class="smat svt"><table><thead><tr><th>№</th><th class="l">${arc?"Арка":"Сезон"}</th>${DB.raters.map(n=>`<th>${esc(n)}</th>`).join("")}<th>Среднее</th></tr></thead><tbody>
-      ${S.map(sg=>{const a=arcOf(it,sg.n);return `<tr><td class="n">${sg.n}</td><td class="l"><span class="nm">${esc(arc?(a?a.name:"Арка "+sg.n):sg.n+" сезон")}</span>${a?`<span class="ep">${a.filler?"филлер · ":""}эп. ${a.from}–${a.to||"…"}</span>`:""}</td>
-        ${DB.raters.map(n=>`<td>${cell(personScore(sg.ratings[n]),sg.n,segTip(it,sg.n)+" · "+n,n)}</td>`).join("")}<td class="av">${cell(overallOf(sg.ratings),sg.n,segTip(it,sg.n))}</td></tr>`}).join("")}
-      ${!arc||arcOf(it,nx)?`<tr><td class="n"></td><td colspan="${DB.raters.length+2}"><div class="cell add wide" data-rate="${it.id}" data-season="${nx}" title="${addTip}">＋ ${esc(nxName)}</div></td></tr>`:""}
-      </tbody></table></div></div>`;
+      ${L.map(sg=>{const a=arcOf(it,sg.n);return `<tr><td class="n">${sg.n}</td><td class="l"><span class="nm">${esc(arc?(a?a.name:"Арка "+sg.n):sg.n+" сезон")}</span>${a?`<span class="eprng">${a.filler?"филлер · ":""}эп. ${a.from}–${a.to||"…"}</span>`:""}</td>
+        ${DB.raters.map(n=>`<td>${cell(sg,n)}</td>`).join("")}<td class="av">${cell(sg)}</td></tr>`}).join("")}
+      </tbody></table></div><div class="row segbtn" data-noshot>${add}${S.length>LIM+2?`<button type="button" class="btn sm ghost" data-segall="${it.id}">${cut?`Показать все ${S.length}`:"Свернуть"}</button>`:""}</div>${foot}</div>`;
   }
-  return h+`<div class="smat"><table><thead><tr><th></th>${S.map(sg=>`<th title="${esc(segTip(it,sg.n))}">${segShort(it,sg.n)}</th>`).join("")}<th></th></tr></thead><tbody>
-    ${[...DB.raters,null].map(n=>`<tr ${n?"":`class="avg"`}><th class="l">${n?esc(n):"Среднее"}</th>${S.map(sg=>`<td>${cell(n?personScore(sg.ratings[n]):overallOf(sg.ratings),sg.n,segTip(it,sg.n),n)}</td>`).join("")}${n?"<td></td>":`<td><div class="cell add" data-rate="${it.id}" data-season="${nx}" title="${addTip}">＋</div></td>`}</tr>`).join("")}
-    </tbody></table></div></div>`;
+  return h+`<div class="smat"><table><thead><tr><th></th>${S.map(sg=>`<th title="${esc(segTip(it,sg.n))}">${segShort(it,sg.n)}</th>`).join("")}</tr></thead><tbody>
+    ${[...DB.raters,null].map(n=>`<tr ${n?"":`class="avg"`}><th class="l">${n?esc(n):"Среднее"}</th>${S.map(sg=>`<td>${cell(sg,n)}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>${add?`<div class="row segbtn">${add}</div>`:""}${foot}</div>`;
 }
 /* на телефоне: второстепенные кнопки окна собраны в одну строку под оценкой, «Удалить» — в самом низу */
 function detPhone(d){
@@ -5889,12 +6002,7 @@ function openDetail(id,season){
   const it=itemById(id);if(!it)return;
   const cm=comicsMap()[it.id]||[];
   const sObj=season!=null?(it.seasons||[]).find(s=>s.n===season):null;
-  const R=sObj?sObj.ratings:it.ratings;
-  const useSeasonsAvg=!sObj&&it.kind==="series"&&!hasVisible(it.ratings);
-  const hid=hidWho(it,sObj?season:it.kind==="series"?undefined:null);
-  const per=n=>sObj?personScore(sObj.ratings[n]):itemScore(it,n);
   const tot=sObj?overallOf(sObj.ratings):itemScore(it);
-  const catVal=(n,k)=>{const v=useSeasonsAvg?itemCats(it,n)[k]:vis(R[n])?.[k];return isNum(v)?v:null};
   const ser=it.kind==="series";
   const arc=isArc(it);
   const html=`<div class="dh"><h2 class="dsub vh">${esc(it.title)}. ${esc(it.type)}${it.year?` · ${it.year}`:""}</h2><button class="btn icon ghost" data-close aria-label="Закрыть">✕</button></div>
@@ -5907,9 +6015,7 @@ function openDetail(id,season){
       ${it.genres.length?`<div class="chips" style="margin-bottom:12px">${it.genres.map(g=>`<span class="tag am">${esc(g)}</span>`).join("")}</div>`:""}
       ${(it.tags||[]).length?`<div class="chips" style="margin-bottom:12px">${it.tags.map(t=>`<button class="chip" data-gotag="${esc(t)}" style="padding:3px 10px;font-size:12px">#${esc(t)}</button>`).join("")}</div>`:""}
       ${durLine(it)?`<p class="muted" style="margin:0 0 12px">⏱ ${esc(durLine(it))}${it.tmdb?`<span data-noshot> · <a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></span>`:""}</p>`:it.tmdb?`<p class="muted" style="margin:0 0 12px" data-noshot><a href="${tmdbUrl(it)}" target="_blank" rel="noopener">TMDB ↗</a></p>`:""}
-      ${it.status!=="planned"&&(it.status==="watched"||hasRatings(it.ratings)||seasonsRated(it).length)?`<div class="dscore"><div class="dtot">${isNum(tot)?duoNum(tot,Object.fromEntries(DB.raters.map(n=>[n,per(n)])),2):scCard({it,season:sObj?season:null},tot,"big")}<div class="dwho">${DB.raters.map((n,ri)=>`<div class="wc${ri%4}">${esc(n)}${isSolo(it)&&!watchedByHas(it,n)?`<small>не смотрел(а)</small>`:hid.includes(n)&&!isNum(per(n))?`<b title="${esc(lockTip([n]))}">${LOCK}</b>`:`<b>${f1(per(n))}</b>`}</div>`).join("")}</div></div>
-        ${CATS.map(c=>{const cp={};DB.raters.forEach(n=>{cp[n]=catVal(n,c.k)});return `<div class="dc"><span>${c.n}</span>${duoHTML(cp)}<span class="dv">${DB.raters.map((n,ri)=>`<b class="wc${ri%4}" aria-label="${esc(n)}">${isNum(cp[n])?f1(cp[n]):"—"}</b>`).join("")}</span></div>`}).join("")}
-      </div>${hid.length?`<p class="blindnote" data-noshot>${LOCK}<span><b>${esc(hid.join(" и "))}</b> — оценка уже есть. Откроется, когда поставите свою.</span><button type="button" class="lnk" data-reveal="${it.id}">Показать сейчас</button></p>`:""}${rewHTML(it,sObj)}${useSeasonsAvg?`<p class="dim" style="font-size:12.5px">Оценки — среднее по ${arc?"аркам":"сезонам"}.</p>`:(()=>{const o=DB.raters.filter(n=>vis(R[n])&&isNum(R[n].ov)&&!CATS.some(c=>isNum(R[n][c.k])));return o.length?`<p class="dim" style="font-size:12.5px">${esc(o.join(" и "))} — поставил(а) итог сразу, без категорий.</p>`:""})()}${ratedAtLine(R,useSeasonsAvg)}`:""}
+      <div id="dScore" data-id="${it.id}">${detScore(it,sObj?season:null)}</div>
       ${notesHTML(it)}
       ${it.synopsis?`<p class="syn">${esc(it.synopsis)}</p>`:`<p class="syn dim">Синопсис не добавлен.</p>`}
       ${pgHTML(it)}${ser?eplBox(it,season):""}
@@ -5918,7 +6024,6 @@ function openDetail(id,season){
       ${!sObj?finBoxHTML(it):""}
       ${!sObj?trlBoxHTML(it):""}${castBoxHTML()}
       </div>
-      ${ser&&!sObj?segTable(it):""}
       ${ser&&!sObj?alBlockHTML(it):""}
     </div></div></div>
   <div class="df"><button class="btn danger ghost" id="dDel">Удалить</button><div class="sp"></div>
@@ -5928,7 +6033,7 @@ function openDetail(id,season){
     ${canFreeze(it)?(it.frozen?`<button class="btn" data-unfreeze="${it.id}">Разморозить</button>`:`<button class="btn" data-freeze="${it.id}" title="Пока не продолжаем — убрать из «Продолжить просмотр»"><i class="ico ico-snow"></i> Заморозить</button>`):""}
     <button class="btn" data-edit="${it.id}">✎ Изменить</button>
     ${it.status==="planned"&&ser?`<button class="btn" data-start="${it.id}">▶ Начать смотреть</button>`:""}${it.status==="watched"&&ser&&it.seasonsTotal&&Math.max(0,...(it.seasons||[]).map(s=>s.n))<it.seasonsTotal?`<button class="btn" data-start="${it.id}" data-sn="${Math.max(0,...(it.seasons||[]).map(s=>s.n))+1}">▶ Продолжить</button>`:""}${it.status==="watching"?`<button class="btn" data-finish="${it.id}">✓ Досмотрели</button>`:""}
-    ${isProp(it)?`<button class="btn" data-toplan="${it.id}">＋ В планы</button>`:""}${it.status==="planned"||isProp(it)?`<button class="btn pri" data-finish="${it.id}">✓ Просмотрено</button>`:`<button class="btn pri" data-rate="${it.id}" data-season="${sObj?season:"whole"}">★ ${sObj?(arc?"Оценить арку":"Оценить сезон"):ser?"Оценить целиком":"Изменить оценку"}</button>`}</div>`;
+    ${isProp(it)?`<button class="btn" data-toplan="${it.id}">＋ В планы</button>`:""}${it.status==="planned"||isProp(it)?`<button class="btn pri" data-finish="${it.id}">✓ Просмотрено</button>`:`<button class="btn pri" data-rate="${it.id}" data-season="${sObj?season:ser?"next":"whole"}">★ ${sObj?(arc?"Оценить арку":"Оценить сезон"):ser?"Оценить":"Изменить оценку"}</button>`}</div>`;
   const d=showDlg(html);d.dataset.season=sObj?season:"";
   posterBgApply(d,it);
   castOpened(it,season);eplOpened(it);
@@ -6065,7 +6170,7 @@ function openRate(id,opt={}){
   const it=itemById(id);if(!it)return;
   const ser=it.kind==="series";
   let season=opt.season;
-  if(season===undefined)season=ser?(Math.max(0,...(it.seasons||[]).map(s=>s.n))+1||1):null;
+  if(season===undefined)season=ser?segNext(it):null;
   const finish=!!opt.finish;
   const html=`<div class="dh"><h2>${finish?"Просмотрено: ":"Оценка: "}${esc(it.title)}</h2><button class="btn icon ghost" data-close>✕</button></div>
   <div class="db">
@@ -6075,6 +6180,7 @@ function openRate(id,opt={}){
     <label class="chk" style="font-size:13px;font-weight:500;margin:-4px 0 12px"><input type="checkbox" id="rPast" ${it.past?"checked":""}><span>Смотрели давно — только оценить (не считать в «Лисьем годе» и «Истории»)</span></label>`:""}
     <div class="row" style="margin-bottom:10px"><span class="dim" style="font-size:13px">Кто смотрел:</span>${DB.raters.map(n=>`<label class="chk" style="font-size:13px"><input type="checkbox" data-byr="${esc(n)}" ${watchedByHas(it,n)?"checked":""}> ${esc(n)}</label>`).join("")}</div>
     ${finish?"":`<div class="rrew" id="rRew" hidden><label class="chk"><input type="checkbox" id="rRewC" ${opt.rewatch?"checked":""}><span>Это повторный просмотр — прежнюю оценку сохранить в истории</span></label><input class="inp" type="date" id="rRewD" value="${todayStr()}" max="${todayStr()}" aria-label="Дата повторного просмотра"></div>`}
+    ${ser?`<p class="repl" id="rEp" hidden></p>`:""}
     <table class="rtbl"><thead><tr><th></th>${CATS.map(c=>`<th data-ch="${c.k}">${c.ic} ${c.n}<button type="button" class="q" data-q-ch="${c.k}" aria-label="Что значит: ${c.n}" title="Что значит «${c.n}»">?</button></th>`).join("")}<th title="Не хотите оценивать по категориям — поставьте только итоговую оценку. Если категории заполнены, итог считается из них">Итог сразу</th><th>Среднее</th></tr></thead>
       <tbody id="rBody"></tbody></table>
     <div class="rsl" id="rSl"></div>
@@ -6083,13 +6189,16 @@ function openRate(id,opt={}){
     <div class="qp" id="rQp" title="Быстрый ввод в активную клетку">${["-",1,1.5,2,2.5,3,3.5,4,4.5,5].map(v=>`<button data-q="${v}">${v==="-"?"—":v}</button>`).join("")}</div>
     <div class="ghint" id="rHint"><span class="dim">Шкала 0–5, можно дробные. «-» — категория неприменима и не учитывается в среднем. Пустая строка — оценщик ещё не оценил. Не хотите оценивать по категориям — впишите только «Итог сразу». Нажмите «?» у категории или выберите поле — здесь появятся пояснения и ориентиры.</span></div>
   </div>
-  <div class="df">${!finish&&(season!=null?(it.seasons||[]).some(s=>s.n===season):hasRatings(it.ratings))&&!hidWho(it,season).length?`<button class="btn danger ghost" id="rDel">Очистить оценку</button>`:""}<div class="sp"></div>${finish?`<button class="btn" id="rSkip">Без оценки</button>`:""}<button class="btn" data-close>Отмена</button><button class="btn pri" id="rSave">Сохранить</button></div>`;
+  <div class="df">${!finish&&(season!=null?(it.seasons||[]).some(s=>s.n===season):hasRatings(it.ratings))&&!hidWho(it,season).length?`<button class="btn danger ghost" id="rDel">Очистить оценку</button>`:""}<div class="sp"></div>${finish?`<button class="btn" id="rSkip">Без оценки</button>`:""}${ser?`<button class="btn" id="rAvg" hidden>Взять среднее по сериям</button>`:""}<button class="btn" data-close>Отмена</button><button class="btn pri" id="rSave">Сохранить</button></div>`;
   const d=showDlg(html,"dlg");
   const getR=()=>season==null?it.ratings:((it.seasons||[]).find(s=>s.n===season)||{}).ratings||{};
   let hidN=new Set();   /* чьи оценки здесь скрыты: их не показываем и не меняем */
   let init={};   /* что было в базе, когда окно открыли: по нему видно, чьи оценки меняли здесь */
   const fill=()=>{const R=getR();init=clone(R);hidN=new Set(hidWho(it,season));
     {const rw=$("#rRew",d);if(rw)rw.hidden=!hasVisible(R)}
+    if(ser){const q=season!=null?epSums(it)[season]:null,own=hasRatings(R),P=season!=null?DB.raters.filter(n=>q&&q[n]):[],SS=season==null?effSegs(it):[],el=$("#rEp",d);
+      el.hidden=!P.length&&!SS.length;$("#rAvg",d).hidden=!P.length||own;
+      el.innerHTML=season!=null?`По сериям выходит: ${P.map(n=>`${esc(n)} ${f1(q[n].a)} (${q[n].c} ${plural(q[n].c,"серия","серии","серий")})`).join(", ")}.${own?"":` Можно ничего не ставить и взять это среднее.`}`:`Среднее по ${isArc(it)?"аркам":"сезонам"}: ${DB.raters.map(n=>{const v=avg(SS.map(s=>personScore(s.ratings[n])));return isNum(v)?`${esc(n)} ${f1(v)}`:""}).filter(Boolean).join(", ")||"—"}. Своя оценка заменит его в итоге, переключить обратно можно в окне ${isArc(it)?"аниме":"сериала"}.`}
     $("#rBody",d).innerHTML=DB.raters.map((n,ri)=>hidN.has(n)?`<tr class="hidr"><td class="l">${esc(n)}</td><td colspan="${CATS.length+1}">${LOCK} Оценка уже есть. Откроется, когда сохраните свою.</td><td class="av" data-av="${esc(n)}"></td></tr>`:`<tr class="wc${ri%4}"><td class="l">${esc(n)}</td>${CATS.map(c=>{const v=R[n]?.[c.k];const has=R[n]&&c.k in R[n];return `<td><input data-r="${esc(n)}" data-k="${c.k}" inputmode="decimal" placeholder="" value="${isNum(v)?v:(has&&R[n]&&hasAny(R[n])?"-":"")}"></td>`}).join("")}<td class="ovc"><input data-ovr="${esc(n)}" inputmode="decimal" placeholder="итог" aria-label="${esc(n)}: итог сразу" value="${isNum(R[n]?.ov)&&!hasAny(R[n])?R[n].ov:""}"></td><td class="av" data-av="${esc(n)}"></td></tr>`).join("");
     if(ser){const ex=(it.seasons||[]).some(s=>s.n===season);const a=isArc(it);$("#rSnH",d).textContent=season==null?"":(ex?(a?"арка уже оценена — правка":"сезон уже оценён — правка"):(a?"новая оценка":"новый сезон"))+(it.seasonsTotal&&!a?` · всего ${it.seasonsTotal}`:"")}
     const R2=getR(),ats=DB.raters.map(n=>R2[n]?.at?`${esc(n)}: ${fmtAt(R2[n].at)}`:null).filter(Boolean);
@@ -6176,7 +6285,7 @@ function openRate(id,opt={}){
       res[n]=o;any=true}});
     if(!any&&!finish){toast("Введите хотя бы одну оценку");return}
     DB.log.push(...logs);
-    if(season==null){it.ratings=res}
+    if(season==null){it.ratings=res;delete it.sm}
     else{it.seasons=it.seasons||[];let s=it.seasons.find(s=>s.n===season);if(!s){s={n:season,ratings:{},order:it.seasons.length+1,watchedAt:finish?($("#rDate",d)?.value||null):todayStr()};it.seasons.push(s);it.seasons.sort((a,b)=>a.n-b.n);wlog(it,"s",season,null,s.watchedAt||todayStr())}
       if(any||Object.keys(res).length)s.ratings=res;else it.seasons=it.seasons.filter(x=>x!==s);
       if(it.seasonsTotal&&season>it.seasonsTotal)it.seasonsTotal=season}
@@ -6186,6 +6295,11 @@ function openRate(id,opt={}){
     {const on=DB.raters.filter(byOn);if(on.length&&on.length<DB.raters.length)it.by=on;else delete it.by}
     if(opt.onSaved)opt.onSaved();
     closeDlg();commit();toast(finish?"Отмечено как просмотренное":rew?"Повторный просмотр сохранён":hidN.size?"Оценка сохранена — теперь видно и вторую":"Оценка сохранена");foxRated(it,res,finish);
+  };
+  /* своей оценки у сезона нет — действует среднее по сериям, но сезон считается оценённым */
+  if($("#rAvg",d))$("#rAvg",d).onclick=()=>{
+    it.seasons=it.seasons||[];if(!it.seasons.some(s=>s.n===season)){it.seasons.push({n:season,ratings:{},order:it.seasons.length+1,watchedAt:todayStr()});it.seasons.sort((a,b)=>a.n-b.n);wlog(it,"s",season,null,todayStr())}
+    finishMeta();if(opt.onSaved)opt.onSaved();closeDlg();commit();toast("Взяли среднее по сериям");
   };
   $("#rSkip",d)&&($("#rSkip",d).onclick=()=>{finishMeta();closeDlg();commit();toast("Отмечено как просмотренное")});
   $("#rDel",d)&&($("#rDel",d).onclick=()=>{if(!confirm("Очистить эту оценку?"))return;removeRating(it,season,"Оценка очищена")});
