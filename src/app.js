@@ -5973,13 +5973,13 @@ function segTable(it){
   if(!S.length)return it.status==="planned"||isProp(it)?"":h+`<p class="dim segn">${arc?"Каждую арку":"Каждый сезон"} можно оценить отдельно, а каждую серию — в списке серий ниже.</p>${add}</div>`;
   if(arc||S.length>8){ // вертикально: по строке на арку/сезон
     const LIM=5,cut=S.length>LIM+2&&!SEGALL.has(it.id),L=cut?S.slice(-LIM):S;
-    return h+`<div class="smat svt"><table><thead><tr><th>№</th><th class="l">${arc?"Арка":"Сезон"}</th>${DB.raters.map(n=>`<th>${esc(n)}</th>`).join("")}<th>Среднее</th></tr></thead><tbody>
-      ${L.map(sg=>{const a=arcOf(it,sg.n);return `<tr><td class="n">${sg.n}</td><td class="l"><span class="nm">${esc(arc?(a?a.name:"Арка "+sg.n):sg.n+" сезон")}</span>${a?`<span class="eprng">${a.filler?"филлер · ":""}эп. ${a.from}–${a.to||"…"}</span>`:""}</td>
+    return h+`<div class="smat svt"><table><thead><tr><th>№</th><th class="l">${arc?"Арка":"Сезон"}</th>${DB.raters.map((n,i)=>`<th class="p wc${i%4}">${esc(n)}</th>`).join("")}<th>Среднее</th></tr></thead><tbody>
+      ${L.map(sg=>{const a=arcOf(it,sg.n);return `<tr><td class="n">${sg.n}</td><td class="l"><span class="nm">${esc(arc?(a?a.name:"Арка "+sg.n):sg.n+" сезон")}</span>${a?`<span class="eprng">${a.filler?"филлер, ":""}<span style="white-space:nowrap">эп. ${a.from}–${a.to||"…"}</span></span>`:""}</td>
         ${DB.raters.map(n=>`<td>${cell(sg,n)}</td>`).join("")}<td class="av">${cell(sg)}</td></tr>`}).join("")}
       </tbody></table></div><div class="row segbtn" data-noshot>${add}${S.length>LIM+2?`<button type="button" class="btn sm ghost" data-segall="${it.id}">${cut?`Показать все ${S.length}`:"Свернуть"}</button>`:""}</div>${foot}</div>`;
   }
   return h+`<div class="smat"><table><thead><tr><th></th>${S.map(sg=>`<th title="${esc(segTip(it,sg.n))}">${segShort(it,sg.n)}</th>`).join("")}</tr></thead><tbody>
-    ${[...DB.raters,null].map(n=>`<tr ${n?"":`class="avg"`}><th class="l">${n?esc(n):"Среднее"}</th>${S.map(sg=>`<td>${cell(sg,n)}</td>`).join("")}</tr>`).join("")}
+    ${[...DB.raters,null].map(n=>`<tr ${n?"":`class="avg"`}><th class="l${n?` p wc${DB.raters.indexOf(n)%4}`:""}">${n?esc(n):"Среднее"}</th>${S.map(sg=>`<td>${cell(sg,n)}</td>`).join("")}</tr>`).join("")}
     </tbody></table></div>${add?`<div class="row segbtn">${add}</div>`:""}${foot}</div>`;
 }
 /* на телефоне: второстепенные кнопки окна собраны в одну строку под оценкой, «Удалить» — в самом низу */
